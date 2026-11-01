@@ -781,6 +781,11 @@
                 firebase.auth().onAuthStateChanged(user => {
                     this.currentUser = user;
                     if (user) {
+                        firestore.collection('users').doc(user.uid).set({
+                            displayName: user.displayName || user.email.split('@')[0],
+                            email: user.email,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
                         this.syncUserDiaryStorage();
                     } else {
                         this.diaryEntries = [];
@@ -1260,33 +1265,37 @@
             }
 
             // Community & Shared Omens & Direct Messaging
-            renderCommunity() {
+            async renderCommunity() {
                 const container = document.getElementById('community-users-grid');
-                const accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
-
-                // Include default mock mystics if accounts list is sparse
-                let users = [...accounts];
-                if (users.length === 0 && this.currentUser) {
-                    users.push(this.currentUser);
+                if (!this.currentUser) {
+                    container.innerHTML = '<p class="col-span-full text-center text-sm text-slate-400">Sign in to meet other mystics.</p>';
+                    return;
                 }
 
-                container.innerHTML = users.map(user => {
-                    const isSelf = this.currentUser && this.currentUser.email === user.email;
-                    const uDiaries = (JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}'))[user.email] || [];
+                try {
+                    const snapshot = await firestore.collection('users').get();
+                    const users = await Promise.all(snapshot.docs.map(async doc => {
+                        const user = { id: doc.id, ...doc.data() };
+                        const diaries = await firestore.collection('users').doc(user.id).collection('diary').get();
+                        return { ...user, diaryCount: diaries.size };
+                    }));
+
+                    container.innerHTML = users.map(user => {
+                    const isSelf = this.currentUser.uid === user.id;
                     
                     return `
                         <div class="glass-panel rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
                             <div class="space-y-3">
                                 <div class="flex items-center space-x-3">
                                     <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
-                                        ${user.name.charAt(0).toUpperCase()}
+                                        ${(user.displayName || user.email || 'M').charAt(0).toUpperCase()}
                                     </div>
                                     <div>
                                         <h4 class="font-bold heading-font text-lg flex items-center space-x-1.5">
-                                            <span>${user.name}</span>
+                                            <span>${user.displayName || user.email}</span>
                                             ${isSelf ? '<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-semibold">You</span>' : ''}
                                         </h4>
-                                        <p class="text-xs text-slate-500 dark:text-slate-400">${uDiaries.length} logged omen${uDiaries.length === 1 ? '' : 's'}</p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">${user.diaryCount} logged omen${user.diaryCount === 1 ? '' : 's'}</p>
                                     </div>
                                 </div>
                                 <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${user.bio || 'Mystic seeker exploring omens.'}</p>
@@ -1306,17 +1315,25 @@
                             </div>
                         </div>
                     `;
-                }).join('');
+                    }).join('');
+                } catch (error) {
+                    container.innerHTML = '<p class="col-span-full text-center text-sm text-rose-400">Unable to load the mystic community.</p>';
+                }
             }
 
-            openUserProfile(email) {
-                const accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
-                const user = accounts.find(acc => acc.email === email) || (this.currentUser && this.currentUser.email === email ? this.currentUser : null);
+            async openUserProfile(email) {
+                const snapshot = await firestore.collection('users').where('email', '==', email).limit(1).get();
+                const profile = snapshot.empty ? null : snapshot.docs[0];
+                const user = profile ? { id: profile.id, ...profile.data() } : null;
                 if (!user) return;
+                const userName = user.displayName || user.email;
 
-                const allDiaries = JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}');
-                const targetDiaries = allDiaries[user.email] || [];
-                const myDiaries = this.currentUser ? (allDiaries[this.currentUser.email] || []) : [];
+                const targetSnapshot = await firestore.collection('users').doc(user.id).collection('diary').get();
+                const mySnapshot = this.currentUser
+                    ? await firestore.collection('users').doc(this.currentUser.uid).collection('diary').get()
+                    : { docs: [] };
+                const targetDiaries = targetSnapshot.docs.map(doc => doc.data());
+                const myDiaries = mySnapshot.docs.map(doc => doc.data());
 
                 // Find shared scenarios in common
                 const myScenarioIds = new Set(myDiaries.map(d => d.scenarioId));
@@ -1326,7 +1343,7 @@
                 const box = document.getElementById('user-profile-box');
                 const content = document.getElementById('user-profile-modal-content');
 
-                const isSelf = this.currentUser && this.currentUser.email === user.email;
+                const isSelf = this.currentUser && this.currentUser.uid === user.id;
 
                 // Load messages for chat if signed in
                 const chatKey = this.currentUser ? [this.currentUser.email, user.email].sort().join('_') : '';
@@ -1335,10 +1352,10 @@
                 content.innerHTML = `
                     <div class="flex items-center space-x-4">
                         <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-lg">
-                            ${user.name.charAt(0).toUpperCase()}
+                            ${userName.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                            <h3 class="heading-font text-2xl font-bold">${user.name}</h3>
+                            <h3 class="heading-font text-2xl font-bold">${userName}</h3>
                             <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">${user.email}</p>
                             <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${user.bio || 'Seeking cosmic synchronicity.'}</p>
                         </div>
@@ -1351,7 +1368,7 @@
                             <span>Omens in Common (${sharedEntries.length})</span>
                         </h4>
                         ${sharedEntries.length === 0 ? `
-                            <p class="text-xs text-slate-500 dark:text-slate-400">You and ${user.name} haven't logged any identical omens yet.</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">You and ${userName} haven't logged any identical omens yet.</p>
                         ` : `
                             <div class="flex flex-wrap gap-2 pt-1">
                                 ${sharedEntries.map(e => `
@@ -1367,7 +1384,7 @@
                     <!-- Direct Messaging Section -->
                     ${!isSelf && this.currentUser ? `
                         <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Direct Message with ${user.name}</h4>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Direct Message with ${userName}</h4>
                             <div id="chat-messages-box" class="h-48 overflow-y-auto p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2 flex flex-col">
                                 ${chatMessages.length === 0 ? `
                                     <div class="m-auto text-center text-xs text-slate-400 py-6">
@@ -1389,7 +1406,7 @@
                             </div>
                         </div>
                     ` : !this.currentUser ? `
-                        <p class="text-xs text-center text-slate-500 italic py-2">Please sign in to send messages to ${user.name}.</p>
+                        <p class="text-xs text-center text-slate-500 italic py-2">Please sign in to send messages to ${userName}.</p>
                     ` : ''}
                 `;
 
