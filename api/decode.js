@@ -10,7 +10,7 @@ module.exports = async function handler(request, response) {
         return sendJson(response, 405, { error: 'Method not allowed.' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
         return sendJson(response, 503, { error: 'AI decoding is not configured on the server.' });
     }
@@ -22,35 +22,44 @@ module.exports = async function handler(request, response) {
         return sendJson(response, 400, { error: 'Enter a scenario between 1 and 500 characters.' });
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
+    const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
     const payload = {
-        contents: [{ parts: [{ text: `Decode this scenario into a superstition/omen: "${scenario}"` }] }],
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        generationConfig: { responseMimeType: 'application/json' }
+        model,
+        messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'user', content: `Decode this scenario into a superstition/omen: "${scenario}"` }
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.7
     };
 
     try {
         const upstream = await fetch(apiUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+                'HTTP-Referer': 'https://omenlog.vercel.app/',
+                'X-Title': 'OmenLog'
+            },
             body: JSON.stringify(payload)
         });
         const result = await upstream.json();
         if (!upstream.ok) {
-            console.error('Gemini API error:', upstream.status, result.error?.message || 'Unknown error');
+            console.error('OpenRouter API error:', upstream.status, result.error?.message || 'Unknown error');
             return sendJson(response, 502, { error: 'The AI service could not decode that scenario.' });
         }
 
-        const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        const text = result.choices?.[0]?.message?.content;
         if (typeof text !== 'string' || !text.trim()) {
-            console.error('Gemini API returned no text.');
+            console.error('OpenRouter API returned no text.');
             return sendJson(response, 502, { error: 'The AI service returned an empty response.' });
         }
 
         return sendJson(response, 200, { text: text.trim() });
     } catch (error) {
-        console.error('Gemini request failed:', error);
+        console.error('OpenRouter request failed:', error);
         return sendJson(response, 502, { error: 'Unable to reach the AI service.' });
     }
 };

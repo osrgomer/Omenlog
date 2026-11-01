@@ -77,14 +77,14 @@ Add the deployed Vercel domain to Firebase Authentication → Settings → Autho
 
 ### AI decoding
 
-The AI decoder uses the Vercel serverless function at `/api/decode`. Never put the Gemini key in HTML or commit it to Git.
+The AI decoder uses the Vercel serverless function at `/api/decode` and OpenRouter. Never put the OpenRouter key in HTML or commit it to Git.
 
-In Vercel project settings, add the environment variable `GEMINI_API_KEY` for Preview and Production deployments. Optionally add `GEMINI_MODEL` to select a Gemini model; it defaults to `gemini-2.0-flash`. Redeploy after saving the variables.
+In Vercel project settings, add the environment variable `OPENROUTER_API_KEY` for Preview and Production deployments. Optionally add `OPENROUTER_MODEL` to select a model; it defaults to `openai/gpt-4o-mini`. Redeploy after saving the variables.
 
 For local Vercel testing, use a local `.env` file:
 
 ```text
-GEMINI_API_KEY=your-key-here
+OPENROUTER_API_KEY=your-key-here
 ```
 
 `.env` files are ignored by Git.
