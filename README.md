@@ -20,6 +20,7 @@ OmenLog is a web app for exploring folklore, superstitions, and everyday omens. 
 - `login.html` - Firebase email/password sign-in page.
 - `register.html` - Firebase account registration page.
 - `profile.html` - Authenticated profile and account settings page.
+- `api/decode.js` - Secure Vercel serverless endpoint for Gemini AI decoding.
 - `firestore.rules` - Security rules for private user diary data.
 - `firebase.json` - Firebase CLI configuration.
 - `.firebaserc` - Default Firebase project configuration.
@@ -73,6 +74,20 @@ vercel --prod
 ```
 
 Add the deployed Vercel domain to Firebase Authentication → Settings → Authorized domains.
+
+### AI decoding
+
+The AI decoder uses the Vercel serverless function at `/api/decode`. Never put the Gemini key in HTML or commit it to Git.
+
+In Vercel project settings, add the environment variable `GEMINI_API_KEY` for Preview and Production deployments. Optionally add `GEMINI_MODEL` to select a Gemini model; it defaults to `gemini-2.0-flash`. Redeploy after saving the variables.
+
+For local Vercel testing, use a local `.env` file:
+
+```text
+GEMINI_API_KEY=your-key-here
+```
+
+`.env` files are ignored by Git.
 
 ## Search Console reports
 
