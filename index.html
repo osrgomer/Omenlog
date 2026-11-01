@@ -526,6 +526,16 @@
         </div>
     </div>
 
+    <!-- Tarot Card Details Modal -->
+    <div id="tarot-details-modal" class="fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300" id="tarot-details-box">
+            <button onclick="app.closeTarotDetails()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition" aria-label="Close tarot details">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div id="tarot-details-content" class="space-y-4"></div>
+        </div>
+    </div>
+
     <!-- Dream Interpreter Modal -->
     <div id="dream-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 space-y-4" id="dream-box">
@@ -1170,10 +1180,12 @@
             renderScenarios() {
                 const grid = document.getElementById('scenarios-grid');
                 const resultsHeader = document.getElementById('explore-results-header');
+                const categoryContainer = document.getElementById('category-container');
                 const countBadge = document.getElementById('results-count');
                 const isSearching = Boolean(this.searchQuery);
                 resultsHeader.classList.toggle('hidden', isSearching);
                 grid.classList.toggle('hidden', isSearching);
+                categoryContainer.classList.toggle('hidden', isSearching);
                 countBadge.textContent = `${this.scenarios.length} scenario${this.scenarios.length === 1 ? '' : 's'}`;
 
                 if (this.scenarios.length === 0) {
@@ -1727,6 +1739,56 @@
                 box.classList.add('scale-95', 'opacity-0');
                 setTimeout(() => { modal.classList.remove('flex'); modal.classList.add('hidden'); }, 200);
             }
+            openTarotDetails() {
+                const saved = JSON.parse(localStorage.getItem('daily_tarot_draw') || 'null');
+                const details = {
+                    "The Star": {
+                        meaning: "Hope, renewal, and sudden inspiration.",
+                        guidance: "Follow the small idea that keeps returning to you and let yourself believe in a brighter direction."
+                    },
+                    "Wheel of Fortune": {
+                        meaning: "A sudden twist of luck and favorable timing.",
+                        guidance: "Stay open to change today. An unexpected turn may move you closer to where you are meant to be."
+                    },
+                    "The High Priestess": {
+                        meaning: "Trust your inner intuition; secrets are being revealed.",
+                        guidance: "Pause before reacting and listen to what your instincts are telling you beneath the noise."
+                    },
+                    "The Sun": {
+                        meaning: "Boundless joy, success, and vitality.",
+                        guidance: "Share your warmth freely today. Confidence and honest enthusiasm will draw good energy toward you."
+                    }
+                };
+                const card = saved && details[saved.name];
+                if (!card) return;
+                const modal = document.getElementById('tarot-details-modal');
+                const box = document.getElementById('tarot-details-box');
+                document.getElementById('tarot-details-content').innerHTML = `
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Today's Tarot Guidance</span>
+                    <h3 class="heading-font text-3xl font-bold">${saved.name}</h3>
+                    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50">
+                        <p class="text-xs uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 mb-1">Mystical Interpretation</p>
+                        <p class="text-base font-bold">${card.meaning}</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/50">
+                        <p class="text-xs uppercase tracking-wider font-bold text-indigo-700 dark:text-indigo-400 mb-1">Your Guidance</p>
+                        <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${card.guidance}</p>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+            closeTarotDetails() {
+                const modal = document.getElementById('tarot-details-modal');
+                const box = document.getElementById('tarot-details-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { modal.classList.remove('flex'); modal.classList.add('hidden'); }, 200);
+            }
             drawTarotCard() {
                 const tarotCards = [
                     { name: "The Star", meaning: "Hope, renewal, and sudden inspiration.", icon: "fa-star" },
@@ -1750,7 +1812,7 @@
                 }
                 const display = document.getElementById('tarot-display-area');
                 display.innerHTML = `
-                    <div class="tarot-card-scene" onclick="app.drawTarotCard()" role="button" aria-label="Reveal today's tarot card" tabindex="0">
+                    <div class="tarot-card-scene" onclick="app.openTarotDetails()" role="button" aria-label="Read more about today's tarot card" tabindex="0">
                         <div class="tarot-card is-flipped">
                             <div class="tarot-card-face tarot-card-back"></div>
                             <div class="tarot-card-face tarot-card-front">
