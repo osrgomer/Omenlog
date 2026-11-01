@@ -961,8 +961,7 @@
 
             switchTab(tab) {
                 if ((tab === 'diary') && !this.currentUser) {
-                    this.showToast('Please sign in to access your Omen Diary & Profile');
-                    this.openAuthModal();
+                    window.location.href = 'login.html';
                     return;
                 }
                 this.currentTab = tab;
@@ -1161,15 +1160,7 @@
                     this.logoutUser();
                     return;
                 }
-                this.switchAuthMode('signin');
-                const modal = document.getElementById('auth-modal');
-                const box = document.getElementById('auth-box');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                setTimeout(() => {
-                    box.classList.remove('scale-95', 'opacity-0');
-                    box.classList.add('scale-100', 'opacity-100');
-                }, 10);
+                window.location.href = 'login.html';
             }
 
             logoutUser() {

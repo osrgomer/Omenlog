@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - OmenLog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; } .heading-font { font-family: 'Playfair Display', serif; }</style>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+    <main class="w-full max-w-md">
+        <a href="index.html" class="flex items-center justify-center gap-3 mb-8">
+            <span class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center"><i class="fa-solid fa-moon"></i></span>
+            <span class="heading-font text-2xl font-bold">OmenLog</span>
+        </a>
+        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div class="text-center mb-6">
+                <h1 class="heading-font text-2xl font-bold">Welcome back</h1>
+                <p class="text-sm text-slate-400 mt-1">Sign in to access your mystic diary.</p>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="email" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email address</label>
+                    <input id="email" type="email" required autocomplete="email" class="w-full p-3.5 rounded-xl bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="password" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Password</label>
+                    <input id="password" type="password" required autocomplete="current-password" class="w-full p-3.5 rounded-xl bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <p id="message" class="hidden text-sm text-rose-400"></p>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold transition">Sign In</button>
+            </form>
+            <p class="text-center text-sm text-slate-400 mt-6">New to OmenLog? <a href="register.html" class="text-indigo-400 hover:text-indigo-300 font-semibold">Create an account</a></p>
+        </section>
+    </main>
+    <script>
+        const form = document.getElementById('login-form');
+        const message = document.getElementById('message');
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            let accounts;
+            try {
+                accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+            } catch (error) {
+                accounts = [];
+            }
+            const account = Array.isArray(accounts)
+                ? accounts.find(item => typeof item.email === 'string' && item.email.toLowerCase() === email && item.pass === password)
+                : null;
+            if (!account) {
+                message.textContent = 'Email or password is incorrect.';
+                message.classList.remove('hidden');
+                return;
+            }
+            localStorage.setItem('mystic_user_obj', JSON.stringify(account));
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
