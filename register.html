@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Register - OmenLog</title>
+    <script src="theme.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -26,34 +27,37 @@
     <script>tailwind.config = { darkMode: 'class' };</script>
     <style>body { font-family: 'Plus Jakarta Sans', sans-serif; } .heading-font { font-family: 'Playfair Display', serif; }</style>
 </head>
-<body class="min-h-full bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+<body class="min-h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex items-center justify-center p-4 transition-colors">
+    <button type="button" data-theme-toggle onclick="toggleOmenTheme()" class="fixed top-4 right-4 w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-700 transition" aria-label="Switch to light mode">
+        <i data-theme-icon class="fa-solid fa-moon text-amber-400"></i>
+    </button>
     <main class="w-full max-w-md">
         <a href="index.html" class="flex items-center justify-center gap-3 mb-8">
             <span class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center"><i class="fa-solid fa-moon"></i></span>
             <span class="heading-font text-2xl font-bold">OmenLog</span>
         </a>
-        <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
             <div class="text-center mb-6">
                 <h1 class="heading-font text-2xl font-bold">Join OmenLog</h1>
-                <p class="text-sm text-slate-400 mt-1">Create an account for your mystic diary.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Create an account for your mystic diary.</p>
             </div>
             <form id="register-form" class="space-y-4">
                 <div>
-                    <label for="name" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your name</label>
-                    <input id="name" type="text" required autocomplete="name" class="w-full p-3.5 rounded-xl bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <label for="name" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Your name</label>
+                    <input id="name" type="text" required autocomplete="name" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div>
-                    <label for="email" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email address</label>
-                    <input id="email" type="email" required autocomplete="email" class="w-full p-3.5 rounded-xl bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <label for="email" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Email address</label>
+                    <input id="email" type="email" required autocomplete="email" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div>
-                    <label for="password" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Password</label>
-                    <input id="password" type="password" required minlength="6" autocomplete="new-password" class="w-full p-3.5 rounded-xl bg-slate-800 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <label for="password" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Password</label>
+                    <input id="password" type="password" required minlength="6" autocomplete="new-password" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <p id="message" class="hidden text-sm text-rose-400"></p>
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold transition">Register Account</button>
             </form>
-            <p class="text-center text-sm text-slate-400 mt-6">Already registered? <a href="login.html" class="text-indigo-400 hover:text-indigo-300 font-semibold">Sign in</a></p>
+            <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-6">Already registered? <a href="login.html" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 font-semibold">Sign in</a></p>
         </section>
     </main>
     <script>
