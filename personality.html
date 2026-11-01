@@ -276,7 +276,7 @@
             if (currentUser) {
                 firestore.collection('users').doc(currentUser.uid).set({
                     omenQuestPlayedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true }).catch(error => console.error('Unable to save quest score:', error));
+                }, { merge: true }).catch(error => console.error('Unable to save quest result:', error));
             }
         }
         firebase.auth().onAuthStateChanged(user => { currentUser = user; });
