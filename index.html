@@ -1309,7 +1309,7 @@
                             </div>
 
                             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                                <button onclick="app.openUserProfile('${user.email}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition text-xs font-semibold flex items-center space-x-1.5 border border-indigo-200 dark:border-indigo-800">
+                                <button onclick="app.openUserProfile('${user.id}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition text-xs font-semibold flex items-center space-x-1.5 border border-indigo-200 dark:border-indigo-800">
                                     <i class="fa-solid fa-eye"></i>
                                     <span>View Profile</span>
                                 </button>
@@ -1326,24 +1326,28 @@
                 }
             }
 
-            async openUserProfile(email) {
-                const snapshot = await firestore.collection('users').where('email', '==', email).limit(1).get();
-                const profile = snapshot.empty ? null : snapshot.docs[0];
-                const user = profile ? { id: profile.id, ...profile.data() } : null;
-                if (!user) return;
-                const userName = user.displayName || user.email;
+            async openUserProfile(userId) {
+                try {
+                    const profile = await firestore.collection('users').doc(userId).get();
+                    if (!profile.exists) {
+                        this.showToast('This profile is no longer available.');
+                        return;
+                    }
+                    const user = { id: profile.id, ...profile.data() };
+                    const userName = user.displayName || user.email || 'Mystic';
 
-                const sharedEntries = [];
+                    const sharedEntries = [];
 
-                const modal = document.getElementById('user-profile-modal');
-                const box = document.getElementById('user-profile-box');
-                const content = document.getElementById('user-profile-modal-content');
+                    const modal = document.getElementById('user-profile-modal');
+                    const box = document.getElementById('user-profile-box');
+                    const content = document.getElementById('user-profile-modal-content');
 
-                const isSelf = this.currentUser && this.currentUser.uid === user.id;
+                    const isSelf = this.currentUser && this.currentUser.uid === user.id;
 
-                // Load messages for chat if signed in
-                const chatKey = this.currentUser ? [this.currentUser.email, user.email].sort().join('_') : '';
-                const chatMessages = (this.messages[chatKey] || []);
+                    const chatKey = this.currentUser && user.email
+                        ? [this.currentUser.email, user.email].sort().join('_')
+                        : '';
+                    const chatMessages = (this.messages[chatKey] || []);
 
                 content.innerHTML = `
                     <div class="flex items-center space-x-4">
@@ -1406,14 +1410,18 @@
                     ` : ''}
                 `;
 
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                setTimeout(() => {
-                    box.classList.remove('scale-95', 'opacity-0');
-                    box.classList.add('scale-100', 'opacity-100');
-                    const chatBox = document.getElementById('chat-messages-box');
-                    if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-                }, 10);
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    setTimeout(() => {
+                        box.classList.remove('scale-95', 'opacity-0');
+                        box.classList.add('scale-100', 'opacity-100');
+                        const chatBox = document.getElementById('chat-messages-box');
+                        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+                    }, 10);
+                } catch (error) {
+                    console.error('Unable to load user profile:', error);
+                    this.showToast('Unable to load this profile. Please try again.');
+                }
             }
 
             openChat(email) {
