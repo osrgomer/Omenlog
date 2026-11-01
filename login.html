@@ -79,15 +79,30 @@
                 return;
             }
 
+            const resetButton = document.getElementById('forgot-password');
+            resetButton.disabled = true;
+            resetButton.textContent = 'Sending...';
+
             try {
-                await firebase.auth().sendPasswordResetEmail(email);
+                await firebase.auth().sendPasswordResetEmail(email, {
+                    url: `${window.location.origin}/login.html`,
+                    handleCodeInApp: false
+                });
                 message.textContent = 'Password reset email sent. Check your inbox.';
                 message.className = 'text-sm text-emerald-400';
             } catch (error) {
-                message.textContent = error.code === 'auth/user-not-found'
-                    ? 'No account was found with that email address.'
-                    : error.message;
+                const errors = {
+                    'auth/user-not-found': 'No account was found with that email address.',
+                    'auth/invalid-email': 'Enter a valid email address.',
+                    'auth/operation-not-allowed': 'Password sign-in is disabled in Firebase. Enable Email/Password in Firebase Authentication settings.',
+                    'auth/unauthorized-continue-uri': 'This site is not authorized in Firebase. Add its domain under Authentication settings > Authorized domains.',
+                    'auth/too-many-requests': 'Too many reset attempts. Please wait a while and try again.'
+                };
+                message.textContent = errors[error.code] || `Unable to send reset email (${error.code || 'unknown error'}).`;
                 message.className = 'text-sm text-rose-400';
+            } finally {
+                resetButton.disabled = false;
+                resetButton.textContent = 'Forgot password?';
             }
         });
     </script>
