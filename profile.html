@@ -98,6 +98,13 @@
                     <label for="bio" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bio</label>
                     <textarea id="bio" rows="4" maxlength="300" placeholder="Tell other mystics about yourself" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                 </div>
+                <label class="flex items-start gap-3 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 cursor-pointer">
+                    <input id="show-tarot" type="checkbox" checked class="mt-1 h-4 w-4 accent-indigo-600">
+                    <span>
+                        <span class="block text-sm font-semibold">Show my daily tarot card publicly</span>
+                        <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1">Your card is visible on your public profile by default.</span>
+                    </span>
+                </label>
                 <p id="message" class="hidden text-sm"></p>
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">Save profile</button>
             </form>
@@ -121,7 +128,8 @@
         async function loadProfile(user) {
             currentUser = user;
             const snapshot = await firestore.collection('users').doc(user.uid).get();
-            profileBio = snapshot.exists && typeof snapshot.data().bio === 'string' ? snapshot.data().bio : '';
+            const profile = snapshot.exists ? snapshot.data() : {};
+            profileBio = typeof profile.bio === 'string' ? profile.bio : '';
             const displayName = user.displayName || user.email.split('@')[0];
             document.getElementById('profile-name').textContent = displayName;
             document.getElementById('profile-email').textContent = user.email;
@@ -130,6 +138,7 @@
             document.getElementById('name').value = user.displayName || '';
             document.getElementById('email').value = user.email || '';
             document.getElementById('bio').value = profileBio;
+            document.getElementById('show-tarot').checked = profile.showTarot !== false;
             const diary = await firestore.collection('users').doc(user.uid).collection('diary').get();
             document.getElementById('diary-count').textContent = diary.size;
         }
@@ -148,6 +157,7 @@
             const newEmail = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
             const newBio = document.getElementById('bio').value.trim();
+            const showTarot = document.getElementById('show-tarot').checked;
             if (!newName || !newEmail) {
                 showMessage('Name and email are required.');
                 return;
@@ -167,6 +177,7 @@
                     displayName: newName,
                     email: newEmail,
                     bio: newBio,
+                    showTarot,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true });
                 document.getElementById('password').value = '';
