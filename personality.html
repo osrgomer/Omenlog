@@ -198,62 +198,68 @@
         const lifeEvents = [
             {
                 age: 16,
+                category: 'School',
                 title: 'The Group Project',
                 scene: 'Your group is behind schedule. Everyone has a different idea, and the deadline is tomorrow.',
                 choices: [
-                    { text: 'Take over and assign everyone a task.', traits: { control: 2, empathy: -1 }, relation: -1 },
-                    { text: 'Ask what each person wants to handle, then make a plan together.', traits: { empathy: 2, openness: 1 }, relation: 2 },
-                    { text: 'Let everyone do whatever they want and hope it works.', traits: { patience: 1, responsibility: -1 }, relation: 0 }
+                    { text: 'Take over and assign everyone a task.', stats: { happiness: -1, money: 0 }, traits: { control: 2, empathy: -1 }, relation: -1 },
+                    { text: 'Ask what each person wants to handle, then make a plan together.', stats: { happiness: 2, health: 1 }, traits: { empathy: 2, openness: 1 }, relation: 2 },
+                    { text: 'Let everyone do whatever they want and hope it works.', stats: { happiness: 0, health: -1 }, traits: { patience: 1, responsibility: -1 }, relation: 0 }
                 ]
             },
             {
                 age: 19,
+                category: 'Friendship',
                 title: 'The Wrong Impression',
                 scene: 'A new friend cancels plans twice. You are hurt, but you do not know what is happening in their life.',
                 choices: [
-                    { text: 'Decide they are unreliable and stop replying.', traits: { judgment: 2, patience: -1 }, relation: -2 },
-                    { text: 'Ask if everything is okay before deciding what it means.', traits: { empathy: 2, openness: 2 }, relation: 2 },
-                    { text: 'Give them space and wait for them to reach out.', traits: { patience: 2 }, relation: 1 }
+                    { text: 'Decide they are unreliable and stop replying.', stats: { happiness: -1 }, traits: { judgment: 2, patience: -1 }, relation: -2 },
+                    { text: 'Ask if everything is okay before deciding what it means.', stats: { happiness: 2 }, traits: { empathy: 2, openness: 2 }, relation: 2 },
+                    { text: 'Give them space and wait for them to reach out.', stats: { health: 1 }, traits: { patience: 2 }, relation: 1 }
                 ]
             },
             {
                 age: 23,
+                category: 'Career',
                 title: 'The Promotion',
                 scene: 'You are offered a promotion, but it means your closest teammate will report to you.',
                 choices: [
-                    { text: 'Accept immediately and set the rules yourself.', traits: { control: 2, ambition: 1 }, relation: -1 },
-                    { text: 'Talk honestly about how to keep the partnership fair.', traits: { empathy: 2, openness: 1 }, relation: 2 },
-                    { text: 'Turn it down because change might create tension.', traits: { patience: 1, courage: -1 }, relation: 0 }
+                    { text: 'Accept immediately and set the rules yourself.', stats: { money: 3, happiness: 1 }, traits: { control: 2, ambition: 1 }, relation: -1 },
+                    { text: 'Talk honestly about how to keep the partnership fair.', stats: { money: 2, happiness: 2 }, traits: { empathy: 2, openness: 1 }, relation: 2 },
+                    { text: 'Turn it down because change might create tension.', stats: { health: 1, money: -1 }, traits: { patience: 1, courage: -1 }, relation: 0 }
                 ]
             },
             {
                 age: 27,
+                category: 'Family',
                 title: 'The Difficult Conversation',
                 scene: 'Someone you care about says your advice sometimes feels like criticism.',
                 choices: [
-                    { text: 'Explain why your advice was correct.', traits: { control: 2, judgment: 1, empathy: -1 }, relation: -2 },
-                    { text: 'Ask them what support would feel better next time.', traits: { empathy: 3, openness: 1 }, relation: 3 },
-                    { text: 'Take a day to think before responding.', traits: { patience: 2, openness: 1 }, relation: 1 }
+                    { text: 'Explain why your advice was correct.', stats: { happiness: -2 }, traits: { control: 2, judgment: 1, empathy: -1 }, relation: -2 },
+                    { text: 'Ask them what support would feel better next time.', stats: { happiness: 2 }, traits: { empathy: 3, openness: 1 }, relation: 3 },
+                    { text: 'Take a day to think before responding.', stats: { health: 1, happiness: 1 }, traits: { patience: 2, openness: 1 }, relation: 1 }
                 ]
             },
             {
                 age: 31,
+                category: 'Community',
                 title: 'The Community Decision',
                 scene: 'Your neighborhood is deciding what to do with an empty space. Your idea is popular, but not everyone agrees.',
                 choices: [
-                    { text: 'Push your idea until everyone gives in.', traits: { control: 2, judgment: 1 }, relation: -1 },
-                    { text: 'Listen for a plan that combines different needs.', traits: { empathy: 2, openness: 3 }, relation: 2 },
-                    { text: 'Support another idea even though yours was stronger.', traits: { patience: 2, empathy: 1 }, relation: 1 }
+                    { text: 'Push your idea until everyone gives in.', stats: { money: 1, happiness: -1 }, traits: { control: 2, judgment: 1 }, relation: -1 },
+                    { text: 'Listen for a plan that combines different needs.', stats: { happiness: 2 }, traits: { empathy: 2, openness: 3 }, relation: 2 },
+                    { text: 'Support another idea even though yours was stronger.', stats: { health: 1 }, traits: { patience: 2, empathy: 1 }, relation: 1 }
                 ]
             },
             {
                 age: 36,
+                category: 'Growth',
                 title: 'The Old Rival',
                 scene: 'Someone you once judged asks for help. They admit they were struggling when they treated you badly.',
                 choices: [
-                    { text: 'Remind them that their choices had consequences.', traits: { judgment: 2, control: 1 }, relation: -1 },
-                    { text: 'Set a boundary, then hear what they need.', traits: { empathy: 2, patience: 2, openness: 1 }, relation: 2 },
-                    { text: 'Forgive everything immediately and ignore your own hurt.', traits: { empathy: 1, patience: -1, responsibility: -1 }, relation: 0 }
+                    { text: 'Remind them that their choices had consequences.', stats: { happiness: -1 }, traits: { judgment: 2, control: 1 }, relation: -1 },
+                    { text: 'Set a boundary, then hear what they need.', stats: { happiness: 2, health: 1 }, traits: { empathy: 2, patience: 2, openness: 1 }, relation: 2 },
+                    { text: 'Forgive everything immediately and ignore your own hurt.', stats: { happiness: 0, health: -1 }, traits: { empathy: 1, patience: -1, responsibility: -1 }, relation: 0 }
                 ]
             }
         ];
@@ -263,7 +269,9 @@
             activeGame = {
                 type,
                 round: 0,
+                log: [],
                 relationships: 5,
+                stats: { happiness: 6, health: 7, money: 4 },
                 traits: { control: 0, judgment: 0, empathy: 0, openness: 0, patience: 0, responsibility: 0, ambition: 0, courage: 0 }
             };
             const game = document.getElementById('game-panel');
@@ -278,12 +286,17 @@
             game.innerHTML = `
                 <div class="flex items-center justify-between gap-3">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Mystic Life • ${activeGame.type}</span>
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Age ${event.age} • Chapter ${activeGame.round + 1} of ${lifeEvents.length}</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Age ${event.age} • Year ${activeGame.round + 1} of ${lifeEvents.length}</span>
                 </div>
                 <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 mt-4"><div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-purple-600 transition-all" style="width:${((activeGame.round + 1) / lifeEvents.length) * 100}%"></div></div>
+                <div class="grid grid-cols-3 gap-2 mt-5">
+                    ${statCard('Health', activeGame.stats.health, 'fa-heart-pulse', 'rose')}
+                    ${statCard('Happiness', activeGame.stats.happiness, 'fa-face-smile', 'amber')}
+                    ${statCard('Savings', activeGame.stats.money, 'fa-coins', 'emerald')}
+                </div>
                 <div class="flex items-center justify-between mt-6">
-                <h2 class="heading-font text-2xl font-bold">${event.title}</h2>
-                <span class="text-xs font-semibold text-rose-500"><i class="fa-solid fa-heart mr-1"></i>${activeGame.relationships}/10</span>
+                <div><span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${event.category}</span><h2 class="heading-font text-2xl font-bold mt-1">${event.title}</h2></div>
+                <span class="text-xs font-semibold text-rose-500"><i class="fa-solid fa-users mr-1"></i>${activeGame.relationships}/10</span>
                 </div>
                 <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${event.scene}</p>
                 <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-5">What would you do?</p>
@@ -291,13 +304,22 @@
             `;
         }
 
+        function statCard(label, value, icon, color) {
+            const iconColors = { rose: 'text-rose-500', amber: 'text-amber-500', emerald: 'text-emerald-500' };
+            return `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 p-3 text-center"><i class="fa-solid ${icon} ${iconColors[color]}"></i><p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 mt-1">${label}</p><p class="font-bold text-sm">${value}/10</p></div>`;
+        }
+
         function resolveGame(choice) {
             const event = lifeEvents[activeGame.round];
             const selected = event.choices[choice];
+            Object.entries(selected.stats).forEach(([stat, value]) => {
+                activeGame.stats[stat] = Math.max(0, Math.min(10, activeGame.stats[stat] + value));
+            });
             Object.entries(selected.traits).forEach(([trait, value]) => {
                 activeGame.traits[trait] += value;
             });
             activeGame.relationships = Math.max(0, Math.min(10, activeGame.relationships + selected.relation));
+            activeGame.log.push({ age: event.age, category: event.category, title: event.title, choice: selected.text });
             activeGame.round += 1;
             if (activeGame.round < lifeEvents.length) {
                 renderGameRound();
@@ -315,15 +337,25 @@
                 : activeGame.relationships >= 5
                     ? 'Your choices left room for connection while protecting your own needs.'
                     : 'Your choices created some distance. In another life, you could experiment with more openness or repair.';
+            const lifeSummary = activeGame.log.slice(-3).map(item => `<li><span class="font-semibold">Age ${item.age} · ${item.category}:</span> ${item.choice}</li>`).join('');
             const game = document.getElementById('game-panel');
             game.innerHTML = `
                 <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Mystic Life complete</span>
                 <h2 class="heading-font text-3xl font-bold mt-2">${dominant[0]}</h2>
                 <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${dominant[1]}</p>
+                <div class="grid grid-cols-3 gap-2 mt-5">
+                    ${statCard('Health', activeGame.stats.health, 'fa-heart-pulse', 'rose')}
+                    ${statCard('Happiness', activeGame.stats.happiness, 'fa-face-smile', 'amber')}
+                    ${statCard('Savings', activeGame.stats.money, 'fa-coins', 'emerald')}
+                </div>
                 <div class="mt-5 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
                 <p class="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Relationship thread</p>
                 <p class="text-sm text-slate-700 dark:text-slate-200 mt-1">${relationshipReflection}</p>
                 </div>
+                <details class="mt-4 rounded-2xl border border-slate-200 dark:border-slate-700 p-4">
+                    <summary class="cursor-pointer text-sm font-bold">View your life choices</summary>
+                    <ul class="text-xs text-slate-600 dark:text-slate-300 mt-3 space-y-2">${lifeSummary}</ul>
+                </details>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-4">This is reflection, not a diagnosis. There are no wrong choices.</p>
                 <button type="button" onclick="startGame('${activeGame.type}')" class="mt-5 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Live Another Life</button>
             `;
