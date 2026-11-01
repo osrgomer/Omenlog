@@ -310,6 +310,11 @@
                 : traits.empathy >= 5 ? ['Deeply Empathetic', 'You consistently considered how your choices affected others while still having room to protect your boundaries.']
                 : traits.openness >= 4 ? ['Open-Minded Explorer', 'You stayed curious when situations were unclear and allowed people to surprise you.']
                 : ['Thoughtful Balancer', 'You moved through life with a mix of instinct, patience, and self-awareness.'];
+            const relationshipReflection = activeGame.relationships >= 8
+                ? 'Your choices created a strong sense of connection and trust.'
+                : activeGame.relationships >= 5
+                    ? 'Your choices left room for connection while protecting your own needs.'
+                    : 'Your choices created some distance. In another life, you could experiment with more openness or repair.';
             const game = document.getElementById('game-panel');
             game.innerHTML = `
                 <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Mystic Life complete</span>
@@ -317,7 +322,7 @@
                 <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${dominant[1]}</p>
                 <div class="mt-5 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
                 <p class="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Relationship thread</p>
-                <p class="text-sm text-slate-700 dark:text-slate-200 mt-1">Your connection with the people around you ended at ${activeGame.relationships}/10.</p>
+                <p class="text-sm text-slate-700 dark:text-slate-200 mt-1">${relationshipReflection}</p>
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-4">This is reflection, not a diagnosis. There are no wrong choices.</p>
                 <button type="button" onclick="startGame('${activeGame.type}')" class="mt-5 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Live Another Life</button>
