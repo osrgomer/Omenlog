@@ -37,7 +37,12 @@
                 <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white"><i class="fa-solid fa-moon"></i></span>
                 <span class="heading-font text-xl font-bold">OmenLog</span>
             </a>
-            <a href="index.html" class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold">Back to app</a>
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" type="button" class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-700 transition" aria-label="Toggle theme">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+                <a href="index.html" class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold">Back to app</a>
+            </div>
         </header>
 
         <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 dark:border-slate-800">
@@ -85,6 +90,22 @@
         const message = document.getElementById('message');
         let currentUser;
         let profileBio = '';
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function applyTheme() {
+            const darkMode = localStorage.getItem('theme') !== 'light';
+            document.documentElement.classList.toggle('dark', darkMode);
+            themeIcon.className = darkMode ? 'fa-solid fa-moon text-amber-400' : 'fa-solid fa-sun text-amber-500';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const darkMode = document.documentElement.classList.contains('dark');
+            localStorage.setItem('theme', darkMode ? 'light' : 'dark');
+            applyTheme();
+        });
+        applyTheme();
 
         function showMessage(text, success = false) {
             message.textContent = text;
