@@ -10,6 +10,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a",
+            measurementId: "G-3TM9EN1GMD"
+        });
+        const firestore = firebase.firestore();
+    </script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -788,12 +803,23 @@
                 this.searchQuery = '';
                 this.currentTab = 'explore';
                 this.authMode = 'signin';
-                this.currentUser = this.getStoredUser();
+                this.currentUser = null;
                 this.diaryEntries = JSON.parse(localStorage.getItem('mystic_diary') || '[]');
                 this.messages = JSON.parse(localStorage.getItem('mystic_messages') || '{}');
                 // Default to dark mode unless user specifically saved 'light'
                 this.darkMode = localStorage.getItem('theme') !== 'light';
                 this.init();
+                firebase.auth().onAuthStateChanged(user => {
+                    this.currentUser = user;
+                    if (user) {
+                        this.syncUserDiaryStorage();
+                    } else {
+                        this.diaryEntries = [];
+                    }
+                    this.updateAuthUI();
+                    this.renderDiary();
+                    this.renderCommunity();
+                });
             }
 
             populateChainDropdowns() {
@@ -1165,30 +1191,17 @@
 
             logoutUser() {
                 if (confirm('Are you sure you want to log out?')) {
-                    this.currentUser = null;
-                    localStorage.removeItem('mystic_user_obj');
-                    this.diaryEntries = [];
-                    this.allDiaries = {};
-                    this.updateAuthUI();
-                    this.showToast('Signed out successfully');
-                    this.switchTab('explore');
-                    this.renderDiary();
-                    this.renderCommunity();
+                    firebase.auth().signOut()
+                        .then(() => {
+                            this.showToast('Signed out successfully');
+                            this.switchTab('explore');
+                        })
+                        .catch(() => this.showToast('Unable to sign out. Please try again.'));
                 }
             }
 
             getStoredUser() {
-                try {
-                    const storedUser = JSON.parse(localStorage.getItem('mystic_user_obj') || 'null');
-                    if (!storedUser || !storedUser.email) return null;
-
-                    const accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
-                    const account = accounts.find(acc => acc.email === storedUser.email);
-                    return account || null;
-                } catch (error) {
-                    localStorage.removeItem('mystic_user_obj');
-                    return null;
-                }
+                return null;
             }
 
             closeAuthModal() {
@@ -1229,82 +1242,13 @@
             }
 
             handleAuthSubmit() {
-                const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
-                const pass = document.getElementById('auth-pass-input').value;
-                const name = document.getElementById('auth-name-input').value.trim();
-
-                if (!email || !pass) {
-                    this.showToast('Please enter both email and password');
-                    return;
-                }
-
-                let accounts;
-                try {
-                    accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
-                    if (!Array.isArray(accounts)) accounts = [];
-                } catch (error) {
-                    this.showToast('Unable to access saved accounts. Please try again.');
-                    return;
-                }
-
-                if (this.authMode === 'register') {
-                    if (!name) {
-                        this.showToast('Please enter your name');
-                        return;
-                    }
-                    if (accounts.some(acc => typeof acc.email === 'string' && acc.email.toLowerCase() === email)) {
-                        this.showToast('An account with this email already exists');
-                        return;
-                    }
-                    const newUser = { 
-                        id: 'user_' + Date.now(),
-                        name, 
-                        email, 
-                        pass, 
-                        bio: 'Seeking cosmic synchronicity and decoding everyday omens.' 
-                    };
-                    accounts.push(newUser);
-                    localStorage.setItem('mystic_accounts', JSON.stringify(accounts));
-                    
-                    this.currentUser = newUser;
-                    localStorage.setItem('mystic_user_obj', JSON.stringify(newUser));
-                    this.loadUserDiary();
-                    this.updateAuthUI();
-                    this.closeAuthModal();
-                    this.showToast(`Account created! Welcome, ${name}`);
-                } else {
-                    const found = accounts.find(acc => typeof acc.email === 'string' && acc.email.toLowerCase() === email && acc.pass === pass);
-                    
-                    if (!found) {
-                        // Check if email exists at all to give accurate guidance
-                        const emailExists = accounts.some(acc => typeof acc.email === 'string' && acc.email.toLowerCase() === email);
-                        if (!emailExists) {
-                            this.showToast('No account with this email exists. Please register first.');
-                            this.switchAuthMode('register');
-                            return;
-                        } else {
-                            this.showToast('Incorrect password. Please try again.');
-                            return;
-                        }
-                    }
-
-                    this.currentUser = found;
-                    localStorage.setItem('mystic_user_obj', JSON.stringify(found));
-                    this.loadUserDiary();
-                    this.updateAuthUI();
-                    this.closeAuthModal();
-                    this.showToast(`Welcome back, ${found.name}!`);
-                }
-
-                document.getElementById('auth-email-input').value = '';
-                document.getElementById('auth-pass-input').value = '';
-                document.getElementById('auth-name-input').value = '';
+                window.location.href = this.authMode === 'register' ? 'register.html' : 'login.html';
             }
 
             updateAuthUI() {
                 const btnText = document.getElementById('auth-btn-text');
                 if (this.currentUser) {
-                    btnText.textContent = this.currentUser.name;
+                    btnText.textContent = this.currentUser.displayName || this.currentUser.email;
                 } else {
                     btnText.textContent = 'Sign In';
                 }
@@ -1313,8 +1257,8 @@
             // Profile Editing
             openEditProfileModal() {
                 if (!this.currentUser) return;
-                document.getElementById('edit-profile-name').value = this.currentUser.name;
-                document.getElementById('edit-profile-bio').value = this.currentUser.bio || '';
+                document.getElementById('edit-profile-name').value = this.currentUser.displayName || '';
+                document.getElementById('edit-profile-bio').value = '';
 
                 const modal = document.getElementById('edit-profile-modal');
                 const box = document.getElementById('edit-profile-box');
@@ -1337,50 +1281,66 @@
                 }, 200);
             }
 
-            saveProfileChanges() {
+            async saveProfileChanges() {
                 const newName = document.getElementById('edit-profile-name').value.trim();
-                const newBio = document.getElementById('edit-profile-bio').value.trim();
 
                 if (!newName) {
                     this.showToast('Name cannot be empty');
                     return;
                 }
 
-                this.currentUser.name = newName;
-                this.currentUser.bio = newBio;
-                localStorage.setItem('mystic_user_obj', JSON.stringify(this.currentUser));
-
-                let accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
-                accounts = accounts.map(acc => acc.email === this.currentUser.email ? this.currentUser : acc);
-                localStorage.setItem('mystic_accounts', JSON.stringify(accounts));
-
-                this.renderProfileHeader();
-                this.updateAuthUI();
-                this.closeEditProfileModal();
-                this.showToast('Profile updated successfully!');
+                try {
+                    await this.currentUser.updateProfile({ displayName: newName });
+                    this.renderProfileHeader();
+                    this.updateAuthUI();
+                    this.closeEditProfileModal();
+                    this.showToast('Profile updated successfully!');
+                } catch (error) {
+                    this.showToast('Unable to update profile. Please try again.');
+                }
             }
 
             renderProfileHeader() {
                 if (!this.currentUser) return;
-                document.getElementById('profile-name-display').textContent = this.currentUser.name;
+                const displayName = this.currentUser.displayName || this.currentUser.email.split('@')[0];
+                document.getElementById('profile-name-display').textContent = displayName;
                 document.getElementById('profile-email-display').textContent = this.currentUser.email;
-                document.getElementById('profile-bio-display').textContent = this.currentUser.bio || 'Seeking cosmic synchronicity and decoding everyday omens.';
-                document.getElementById('profile-avatar-box').textContent = this.currentUser.name.charAt(0).toUpperCase();
+                document.getElementById('profile-bio-display').textContent = 'Seeking cosmic synchronicity and decoding everyday omens.';
+                document.getElementById('profile-avatar-box').textContent = displayName.charAt(0).toUpperCase();
                 document.getElementById('profile-diary-count').textContent = this.diaryEntries.length;
             }
 
             // Sync user diary separation per user email/id
-            syncUserDiaryStorage() {
-                if (!this.currentUser) return;
-                this.allDiaries = JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}');
-                this.diaryEntries = this.allDiaries[this.currentUser.email] || [];
+            async syncUserDiaryStorage() {
+                if (!this.currentUser) {
+                    this.diaryEntries = [];
+                    return;
+                }
+                try {
+                    const snapshot = await firestore.collection('users')
+                        .doc(this.currentUser.uid)
+                        .collection('diary')
+                        .orderBy('createdAt', 'desc')
+                        .get();
+                    this.diaryEntries = snapshot.docs.map(doc => doc.data());
+                    this.renderDiary();
+                } catch (error) {
+                    this.showToast('Unable to load your diary. Please try again.');
+                }
             }
 
-            saveDiaryToStorage() {
+            async saveDiaryToStorage() {
                 if (!this.currentUser) return;
-                this.allDiaries = JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}');
-                this.allDiaries[this.currentUser.email] = this.diaryEntries;
-                localStorage.setItem('mystic_all_diaries', JSON.stringify(this.allDiaries));
+                try {
+                    const batch = firestore.batch();
+                    const diaryRef = firestore.collection('users').doc(this.currentUser.uid).collection('diary');
+                    this.diaryEntries.forEach(entry => {
+                        batch.set(diaryRef.doc(String(entry.id)), { ...entry, createdAt: entry.id });
+                    });
+                    await batch.commit();
+                } catch (error) {
+                    this.showToast('Unable to save your diary. Please try again.');
+                }
                 this.renderProfileHeader();
             }
 
@@ -1750,7 +1710,7 @@
                     color: item.color,
                     notes: "Logged directly from Omen Explorer details.",
                     date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                    author: this.currentUser ? this.currentUser.name : 'Anonymous'
+                    author: this.currentUser ? (this.currentUser.displayName || this.currentUser.email) : 'Anonymous'
                 };
 
                 this.diaryEntries.unshift(newEntry);
@@ -1775,7 +1735,7 @@
                     color: item.color,
                     notes: notes || 'No personal notes provided.',
                     date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                    author: this.currentUser ? this.currentUser.name : 'Anonymous'
+                    author: this.currentUser ? (this.currentUser.displayName || this.currentUser.email) : 'Anonymous'
                 };
 
                 this.diaryEntries.unshift(newEntry);
@@ -1788,7 +1748,14 @@
 
             deleteDiaryEntry(id) {
                 this.diaryEntries = this.diaryEntries.filter(e => e.id !== id);
-                this.saveDiaryToStorage();
+                if (this.currentUser) {
+                    firestore.collection('users')
+                        .doc(this.currentUser.uid)
+                        .collection('diary')
+                        .doc(String(id))
+                        .delete()
+                        .catch(() => this.showToast('Unable to remove diary entry. Please try again.'));
+                }
                 this.renderDiary();
                 this.showToast('Diary entry removed');
             }

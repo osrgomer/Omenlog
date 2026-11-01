@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In - OmenLog</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a",
+            measurementId: "G-3TM9EN1GMD"
+        });
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <script>tailwind.config = { darkMode: 'class' };</script>
@@ -39,26 +52,19 @@
     <script>
         const form = document.getElementById('login-form');
         const message = document.getElementById('message');
-        form.addEventListener('submit', event => {
+        form.addEventListener('submit', async event => {
             event.preventDefault();
             const email = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
-            let accounts;
             try {
-                accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+                await firebase.auth().signInWithEmailAndPassword(email, password);
+                window.location.href = 'index.html';
             } catch (error) {
-                accounts = [];
-            }
-            const account = Array.isArray(accounts)
-                ? accounts.find(item => typeof item.email === 'string' && item.email.toLowerCase() === email && item.pass === password)
-                : null;
-            if (!account) {
-                message.textContent = 'Email or password is incorrect.';
+                message.textContent = error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password'
+                    ? 'Email or password is incorrect.'
+                    : error.message;
                 message.classList.remove('hidden');
-                return;
             }
-            localStorage.setItem('mystic_user_obj', JSON.stringify(account));
-            window.location.href = 'index.html';
         });
     </script>
 </body>

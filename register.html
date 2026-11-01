@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - OmenLog</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a",
+            measurementId: "G-3TM9EN1GMD"
+        });
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <script>tailwind.config = { darkMode: 'class' };</script>
@@ -43,34 +56,21 @@
     <script>
         const form = document.getElementById('register-form');
         const message = document.getElementById('message');
-        form.addEventListener('submit', event => {
+        form.addEventListener('submit', async event => {
             event.preventDefault();
             const name = document.getElementById('name').value.trim();
             const email = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
-            let accounts;
             try {
-                accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+                const credential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+                await credential.user.updateProfile({ displayName: name });
+                window.location.href = 'index.html';
             } catch (error) {
-                accounts = [];
-            }
-            if (!Array.isArray(accounts)) accounts = [];
-            if (accounts.some(item => typeof item.email === 'string' && item.email.toLowerCase() === email)) {
-                message.textContent = 'An account with this email already exists.';
+                message.textContent = error.code === 'auth/email-already-in-use'
+                    ? 'An account with this email already exists.'
+                    : error.message;
                 message.classList.remove('hidden');
-                return;
             }
-            const account = {
-                id: `user_${Date.now()}`,
-                name,
-                email,
-                pass: password,
-                bio: 'Seeking cosmic synchronicity and decoding everyday omens.'
-            };
-            accounts.push(account);
-            localStorage.setItem('mystic_accounts', JSON.stringify(accounts));
-            localStorage.setItem('mystic_user_obj', JSON.stringify(account));
-            window.location.href = 'index.html';
         });
     </script>
 </body>
