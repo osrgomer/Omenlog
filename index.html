@@ -322,23 +322,13 @@
     </div>
 
     <!-- Auth Modal -->
-    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 my-auto" id="auth-box">
-            <button onclick="app.closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
-                <i class="fa-solid fa-xmark text-sm"></i>
-            </button>
-            <div id="modal-inner-body" class="space-y-4"></div>
-        </div>
-    </div>
-
-    <!-- Auth Modal -->
-    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
         <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300" id="auth-box">
             <button onclick="app.closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
             
-            <div id="auth-form-content" class="space-y-4">
+            <form id="auth-form-content" class="space-y-4" onsubmit="event.preventDefault(); app.handleAuthSubmit();">
                 <div class="text-center space-y-1">
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-md mb-3">
                         <i class="fa-solid fa-user-astronaut text-xl"></i>
@@ -348,8 +338,8 @@
                 </div>
 
                 <div class="flex rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1 text-xs font-semibold my-2">
-                    <button onclick="app.switchAuthMode('signin')" id="auth-tab-signin" class="flex-1 py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition text-center">Sign In</button>
-                    <button onclick="app.switchAuthMode('register')" id="auth-tab-register" class="flex-1 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 text-center">Register</button>
+                    <button type="button" onclick="app.switchAuthMode('signin')" id="auth-tab-signin" class="flex-1 py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition text-center">Sign In</button>
+                    <button type="button" onclick="app.switchAuthMode('register')" id="auth-tab-register" class="flex-1 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 text-center">Register</button>
                 </div>
 
                 <div class="space-y-3 pt-1" id="auth-fields-container">
@@ -365,10 +355,11 @@
                         <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Password</label>
                         <input type="password" id="auth-pass-input" placeholder="••••••••" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
-                    <button onclick="app.handleAuthSubmit()" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20 mt-2">
+                    <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20 mt-2">
                         Sign In
                     </button>
                 </div>
+                </form>
             </div>
         </div>
     </div>
@@ -797,7 +788,7 @@
                 this.searchQuery = '';
                 this.currentTab = 'explore';
                 this.authMode = 'signin';
-                this.currentUser = JSON.parse(localStorage.getItem('mystic_user_obj') || 'null');
+                this.currentUser = this.getStoredUser();
                 this.diaryEntries = JSON.parse(localStorage.getItem('mystic_diary') || '[]');
                 this.messages = JSON.parse(localStorage.getItem('mystic_messages') || '{}');
                 // Default to dark mode unless user specifically saved 'light'
@@ -945,8 +936,8 @@
                 this.updateAuthUI();
                 this.populateChainDropdowns();
                 this.populateDiaryDropdown();
-                this.renderDiary();
                 this.syncUserDiaryStorage();
+                this.renderDiary();
                 this.renderCommunity();
             }
 
@@ -1186,10 +1177,26 @@
                     this.currentUser = null;
                     localStorage.removeItem('mystic_user_obj');
                     this.diaryEntries = [];
+                    this.allDiaries = {};
                     this.updateAuthUI();
                     this.showToast('Signed out successfully');
                     this.switchTab('explore');
+                    this.renderDiary();
                     this.renderCommunity();
+                }
+            }
+
+            getStoredUser() {
+                try {
+                    const storedUser = JSON.parse(localStorage.getItem('mystic_user_obj') || 'null');
+                    if (!storedUser || !storedUser.email) return null;
+
+                    const accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+                    const account = accounts.find(acc => acc.email === storedUser.email);
+                    return account || null;
+                } catch (error) {
+                    localStorage.removeItem('mystic_user_obj');
+                    return null;
                 }
             }
 
@@ -1231,8 +1238,8 @@
             }
 
             handleAuthSubmit() {
-                const email = document.getElementById('auth-email-input').value.trim();
-                const pass = document.getElementById('auth-pass-input').value.trim();
+                const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+                const pass = document.getElementById('auth-pass-input').value;
                 const name = document.getElementById('auth-name-input').value.trim();
 
                 if (!email || !pass) {
@@ -1240,14 +1247,21 @@
                     return;
                 }
 
-                let accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+                let accounts;
+                try {
+                    accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+                    if (!Array.isArray(accounts)) accounts = [];
+                } catch (error) {
+                    this.showToast('Unable to access saved accounts. Please try again.');
+                    return;
+                }
 
                 if (this.authMode === 'register') {
                     if (!name) {
                         this.showToast('Please enter your name');
                         return;
                     }
-                    if (accounts.some(acc => acc.email === email)) {
+                    if (accounts.some(acc => typeof acc.email === 'string' && acc.email.toLowerCase() === email)) {
                         this.showToast('An account with this email already exists');
                         return;
                     }
@@ -1268,11 +1282,11 @@
                     this.closeAuthModal();
                     this.showToast(`Account created! Welcome, ${name}`);
                 } else {
-                    const found = accounts.find(acc => acc.email === email && acc.pass === pass);
+                    const found = accounts.find(acc => typeof acc.email === 'string' && acc.email.toLowerCase() === email && acc.pass === pass);
                     
                     if (!found) {
                         // Check if email exists at all to give accurate guidance
-                        const emailExists = accounts.some(acc => acc.email === email);
+                        const emailExists = accounts.some(acc => typeof acc.email === 'string' && acc.email.toLowerCase() === email);
                         if (!emailExists) {
                             this.showToast('No account with this email exists. Please register first.');
                             this.switchAuthMode('register');
