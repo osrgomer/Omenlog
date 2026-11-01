@@ -47,6 +47,7 @@
                 <p id="message" class="hidden text-sm text-rose-400"></p>
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold transition">Sign In</button>
             </form>
+            <button type="button" id="forgot-password" class="block mx-auto mt-4 text-sm text-indigo-400 hover:text-indigo-300 font-semibold">Forgot password?</button>
             <p class="text-center text-sm text-slate-400 mt-6">New to OmenLog? <a href="register.html" class="text-indigo-400 hover:text-indigo-300 font-semibold">Create an account</a></p>
         </section>
     </main>
@@ -65,6 +66,28 @@
                     ? 'Email or password is incorrect.'
                     : error.message;
                 message.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('forgot-password').addEventListener('click', async () => {
+            const emailInput = document.getElementById('email');
+            const email = emailInput.value.trim().toLowerCase();
+            if (!email) {
+                message.textContent = 'Enter your email address first.';
+                message.className = 'text-sm text-amber-400';
+                emailInput.focus();
+                return;
+            }
+
+            try {
+                await firebase.auth().sendPasswordResetEmail(email);
+                message.textContent = 'Password reset email sent. Check your inbox.';
+                message.className = 'text-sm text-emerald-400';
+            } catch (error) {
+                message.textContent = error.code === 'auth/user-not-found'
+                    ? 'No account was found with that email address.'
+                    : error.message;
+                message.className = 'text-sm text-rose-400';
             }
         });
     </script>
