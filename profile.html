@@ -76,6 +76,7 @@
                     </div>
                 </div>
                 <p id="preview-bio" class="text-sm text-slate-600 dark:text-slate-300 mt-4"></p>
+                <div id="preview-tarot" class="mt-5 p-4 rounded-2xl bg-indigo-950/90 text-white border border-indigo-400/40"></div>
             </div>
         </section>
 
@@ -116,6 +117,7 @@
         const message = document.getElementById('message');
         let currentUser;
         let profileBio = '';
+        let profileTarot = null;
 
         const themeToggle = document.getElementById('theme-toggle');
         themeToggle.addEventListener('click', window.toggleOmenTheme);
@@ -130,6 +132,7 @@
             const snapshot = await firestore.collection('users').doc(user.uid).get();
             const profile = snapshot.exists ? snapshot.data() : {};
             profileBio = typeof profile.bio === 'string' ? profile.bio : '';
+            profileTarot = profile.tarotCard || null;
             const displayName = user.displayName || user.email.split('@')[0];
             document.getElementById('profile-name').textContent = displayName;
             document.getElementById('profile-email').textContent = user.email;
@@ -208,6 +211,29 @@
             document.getElementById('preview-name').textContent = displayName;
             document.getElementById('preview-count').textContent = `${count} logged omen${count === '1' ? '' : 's'}`;
             document.getElementById('preview-bio').textContent = bio;
+            const tarotPreview = document.getElementById('preview-tarot');
+            const showTarot = document.getElementById('show-tarot').checked;
+            const today = new Date().toISOString().slice(0, 10);
+            tarotPreview.classList.toggle('hidden', !showTarot);
+            if (showTarot) {
+                tarotPreview.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-200">Daily Tarot Card</h4>
+                        <i class="fa-solid fa-sparkles text-amber-300"></i>
+                    </div>
+                    ${profileTarot?.name && profileTarot.date === today ? `
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-16 rounded-xl bg-amber-200 text-indigo-950 flex items-center justify-center">
+                                <i class="fa-solid ${profileTarot.icon || 'fa-star'} text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold heading-font text-lg">${profileTarot.name}</p>
+                                <p class="text-xs text-indigo-100 mt-1">${profileTarot.meaning || 'A message from the cosmos.'}</p>
+                            </div>
+                        </div>
+                    ` : '<p class="text-xs text-indigo-100">Draw today&apos;s card to show it on your profile.</p>'}
+                `;
+            }
             preview.classList.toggle('hidden');
         });
     </script>
