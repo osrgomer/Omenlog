@@ -444,6 +444,14 @@
                         <input type="text" id="edit-profile-name" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
+                        <input type="email" id="edit-profile-email" autocomplete="email" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Current Password</label>
+                        <input type="password" id="edit-profile-password" autocomplete="current-password" placeholder="Required only when changing email" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
                         <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bio / Mystic Introduction</label>
                         <textarea id="edit-profile-bio" rows="3" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                     </div>
@@ -1283,6 +1291,8 @@
             openEditProfileModal() {
                 if (!this.currentUser) return;
                 document.getElementById('edit-profile-name').value = this.currentUser.displayName || '';
+                document.getElementById('edit-profile-email').value = this.currentUser.email || '';
+                document.getElementById('edit-profile-password').value = '';
                 document.getElementById('edit-profile-bio').value = this.profileBio || '';
 
                 const modal = document.getElementById('edit-profile-modal');
@@ -1308,16 +1318,36 @@
 
             async saveProfileChanges() {
                 const newName = document.getElementById('edit-profile-name').value.trim();
+                const newEmail = document.getElementById('edit-profile-email').value.trim().toLowerCase();
+                const currentPassword = document.getElementById('edit-profile-password').value;
                 const newBio = document.getElementById('edit-profile-bio').value.trim();
 
                 if (!newName) {
                     this.showToast('Name cannot be empty');
                     return;
                 }
+                if (!newEmail || !newEmail.includes('@')) {
+                    this.showToast('Enter a valid email address');
+                    return;
+                }
 
                 try {
+                    if (newEmail !== this.currentUser.email.toLowerCase()) {
+                        if (!currentPassword) {
+                            this.showToast('Enter your current password to change email');
+                            return;
+                        }
+                        const credential = firebase.auth.EmailAuthProvider.credential(
+                            this.currentUser.email,
+                            currentPassword
+                        );
+                        await this.currentUser.reauthenticateWithCredential(credential);
+                        await this.currentUser.updateEmail(newEmail);
+                    }
                     await this.currentUser.updateProfile({ displayName: newName });
                     await firestore.collection('users').doc(this.currentUser.uid).set({
+                        displayName: newName,
+                        email: newEmail,
                         bio: newBio,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                     }, { merge: true });
@@ -1327,7 +1357,13 @@
                     this.closeEditProfileModal();
                     this.showToast('Profile updated successfully!');
                 } catch (error) {
-                    this.showToast('Unable to update profile. Please try again.');
+                    const messages = {
+                        'auth/wrong-password': 'The current password is incorrect.',
+                        'auth/requires-recent-login': 'Please sign out and sign in again before changing your email.',
+                        'auth/email-already-in-use': 'That email address is already in use.',
+                        'auth/invalid-email': 'Enter a valid email address.'
+                    };
+                    this.showToast(messages[error.code] || 'Unable to update profile. Please try again.');
                 }
             }
 
