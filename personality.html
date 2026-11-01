@@ -202,9 +202,9 @@
                 title: 'The Group Project',
                 scene: 'Your group is behind schedule. Everyone has a different idea, and the deadline is tomorrow.',
                 choices: [
-                    { text: 'Take over and assign everyone a task.', stats: { happiness: -1, money: 0 }, traits: { control: 2, empathy: -1 }, relation: -1 },
-                    { text: 'Ask what each person wants to handle, then make a plan together.', stats: { happiness: 2, health: 1 }, traits: { empathy: 2, openness: 1 }, relation: 2 },
-                    { text: 'Let everyone do whatever they want and hope it works.', stats: { happiness: 0, health: -1 }, traits: { patience: 1, responsibility: -1 }, relation: 0 }
+                    { text: 'Take over and assign everyone a task.', stats: { happiness: -1, money: 0 }, traits: { control: 2, empathy: -1 }, relations: { friends: -1 } },
+                    { text: 'Ask what each person wants to handle, then make a plan together.', stats: { happiness: 2, health: 1 }, traits: { empathy: 2, openness: 1 }, relations: { friends: 2 } },
+                    { text: 'Let everyone do whatever they want and hope it works.', stats: { happiness: 0, health: -1 }, traits: { patience: 1, responsibility: -1 }, relations: { friends: 0 } }
                 ]
             },
             {
@@ -213,9 +213,9 @@
                 title: 'The Wrong Impression',
                 scene: 'A new friend cancels plans twice. You are hurt, but you do not know what is happening in their life.',
                 choices: [
-                    { text: 'Decide they are unreliable and stop replying.', stats: { happiness: -1 }, traits: { judgment: 2, patience: -1 }, relation: -2 },
-                    { text: 'Ask if everything is okay before deciding what it means.', stats: { happiness: 2 }, traits: { empathy: 2, openness: 2 }, relation: 2 },
-                    { text: 'Give them space and wait for them to reach out.', stats: { health: 1 }, traits: { patience: 2 }, relation: 1 }
+                    { text: 'Decide they are unreliable and stop replying.', stats: { happiness: -1 }, traits: { judgment: 2, patience: -1 }, relations: { friends: -2 } },
+                    { text: 'Ask if everything is okay before deciding what it means.', stats: { happiness: 2 }, traits: { empathy: 2, openness: 2 }, relations: { friends: 2 } },
+                    { text: 'Give them space and wait for them to reach out.', stats: { health: 1 }, traits: { patience: 2 }, relations: { friends: 1 } }
                 ]
             },
             {
@@ -224,9 +224,9 @@
                 title: 'The Promotion',
                 scene: 'You are offered a promotion, but it means your closest teammate will report to you.',
                 choices: [
-                    { text: 'Accept immediately and set the rules yourself.', stats: { money: 3, happiness: 1 }, traits: { control: 2, ambition: 1 }, relation: -1 },
-                    { text: 'Talk honestly about how to keep the partnership fair.', stats: { money: 2, happiness: 2 }, traits: { empathy: 2, openness: 1 }, relation: 2 },
-                    { text: 'Turn it down because change might create tension.', stats: { health: 1, money: -1 }, traits: { patience: 1, courage: -1 }, relation: 0 }
+                    { text: 'Accept immediately and set the rules yourself.', stats: { money: 3, happiness: 1 }, traits: { control: 2, ambition: 1 }, relations: { friends: -1 } },
+                    { text: 'Talk honestly about how to keep the partnership fair.', stats: { money: 2, happiness: 2 }, traits: { empathy: 2, openness: 1 }, relations: { friends: 2 } },
+                    { text: 'Turn it down because change might create tension.', stats: { health: 1, money: -1 }, traits: { patience: 1, courage: -1 }, relations: { friends: 0 } }
                 ]
             },
             {
@@ -235,9 +235,20 @@
                 title: 'The Difficult Conversation',
                 scene: 'Someone you care about says your advice sometimes feels like criticism.',
                 choices: [
-                    { text: 'Explain why your advice was correct.', stats: { happiness: -2 }, traits: { control: 2, judgment: 1, empathy: -1 }, relation: -2 },
-                    { text: 'Ask them what support would feel better next time.', stats: { happiness: 2 }, traits: { empathy: 3, openness: 1 }, relation: 3 },
-                    { text: 'Take a day to think before responding.', stats: { health: 1, happiness: 1 }, traits: { patience: 2, openness: 1 }, relation: 1 }
+                    { text: 'Explain why your advice was correct.', stats: { happiness: -2 }, traits: { control: 2, judgment: 1, empathy: -1 }, relations: { family: -2 } },
+                    { text: 'Ask them what support would feel better next time.', stats: { happiness: 2 }, traits: { empathy: 3, openness: 1 }, relations: { family: 3 } },
+                    { text: 'Take a day to think before responding.', stats: { health: 1, happiness: 1 }, traits: { patience: 2, openness: 1 }, relations: { family: 1 } }
+                ]
+            },
+            {
+                age: 29,
+                category: 'Love',
+                title: 'The Unanswered Message',
+                scene: 'Your partner has not replied all evening. You feel anxious and start imagining what it means.',
+                choices: [
+                    { text: 'Send several messages and demand an explanation.', stats: { happiness: -2, health: -1 }, traits: { control: 2, patience: -2 }, relations: { love: -2 } },
+                    { text: 'Send one caring message, then give them space.', stats: { happiness: 1, health: 1 }, traits: { patience: 2, openness: 1 }, relations: { love: 2 } },
+                    { text: 'Assume they are losing interest and emotionally withdraw.', stats: { happiness: -1 }, traits: { judgment: 1, openness: -1 }, relations: { love: -1 } }
                 ]
             },
             {
@@ -246,9 +257,9 @@
                 title: 'The Community Decision',
                 scene: 'Your neighborhood is deciding what to do with an empty space. Your idea is popular, but not everyone agrees.',
                 choices: [
-                    { text: 'Push your idea until everyone gives in.', stats: { money: 1, happiness: -1 }, traits: { control: 2, judgment: 1 }, relation: -1 },
-                    { text: 'Listen for a plan that combines different needs.', stats: { happiness: 2 }, traits: { empathy: 2, openness: 3 }, relation: 2 },
-                    { text: 'Support another idea even though yours was stronger.', stats: { health: 1 }, traits: { patience: 2, empathy: 1 }, relation: 1 }
+                    { text: 'Push your idea until everyone gives in.', stats: { money: 1, happiness: -1 }, traits: { control: 2, judgment: 1 }, relations: { friends: -1 } },
+                    { text: 'Listen for a plan that combines different needs.', stats: { happiness: 2 }, traits: { empathy: 2, openness: 3 }, relations: { friends: 2 } },
+                    { text: 'Support another idea even though yours was stronger.', stats: { health: 1 }, traits: { patience: 2, empathy: 1 }, relations: { friends: 1 } }
                 ]
             },
             {
@@ -257,9 +268,9 @@
                 title: 'The Old Rival',
                 scene: 'Someone you once judged asks for help. They admit they were struggling when they treated you badly.',
                 choices: [
-                    { text: 'Remind them that their choices had consequences.', stats: { happiness: -1 }, traits: { judgment: 2, control: 1 }, relation: -1 },
-                    { text: 'Set a boundary, then hear what they need.', stats: { happiness: 2, health: 1 }, traits: { empathy: 2, patience: 2, openness: 1 }, relation: 2 },
-                    { text: 'Forgive everything immediately and ignore your own hurt.', stats: { happiness: 0, health: -1 }, traits: { empathy: 1, patience: -1, responsibility: -1 }, relation: 0 }
+                    { text: 'Remind them that their choices had consequences.', stats: { happiness: -1 }, traits: { judgment: 2, control: 1 }, relations: { friends: -1 } },
+                    { text: 'Set a boundary, then hear what they need.', stats: { happiness: 2, health: 1 }, traits: { empathy: 2, patience: 2, openness: 1 }, relations: { friends: 2 } },
+                    { text: 'Forgive everything immediately and ignore your own hurt.', stats: { happiness: 0, health: -1 }, traits: { empathy: 1, patience: -1, responsibility: -1 }, relations: { friends: 0 } }
                 ]
             }
         ];
@@ -270,7 +281,7 @@
                 type,
                 round: 0,
                 log: [],
-                relationships: 5,
+                relationships: { family: 5, love: 5, friends: 5 },
                 stats: { happiness: 6, health: 7, money: 4 },
                 traits: { control: 0, judgment: 0, empathy: 0, openness: 0, patience: 0, responsibility: 0, ambition: 0, courage: 0 }
             };
@@ -296,7 +307,12 @@
                 </div>
                 <div class="flex items-center justify-between mt-6">
                 <div><span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${event.category}</span><h2 class="heading-font text-2xl font-bold mt-1">${event.title}</h2></div>
-                <span class="text-xs font-semibold text-rose-500"><i class="fa-solid fa-users mr-1"></i>${activeGame.relationships}/10</span>
+                <span class="text-xs font-semibold text-rose-500"><i class="fa-solid fa-heart mr-1"></i>${activeGame.relationships.love}/10</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mt-4 text-center text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <span><i class="fa-solid fa-house text-indigo-500 mr-1"></i>Family ${activeGame.relationships.family}/10</span>
+                    <span><i class="fa-solid fa-heart text-rose-500 mr-1"></i>Love ${activeGame.relationships.love}/10</span>
+                    <span><i class="fa-solid fa-users text-amber-500 mr-1"></i>Friends ${activeGame.relationships.friends}/10</span>
                 </div>
                 <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${event.scene}</p>
                 <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-5">What would you do?</p>
@@ -318,7 +334,9 @@
             Object.entries(selected.traits).forEach(([trait, value]) => {
                 activeGame.traits[trait] += value;
             });
-            activeGame.relationships = Math.max(0, Math.min(10, activeGame.relationships + selected.relation));
+            Object.entries(selected.relations).forEach(([relationship, value]) => {
+                activeGame.relationships[relationship] = Math.max(0, Math.min(10, activeGame.relationships[relationship] + value));
+            });
             activeGame.log.push({ age: event.age, category: event.category, title: event.title, choice: selected.text });
             activeGame.round += 1;
             if (activeGame.round < lifeEvents.length) {
@@ -332,11 +350,23 @@
                 : traits.empathy >= 5 ? ['Deeply Empathetic', 'You consistently considered how your choices affected others while still having room to protect your boundaries.']
                 : traits.openness >= 4 ? ['Open-Minded Explorer', 'You stayed curious when situations were unclear and allowed people to surprise you.']
                 : ['Thoughtful Balancer', 'You moved through life with a mix of instinct, patience, and self-awareness.'];
-            const relationshipReflection = activeGame.relationships >= 8
-                ? 'Your choices created a strong sense of connection and trust.'
-                : activeGame.relationships >= 5
-                    ? 'Your choices left room for connection while protecting your own needs.'
-                    : 'Your choices created some distance. In another life, you could experiment with more openness or repair.';
+            const relationshipReflection = Object.entries(activeGame.relationships)
+                .map(([relationship, value]) => {
+                    const label = relationship === 'love' ? 'romantic relationships' : relationship;
+                    const reflection = value >= 8
+                        ? 'strong trust and connection'
+                        : value >= 5
+                            ? 'a balance between closeness and independence'
+                            : 'some distance that could benefit from repair';
+                    return `<li><span class="font-semibold capitalize">${label}:</span> ${reflection}.</li>`;
+                }).join('');
+            const relationshipPattern = activeGame.traits.control >= 4
+                ? 'Across your relationships, you often tried to create safety by taking control. Notice when guidance becomes pressure, especially with people you love.'
+                : activeGame.traits.patience >= 4 && activeGame.traits.openness >= 3
+                    ? 'Across your relationships, you made room for people to be themselves while staying connected.'
+                    : activeGame.traits.empathy >= 5
+                        ? 'Across your relationships, you noticed other people’s feelings quickly. Remember that empathy works best alongside clear boundaries.'
+                        : 'Across your relationships, you balanced closeness with your own instincts. A future chapter could explore how you respond when trust feels uncertain.';
             const lifeSummary = activeGame.log.slice(-3).map(item => `<li><span class="font-semibold">Age ${item.age} · ${item.category}:</span> ${item.choice}</li>`).join('');
             const game = document.getElementById('game-panel');
             game.innerHTML = `
@@ -350,7 +380,8 @@
                 </div>
                 <div class="mt-5 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
                 <p class="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Relationship thread</p>
-                <p class="text-sm text-slate-700 dark:text-slate-200 mt-1">${relationshipReflection}</p>
+                <ul class="text-sm text-slate-700 dark:text-slate-200 mt-2 space-y-1">${relationshipReflection}</ul>
+                <p class="text-sm text-slate-700 dark:text-slate-200 mt-3">${relationshipPattern}</p>
                 </div>
                 <details class="mt-4 rounded-2xl border border-slate-200 dark:border-slate-700 p-4">
                     <summary class="cursor-pointer text-sm font-bold">View your life choices</summary>
