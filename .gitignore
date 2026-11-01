@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+__pycache__/
+*.py[cod]
 
 # Firebase CLI
 .firebase/
@@ -11,6 +13,8 @@ ui-debug.log
 .env
 .env.*
 !.env.example
+search-console-client.json
+.search-console-token.json
 
 # Vercel CLI
 .vercel/

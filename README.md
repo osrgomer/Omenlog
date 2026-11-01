@@ -73,6 +73,27 @@ vercel --prod
 
 Add the deployed Vercel domain to Firebase Authentication → Settings → Authorized domains.
 
+## Search Console reports
+
+The optional `search_console_report.py` script reads Search Console performance data for the verified OmenLog property.
+
+1. In Google Cloud Console, enable the **Google Search Console API**.
+2. Create an OAuth client ID for a **Desktop app**.
+3. Download its JSON file into this project as `search-console-client.json`. This file is ignored by Git.
+4. Install the reporting dependencies:
+
+   ```powershell
+   python -m pip install -r requirements-seo.txt
+   ```
+
+5. Run the report:
+
+   ```powershell
+   python search_console_report.py
+   ```
+
+The first run opens a Google authorization page. The refresh token is saved locally in `.search-console-token.json`, which is also ignored by Git. Use `--days 90` or `--limit 100` to change the report range and number of queries.
+
 ## Notes
 
 The Firebase web configuration is safe to include in frontend code. Security is enforced through Firebase Authentication and Firestore Security Rules, not by hiding the web configuration.
