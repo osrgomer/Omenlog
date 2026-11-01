@@ -1283,11 +1283,9 @@
                         id: doc.id,
                         diaryCount: 0,
                         ...doc.data()
-                    }));
+                    })).filter(user => user.id !== this.currentUser.uid);
 
                     container.innerHTML = users.map(user => {
-                    const isSelf = this.currentUser.uid === user.id;
-                    
                     return `
                         <div class="glass-panel rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
                             <div class="space-y-3">
@@ -1298,7 +1296,6 @@
                                     <div>
                                         <h4 class="font-bold heading-font text-lg flex items-center space-x-1.5">
                                             <span>${user.displayName || user.email}</span>
-                                            ${isSelf ? '<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-semibold">You</span>' : ''}
                                         </h4>
                                         <p class="text-xs text-slate-500 dark:text-slate-400">${user.diaryCount} logged omen${user.diaryCount === 1 ? '' : 's'}</p>
                                     </div>
@@ -1311,12 +1308,10 @@
                                     <i class="fa-solid fa-eye"></i>
                                     <span>View Profile</span>
                                 </button>
-                                ${!isSelf ? `
-                                    <button onclick="app.openUserProfile('${user.email}')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition text-xs font-semibold flex items-center space-x-1.5 shadow-md shadow-purple-500/20">
-                                        <i class="fa-solid fa-envelope"></i>
-                                        <span>Message</span>
-                                    </button>
-                                ` : ''}
+                                <button onclick="app.openUserProfile('${user.email}')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition text-xs font-semibold flex items-center space-x-1.5 shadow-md shadow-purple-500/20">
+                                    <i class="fa-solid fa-envelope"></i>
+                                    <span>Message</span>
+                                </button>
                             </div>
                         </div>
                     `;
