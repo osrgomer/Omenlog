@@ -79,7 +79,7 @@ The optional `search_console_report.py` script reads Search Console performance 
 
 1. In Google Cloud Console, enable the **Google Search Console API**.
 2. Create an OAuth client ID for a **Desktop app**.
-3. Download its JSON file into this project as `search-console-client.json`. This file is ignored by Git.
+3. Download its JSON file into this project as `search-console-oauth-client.json`. This file is ignored by Git.
 4. Install the reporting dependencies:
 
    ```powershell

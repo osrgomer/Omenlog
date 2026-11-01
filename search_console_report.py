@@ -69,7 +69,7 @@ def main():
     parser.add_argument("--site", default=DEFAULT_SITE)
     parser.add_argument("--days", type=int, default=28)
     parser.add_argument("--limit", type=int, default=25)
-    parser.add_argument("--client", type=Path, default=Path("search-console-client.json"))
+    parser.add_argument("--client", type=Path, default=Path("search-console-oauth-client.json"))
     parser.add_argument("--token", type=Path, default=Path(".search-console-token.json"))
     args = parser.parse_args()
 

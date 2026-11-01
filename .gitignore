@@ -13,8 +13,8 @@ ui-debug.log
 .env
 .env.*
 !.env.example
-search-console-client.json
 .search-console-token.json
+search-console-oauth-client.json
 
 # Vercel CLI
 .vercel/
