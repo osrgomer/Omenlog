@@ -57,6 +57,17 @@
             </div>
             <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 mb-6"><div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all" style="width:10%"></div></div>
             <div id="question-area"></div>
+            <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+                <p class="text-sm font-semibold">Already know your type?</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your 16Personalities-style result and jump straight into Omen Quest.</p>
+                <div class="flex flex-col sm:flex-row gap-2 mt-3">
+                    <select id="known-type" class="flex-1 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        <option value="">Choose your type</option>
+                    </select>
+                    <button type="button" onclick="useKnownType()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Use my type</button>
+                </div>
+                <p id="known-type-message" class="hidden text-xs text-rose-500 mt-2"></p>
+            </div>
         </section>
 
         <section id="result-panel" class="hidden glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-200 dark:border-indigo-900"></section>
@@ -97,6 +108,12 @@
         const answers = {};
         let currentUser = null;
         const questionArea = document.getElementById('question-area');
+        const typeSelect = document.getElementById('known-type');
+        Object.keys(typeNames).sort().forEach(type => {
+            ['A', 'T'].forEach(variant => {
+                typeSelect.insertAdjacentHTML('beforeend', `<option value="${type}-${variant}">${type}-${variant} - ${typeNames[type][0]}</option>`);
+            });
+        });
 
         function renderQuestion() {
             const [text, choices] = questions[current];
@@ -132,24 +149,49 @@
             const variant = answers[9] === 'A' ? 'A' : 'T';
             const fullType = `${type}-${variant}`;
             const [name, description] = typeNames[type];
-            const result = { type, variant, fullType, name, description };
+            await showPersonalityResult({ type, variant, fullType, name, description });
+        }
+
+        async function useKnownType() {
+            const fullType = typeSelect.value;
+            const message = document.getElementById('known-type-message');
+            if (!fullType) {
+                message.textContent = 'Choose your personality type first.';
+                message.classList.remove('hidden');
+                return;
+            }
+            const type = fullType.slice(0, 4);
+            const variant = fullType.slice(5);
+            const [name, description] = typeNames[type];
+            await showPersonalityResult({ type, variant, fullType, name, description });
+        }
+
+        async function showPersonalityResult(result) {
             if (currentUser) {
-                await firestore.collection('users').doc(currentUser.uid).set({
-                    personalityType: fullType,
-                    personalityName: name,
-                    personalityDescription: description,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
+                try {
+                    await firestore.collection('users').doc(currentUser.uid).set({
+                        personalityType: result.fullType,
+                        personalityName: result.name,
+                        personalityDescription: result.description,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                } catch (error) {
+                    console.error('Unable to save personality type:', error);
+                    const message = document.getElementById('known-type-message');
+                    message.textContent = 'Your type was identified, but could not be saved. Please try again.';
+                    message.classList.remove('hidden');
+                }
             }
             document.getElementById('quiz-panel').classList.add('hidden');
             const resultPanel = document.getElementById('result-panel');
             resultPanel.classList.remove('hidden');
             resultPanel.innerHTML = `
                 <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Your mystic identity</span>
-                <h2 class="heading-font text-4xl font-bold mt-2">${fullType}</h2>
-                <h3 class="text-xl font-bold mt-1">${name}</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">${description}</p>
-                <button type="button" onclick="startGame('${type}')" class="mt-6 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Enter Omen Quest</button>
+                <h2 class="heading-font text-4xl font-bold mt-2">${result.fullType}</h2>
+                <h3 class="text-xl font-bold mt-1">${result.name}</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">${result.description}</p>
+                ${currentUser ? '' : '<p class="text-xs text-amber-600 dark:text-amber-400 mt-3">Sign in to save this type to your profile.</p>'}
+                <button type="button" onclick="startGame('${result.type}')" class="mt-6 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Enter Omen Quest</button>
             `;
         }
 
