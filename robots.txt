@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://omenlog.vercel.app/sitemap.xml
