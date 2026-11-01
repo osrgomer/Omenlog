@@ -784,6 +784,7 @@
                         firestore.collection('users').doc(user.uid).set({
                             displayName: user.displayName || user.email.split('@')[0],
                             email: user.email,
+                            diaryCount: firebase.firestore.FieldValue.increment(0),
                             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                         }, { merge: true });
                         this.syncUserDiaryStorage();
@@ -1253,6 +1254,10 @@
                     this.diaryEntries.forEach(entry => {
                         batch.set(diaryRef.doc(String(entry.id)), { ...entry, createdAt: entry.id });
                     });
+                    batch.set(firestore.collection('users').doc(this.currentUser.uid), {
+                        diaryCount: this.diaryEntries.length,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
                     await batch.commit();
                 } catch (error) {
                     this.showToast('Unable to save your diary. Please try again.');
@@ -1274,10 +1279,10 @@
 
                 try {
                     const snapshot = await firestore.collection('users').get();
-                    const users = await Promise.all(snapshot.docs.map(async doc => {
-                        const user = { id: doc.id, ...doc.data() };
-                        const diaries = await firestore.collection('users').doc(user.id).collection('diary').get();
-                        return { ...user, diaryCount: diaries.size };
+                    const users = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        diaryCount: 0,
+                        ...doc.data()
                     }));
 
                     container.innerHTML = users.map(user => {
@@ -1681,6 +1686,10 @@
                         .collection('diary')
                         .doc(String(id))
                         .delete()
+                        .then(() => firestore.collection('users').doc(this.currentUser.uid).set({
+                            diaryCount: this.diaryEntries.length,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true }))
                         .catch(() => this.showToast('Unable to remove diary entry. Please try again.'));
                 }
                 this.renderDiary();
