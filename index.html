@@ -266,8 +266,8 @@
                         <i class="fa-solid fa-heart-pulse"></i>
                     </div>
                     <div>
-                        <h4 class="font-bold text-sm heading-font group-hover:text-indigo-600">Omen Match</h4>
-                        <p class="text-xs text-slate-500">Check cosmic chemistry</p>
+                        <h4 class="font-bold text-sm heading-font group-hover:text-indigo-600">Omen Love Match</h4>
+                        <p class="text-xs text-slate-500">See your romantic chemistry</p>
                     </div>
                 </div>
             </div>
@@ -533,19 +533,19 @@
             <button onclick="app.closeCompatibilityModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
-            <h3 class="heading-font text-2xl font-bold">Omen Compatibility Match</h3>
-            <p class="text-xs text-slate-500">Compare your favorite omen with a friend or crush's sign to see your cosmic bond.</p>
+            <h3 class="heading-font text-2xl font-bold">Omen Love Match</h3>
+            <p class="text-xs text-slate-500">Compare your omen with your crush's sign to reveal your romantic cosmic chemistry.</p>
             <div class="space-y-3">
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Omen</label>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Love Omen</label>
                     <select id="compat-sel-1" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Their Omen</label>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Their Love Omen</label>
                     <select id="compat-sel-2" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
                 </div>
                 <button onclick="app.calculateCompatibility()" class="w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition shadow-md shadow-rose-500/20">
-                    Check Cosmic Match
+                    Reveal Love Match
                 </button>
                 <div id="compat-result-area" class="text-center pt-2"></div>
             </div>
@@ -1770,8 +1770,8 @@
                 const score = 75 + ((Number(first.id) * 7 + Number(second.id) * 11) % 25);
                 area.innerHTML = `
                     <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 space-y-1 mt-2">
-                        <span class="text-2xl font-bold text-rose-600 dark:text-rose-400 heading-font">${score}% Cosmic Match!</span>
-                        <p class="text-xs text-slate-600 dark:text-slate-300"><strong>${first.title}</strong> and <strong>${second.title}</strong> align in powerful synchronicity. Great synergy for upcoming projects or relationships!</p>
+                        <span class="text-2xl font-bold text-rose-600 dark:text-rose-400 heading-font">${score}% Love Match!</span>
+                        <p class="text-xs text-slate-600 dark:text-slate-300"><strong>${first.title}</strong> and <strong>${second.title}</strong> create a magnetic romantic connection. Your omens suggest chemistry, emotional curiosity, and a spark worth exploring.</p>
                     </div>
                 `;
             }
