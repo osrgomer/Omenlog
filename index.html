@@ -282,7 +282,7 @@
             </div>
 
             <!-- New Mini Feature Bar: Extra Mystic Tools -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div onclick="app.openTarotModal()" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
                     <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
                         <i class="fa-solid fa-clone"></i>
@@ -304,6 +304,15 @@
                 <div onclick="app.openCompatibilityModal()" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
                     <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
                         <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <div onclick="window.location.href='personality.html'" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-wand-sparkles"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm heading-font group-hover:text-indigo-600">Mystic Type</h4>
+                            <p class="text-xs text-slate-500">Unlock your Omen Quest</p>
+                        </div>
                     </div>
                     <div>
                         <h4 class="font-bold text-sm heading-font group-hover:text-indigo-600">Omen Love Match</h4>
@@ -1532,6 +1541,13 @@
                             <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${user.bio || 'Seeking cosmic synchronicity.'}</p>
                         </div>
                     </div>
+                    ${user.personalityType ? `
+                        <div class="p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900">
+                            <p class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Mystic personality</p>
+                            <p class="heading-font text-xl font-bold mt-1">${user.personalityType} <span class="text-base">• ${user.personalityName || 'Mystic Type'}</span></p>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${user.personalityDescription || ''}</p>
+                        </div>
+                    ` : ''}
                     ${showTarot ? `
                         <div class="p-4 rounded-2xl bg-indigo-950/90 text-white border border-indigo-400/40">
                             <div class="flex items-center justify-between mb-3">

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>Mystic Personality - OmenLog</title>
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a"
+        });
+        const firestore = firebase.firestore();
+    </script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .heading-font { font-family: 'Playfair Display', serif; }
+        .glass-panel { background: rgba(255,255,255,.86); backdrop-filter: blur(12px); }
+        .dark .glass-panel { background: rgba(30,41,59,.86); }
+    </style>
+</head>
+<body class="min-h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 p-4 sm:p-8 transition-colors">
+    <main class="max-w-2xl mx-auto space-y-6">
+        <header class="flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white"><i class="fa-solid fa-moon"></i></span>
+                <span class="heading-font text-xl font-bold">OmenLog</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <button type="button" data-theme-toggle onclick="toggleOmenTheme()" class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center" aria-label="Switch to light mode"><i data-theme-icon class="fa-solid fa-moon text-amber-400"></i></button>
+                <a href="index.html" class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold">Back to app</a>
+            </div>
+        </header>
+
+        <section id="quiz-panel" class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 dark:border-slate-800">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Mystic personality</span>
+                <h1 class="heading-font text-3xl font-bold mt-1">Discover your omen type</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Answer instinctively. Your result shapes the Omen Quest mini-game.</p>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+                <span id="question-number">Question 1 of 10</span>
+                <span id="progress-label">10%</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 mb-6"><div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all" style="width:10%"></div></div>
+            <div id="question-area"></div>
+        </section>
+
+        <section id="result-panel" class="hidden glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-200 dark:border-indigo-900"></section>
+        <section id="game-panel" class="hidden glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-purple-200 dark:border-purple-900"></section>
+    </main>
+    <script>
+        const questions = [
+            ['When an unexpected omen appears, you usually...', [['E', 'Tell someone immediately'], ['I', 'Keep it private and reflect on it']]],
+            ['A perfect day for you feels more like...', [['S', 'A familiar ritual with real details'], ['N', 'A strange adventure full of possibility']]],
+            ['When choosing a path, you trust...', [['T', 'What makes the most sense'], ['F', 'What feels right for everyone']]],
+            ['Your room, diary, or plans are usually...', [['J', 'Organized and decided'], ['P', 'Flexible and open-ended']]],
+            ['After a difficult day, you recover by...', [['E', 'Being around people'], ['I', 'Having quiet time alone']]],
+            ['You notice an omen because you focus on...', [['S', 'What is physically happening'], ['N', 'What it could symbolize']]],
+            ['A friend asks for advice. You start with...', [['T', 'An honest practical answer'], ['F', 'Understanding their feelings']]],
+            ['A spontaneous invitation makes you feel...', [['J', 'Better once you know the plan'], ['P', 'Excited because anything could happen']]],
+            ['Your decisions are more often guided by...', [['E', 'Conversation and shared energy'], ['I', 'Inner conviction']]],
+            ['When luck changes suddenly, you...', [['A', 'Stay confident and steady'], ['T', 'Question yourself and look for clues']]]
+        ];
+        const typeNames = {
+            INTJ: ['The Strategist', 'You find patterns beneath the surface and turn mystery into a plan.'],
+            INTP: ['The Decoder', 'You investigate every symbol until the hidden logic reveals itself.'],
+            ENTJ: ['The Commander', 'You move boldly through uncertainty and make your own luck.'],
+            ENTP: ['The Trickster', 'You challenge every assumption and discover possibilities others miss.'],
+            INFJ: ['The Oracle', 'You sense the meaning behind moments and guide others toward it.'],
+            INFP: ['The Dreamer', 'You follow wonder, authenticity, and the quiet language of signs.'],
+            ENFJ: ['The Guide', 'You turn intuition into connection and bring people together.'],
+            ENFP: ['The Wanderer', 'You chase synchronicity with curiosity, warmth, and fearless hope.'],
+            ISTJ: ['The Keeper', 'You protect rituals, memories, and the wisdom hidden in experience.'],
+            ISFJ: ['The Guardian', 'You notice what others need and quietly shield them from bad energy.'],
+            ESTJ: ['The Anchor', 'You bring order to chaos and make mysterious moments useful.'],
+            ESFJ: ['The Hearthkeeper', 'You create belonging and make every sign feel shared.'],
+            ISTP: ['The Survivor', 'You stay calm under pressure and act when the moment arrives.'],
+            ISFP: ['The Seeker', 'You experience beauty deeply and trust the message of the present.'],
+            ESTP: ['The Adventurer', 'You meet fate head-on and turn every omen into a story.'],
+            ESFP: ['The Spark', 'You bring joy, courage, and vivid energy to the world around you.']
+        };
+        let current = 0;
+        const answers = {};
+        let currentUser = null;
+        const questionArea = document.getElementById('question-area');
+
+        function renderQuestion() {
+            const [text, choices] = questions[current];
+            document.getElementById('question-number').textContent = `Question ${current + 1} of ${questions.length}`;
+            document.getElementById('progress-label').textContent = `${Math.round(((current + 1) / questions.length) * 100)}%`;
+            document.getElementById('progress-bar').style.width = `${((current + 1) / questions.length) * 100}%`;
+            questionArea.innerHTML = `
+                <h2 class="heading-font text-2xl font-bold mb-5">${text}</h2>
+                <div class="grid gap-3">${choices.map(([value, label]) => `
+                    <button type="button" onclick="choose('${value}')" class="w-full text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 hover:border-indigo-500 hover:-translate-y-0.5 transition">
+                        <span class="block text-sm font-semibold">${label}</span>
+                    </button>
+                `).join('')}</div>
+            `;
+        }
+
+        function choose(value) {
+            answers[current] = value;
+            if (current < questions.length - 1) {
+                current += 1;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        async function finishQuiz() {
+            const type = ['E/I', 'S/N', 'T/F', 'J/P'].map(pair => {
+                const [first, second] = pair.split('/');
+                const values = Object.values(answers);
+                return values.includes(first) ? first : second;
+            }).join('');
+            const variant = answers[9] === 'A' ? 'A' : 'T';
+            const fullType = `${type}-${variant}`;
+            const [name, description] = typeNames[type];
+            const result = { type, variant, fullType, name, description };
+            if (currentUser) {
+                await firestore.collection('users').doc(currentUser.uid).set({
+                    personalityType: fullType,
+                    personalityName: name,
+                    personalityDescription: description,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            }
+            document.getElementById('quiz-panel').classList.add('hidden');
+            const resultPanel = document.getElementById('result-panel');
+            resultPanel.classList.remove('hidden');
+            resultPanel.innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Your mystic identity</span>
+                <h2 class="heading-font text-4xl font-bold mt-2">${fullType}</h2>
+                <h3 class="text-xl font-bold mt-1">${name}</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">${description}</p>
+                <button type="button" onclick="startGame('${type}')" class="mt-6 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Enter Omen Quest</button>
+            `;
+        }
+
+        const gameScenarios = [
+            ['A black cat crosses your path under a silver moon.', ['Follow it', 'Wait and observe', 'Turn back']],
+            ['You find a sealed letter beneath an old candle.', ['Open it now', 'Study the seal', 'Leave it untouched']],
+            ['Three ravens circle above a fork in the road.', ['Take the bright path', 'Take the quiet path', 'Ask the ravens']]
+        ];
+        function startGame(type) {
+            const game = document.getElementById('game-panel');
+            game.classList.remove('hidden');
+            const [scene, choices] = gameScenarios[Math.floor(Math.random() * gameScenarios.length)];
+            game.innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Omen Quest • ${type}</span>
+                <h2 class="heading-font text-2xl font-bold mt-2">The first sign appears...</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">${scene}</p>
+                <div class="grid gap-3 mt-5">${choices.map((choice, index) => `<button type="button" onclick="resolveGame(${index})" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">${choice}</button>`).join('')}</div>
+                <p id="game-result" class="mt-4 text-sm font-semibold"></p>
+            `;
+            game.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function resolveGame(choice) {
+            const messages = ['The omen rewards your courage. A hidden path opens.', 'Your patience reveals a second, kinder meaning.', 'The unknown notices you. Your next sign will be stronger.'];
+            document.getElementById('game-result').textContent = messages[choice];
+        }
+        firebase.auth().onAuthStateChanged(user => { currentUser = user; });
+        renderQuestion();
+    </script>
+</body>
+</html>
