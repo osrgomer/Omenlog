@@ -30,6 +30,29 @@
         .heading-font { font-family: 'Playfair Display', serif; }
         .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
         .dark .glass-panel { background: rgba(30, 41, 59, 0.85); }
+        .tarot-mini-card {
+            width: 82px;
+            min-width: 82px;
+            height: 122px;
+            padding: 4px;
+            border-radius: .8rem;
+            background: #f8e7b5;
+            border: 1px solid #d6b66e;
+            color: #312e81;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, .25);
+        }
+        .tarot-mini-card-inner {
+            height: 100%;
+            border: 1px solid #9a7a3d;
+            border-radius: .6rem;
+            padding: 7px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.55), transparent 28%), #ead39a;
+        }
     </style>
 </head>
 <body class="min-h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 p-4 sm:p-8">
@@ -223,8 +246,12 @@
                     </div>
                     ${profileTarot?.name && profileTarot.date === today ? `
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-16 rounded-xl bg-amber-200 text-indigo-950 flex items-center justify-center">
-                                <i class="fa-solid ${profileTarot.icon || 'fa-star'} text-xl"></i>
+                            <div class="tarot-mini-card">
+                                <div class="tarot-mini-card-inner">
+                                    <span class="text-[6px] font-bold tracking-widest uppercase">OmenLog</span>
+                                    <i class="fa-solid ${profileTarot.icon || 'fa-star'} text-xl"></i>
+                                    <span class="text-[7px] font-bold leading-tight">${profileTarot.name}</span>
+                                </div>
                             </div>
                             <div>
                                 <p class="font-bold heading-font text-lg">${profileTarot.name}</p>
