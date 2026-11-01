@@ -103,7 +103,7 @@
             </div>
 
             <!-- User Auth Profile Button -->
-            <button onclick="app.openAuthModal()" id="auth-btn" class="flex items-center space-x-2 px-3 sm:px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-medium text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition border border-indigo-200 dark:border-indigo-800/50">
+            <button onclick="app.openProfile()" id="auth-btn" class="flex items-center space-x-2 px-3 sm:px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-medium text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition border border-indigo-200 dark:border-indigo-800/50">
                 <i class="fa-solid fa-user-circle text-sm"></i>
                 <span id="auth-btn-text" class="max-w-[80px] sm:max-w-none truncate">Sign In</span>
             </button>
@@ -283,35 +283,6 @@
 
         <!-- TAB 3: USER DIARY VIEW -->
         <div id="view-diary" class="space-y-6 hidden">
-            <!-- Profile Card Banner inside Diary / Profile view -->
-            <div id="my-profile-banner" class="glass-panel rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-slate-200 dark:border-slate-800">
-                <div class="flex items-center space-x-4 w-full md:w-auto">
-                    <div id="profile-avatar-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-2xl sm:text-3xl font-bold shadow-lg flex-shrink-0">
-                        U
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center space-x-2">
-                            <h2 id="profile-name-display" class="heading-font text-xl sm:text-2xl font-bold truncate">Mystic User</h2>
-                            <button onclick="app.openEditProfileModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 flex items-center justify-center text-xs transition flex-shrink-0">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                        </div>
-                        <p id="profile-email-display" class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">seer@mystic.com</p>
-                        <p id="profile-bio-display" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">Seeking cosmic synchronicity and decoding everyday omens.</p>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between w-full md:w-auto gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
-                    <div class="px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900 text-center">
-                        <span id="profile-diary-count" class="block text-lg sm:text-xl font-bold text-indigo-600 dark:text-indigo-400">0</span>
-                        <span class="text-[9px] uppercase tracking-wider font-semibold text-slate-400">Logged</span>
-                    </div>
-                    <button type="button" onclick="app.logoutUser()" class="px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold text-xs hover:bg-rose-100 transition border border-rose-200 dark:border-rose-900 flex items-center space-x-2 cursor-pointer z-10 relative">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Log Out</span>
-                    </button>
-                </div>
-            </div>
-
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-purple-900 to-indigo-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl">
                 <div>
                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md border border-white/20 text-purple-200">
@@ -424,39 +395,6 @@
                     </div>
                     <button onclick="app.saveDiaryEntry()" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
                         Save to Diary
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Edit Profile Modal -->
-    <div id="edit-profile-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300" id="edit-profile-box">
-            <button onclick="app.closeEditProfileModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
-                <i class="fa-solid fa-xmark text-sm"></i>
-            </button>
-            <div class="space-y-4">
-                <h3 class="heading-font text-xl font-bold">Edit Your Profile</h3>
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Name / Mystic Title</label>
-                        <input type="text" id="edit-profile-name" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
-                        <input type="email" id="edit-profile-email" autocomplete="email" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Current Password</label>
-                        <input type="password" id="edit-profile-password" autocomplete="current-password" placeholder="Required only when changing email" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bio / Mystic Introduction</label>
-                        <textarea id="edit-profile-bio" rows="3" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                    </div>
-                    <button onclick="app.saveProfileChanges()" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
-                        Save Profile
                     </button>
                 </div>
             </div>
@@ -844,7 +782,6 @@
                     this.currentUser = user;
                     if (user) {
                         this.syncUserDiaryStorage();
-                        this.loadUserProfile();
                     } else {
                         this.diaryEntries = [];
                         this.profileBio = '';
@@ -1050,9 +987,6 @@
                 if (tab === 'community') {
                     this.renderCommunity();
                 }
-                if (tab === 'diary') {
-                    this.renderProfileHeader();
-                }
             }
 
             getCategories() {
@@ -1215,11 +1149,11 @@
 
             // Authentication & Profiles
             openAuthModal() {
-                if (this.currentUser) {
-                    this.logoutUser();
-                    return;
-                }
                 window.location.href = 'login.html';
+            }
+
+            openProfile() {
+                window.location.href = this.currentUser ? 'profile.html' : 'login.html';
             }
 
             logoutUser() {
@@ -1287,110 +1221,6 @@
                 }
             }
 
-            // Profile Editing
-            openEditProfileModal() {
-                if (!this.currentUser) return;
-                document.getElementById('edit-profile-name').value = this.currentUser.displayName || '';
-                document.getElementById('edit-profile-email').value = this.currentUser.email || '';
-                document.getElementById('edit-profile-password').value = '';
-                document.getElementById('edit-profile-bio').value = this.profileBio || '';
-
-                const modal = document.getElementById('edit-profile-modal');
-                const box = document.getElementById('edit-profile-box');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                setTimeout(() => {
-                    box.classList.remove('scale-95', 'opacity-0');
-                    box.classList.add('scale-100', 'opacity-100');
-                }, 10);
-            }
-
-            closeEditProfileModal() {
-                const modal = document.getElementById('edit-profile-modal');
-                const box = document.getElementById('edit-profile-box');
-                box.classList.remove('scale-100', 'opacity-100');
-                box.classList.add('scale-95', 'opacity-0');
-                setTimeout(() => {
-                    modal.classList.remove('flex');
-                    modal.classList.add('hidden');
-                }, 200);
-            }
-
-            async saveProfileChanges() {
-                const newName = document.getElementById('edit-profile-name').value.trim();
-                const newEmail = document.getElementById('edit-profile-email').value.trim().toLowerCase();
-                const currentPassword = document.getElementById('edit-profile-password').value;
-                const newBio = document.getElementById('edit-profile-bio').value.trim();
-
-                if (!newName) {
-                    this.showToast('Name cannot be empty');
-                    return;
-                }
-                if (!newEmail || !newEmail.includes('@')) {
-                    this.showToast('Enter a valid email address');
-                    return;
-                }
-
-                try {
-                    if (newEmail !== this.currentUser.email.toLowerCase()) {
-                        if (!currentPassword) {
-                            this.showToast('Enter your current password to change email');
-                            return;
-                        }
-                        const credential = firebase.auth.EmailAuthProvider.credential(
-                            this.currentUser.email,
-                            currentPassword
-                        );
-                        await this.currentUser.reauthenticateWithCredential(credential);
-                        await this.currentUser.updateEmail(newEmail);
-                    }
-                    await this.currentUser.updateProfile({ displayName: newName });
-                    await firestore.collection('users').doc(this.currentUser.uid).set({
-                        displayName: newName,
-                        email: newEmail,
-                        bio: newBio,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true });
-                    this.profileBio = newBio;
-                    this.renderProfileHeader();
-                    this.updateAuthUI();
-                    this.closeEditProfileModal();
-                    this.showToast('Profile updated successfully!');
-                } catch (error) {
-                    const messages = {
-                        'auth/wrong-password': 'The current password is incorrect.',
-                        'auth/requires-recent-login': 'Please sign out and sign in again before changing your email.',
-                        'auth/email-already-in-use': 'That email address is already in use.',
-                        'auth/invalid-email': 'Enter a valid email address.'
-                    };
-                    this.showToast(messages[error.code] || 'Unable to update profile. Please try again.');
-                }
-            }
-
-            renderProfileHeader() {
-                if (!this.currentUser) return;
-                const displayName = this.currentUser.displayName || this.currentUser.email.split('@')[0];
-                document.getElementById('profile-name-display').textContent = displayName;
-                document.getElementById('profile-email-display').textContent = this.currentUser.email;
-                document.getElementById('profile-bio-display').textContent = this.profileBio || 'Seeking cosmic synchronicity and decoding everyday omens.';
-                document.getElementById('profile-avatar-box').textContent = displayName.charAt(0).toUpperCase();
-                document.getElementById('profile-diary-count').textContent = this.diaryEntries.length;
-            }
-
-            async loadUserProfile() {
-                if (!this.currentUser) return;
-                try {
-                    const snapshot = await firestore.collection('users').doc(this.currentUser.uid).get();
-                    this.profileBio = snapshot.exists && typeof snapshot.data().bio === 'string'
-                        ? snapshot.data().bio
-                        : '';
-                    this.renderProfileHeader();
-                } catch (error) {
-                    this.profileBio = '';
-                    this.showToast('Unable to load your profile. Please try again.');
-                }
-            }
-
             // Sync user diary separation per user email/id
             async syncUserDiaryStorage() {
                 if (!this.currentUser) {
@@ -1422,7 +1252,6 @@
                 } catch (error) {
                     this.showToast('Unable to save your diary. Please try again.');
                 }
-                this.renderProfileHeader();
             }
 
             loadUserDiary() {

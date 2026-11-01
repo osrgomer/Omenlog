@@ -19,6 +19,7 @@ OmenLog is a web app for exploring folklore, superstitions, and everyday omens. 
 - `index.html` - Main OmenLog application.
 - `login.html` - Firebase email/password sign-in page.
 - `register.html` - Firebase account registration page.
+- `profile.html` - Authenticated profile and account settings page.
 - `firestore.rules` - Security rules for private user diary data.
 - `firebase.json` - Firebase CLI configuration.
 - `.firebaserc` - Default Firebase project configuration.

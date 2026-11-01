@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>My Profile - OmenLog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a",
+            measurementId: "G-3TM9EN1GMD"
+        });
+        const firestore = firebase.firestore();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .heading-font { font-family: 'Playfair Display', serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
+        .dark .glass-panel { background: rgba(30, 41, 59, 0.85); }
+    </style>
+</head>
+<body class="min-h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 p-4 sm:p-8">
+    <main class="max-w-3xl mx-auto space-y-6">
+        <header class="flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white"><i class="fa-solid fa-moon"></i></span>
+                <span class="heading-font text-xl font-bold">OmenLog</span>
+            </a>
+            <a href="index.html" class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold">Back to app</a>
+        </header>
+
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 dark:border-slate-800">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                <div id="profile-avatar" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-3xl font-bold shadow-lg">U</div>
+                <div>
+                    <h1 id="profile-name" class="heading-font text-2xl font-bold">Loading profile...</h1>
+                    <p id="profile-email" class="text-sm text-indigo-600 dark:text-indigo-400"></p>
+                    <p id="profile-bio" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+            </div>
+            <div class="mt-6 inline-flex px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900">
+                <span id="diary-count" class="font-bold text-indigo-600 dark:text-indigo-400 mr-2">0</span>
+                <span class="text-xs text-slate-500 self-center">logged omens</span>
+            </div>
+        </section>
+
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 dark:border-slate-800">
+            <h2 class="heading-font text-xl font-bold mb-5">Profile settings</h2>
+            <form id="profile-form" class="space-y-4">
+                <div>
+                    <label for="name" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Name / Mystic title</label>
+                    <input id="name" required class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="email" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email address</label>
+                    <input id="email" type="email" required autocomplete="email" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="password" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Current password</label>
+                    <input id="password" type="password" autocomplete="current-password" placeholder="Required only when changing email" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="bio" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bio</label>
+                    <textarea id="bio" rows="4" maxlength="300" placeholder="Tell other mystics about yourself" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <p id="message" class="hidden text-sm"></p>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">Save profile</button>
+            </form>
+            <button id="logout" type="button" class="w-full mt-3 py-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold border border-rose-200 dark:border-rose-900">Log out</button>
+        </section>
+    </main>
+    <script>
+        const profileForm = document.getElementById('profile-form');
+        const message = document.getElementById('message');
+        let currentUser;
+        let profileBio = '';
+
+        function showMessage(text, success = false) {
+            message.textContent = text;
+            message.className = `text-sm ${success ? 'text-emerald-500' : 'text-rose-500'}`;
+        }
+
+        async function loadProfile(user) {
+            currentUser = user;
+            const snapshot = await firestore.collection('users').doc(user.uid).get();
+            profileBio = snapshot.exists && typeof snapshot.data().bio === 'string' ? snapshot.data().bio : '';
+            const displayName = user.displayName || user.email.split('@')[0];
+            document.getElementById('profile-name').textContent = displayName;
+            document.getElementById('profile-email').textContent = user.email;
+            document.getElementById('profile-bio').textContent = profileBio || 'Seeking cosmic synchronicity and decoding everyday omens.';
+            document.getElementById('profile-avatar').textContent = displayName.charAt(0).toUpperCase();
+            document.getElementById('name').value = user.displayName || '';
+            document.getElementById('email').value = user.email || '';
+            document.getElementById('bio').value = profileBio;
+            const diary = await firestore.collection('users').doc(user.uid).collection('diary').get();
+            document.getElementById('diary-count').textContent = diary.size;
+        }
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadProfile(user).catch(() => showMessage('Unable to load your profile.'));
+        });
+
+        profileForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const newName = document.getElementById('name').value.trim();
+            const newEmail = document.getElementById('email').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            const newBio = document.getElementById('bio').value.trim();
+            if (!newName || !newEmail) {
+                showMessage('Name and email are required.');
+                return;
+            }
+            try {
+                if (newEmail !== currentUser.email.toLowerCase()) {
+                    if (!password) {
+                        showMessage('Enter your current password to change email.');
+                        return;
+                    }
+                    const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
+                    await currentUser.reauthenticateWithCredential(credential);
+                    await currentUser.updateEmail(newEmail);
+                }
+                await currentUser.updateProfile({ displayName: newName });
+                await firestore.collection('users').doc(currentUser.uid).set({
+                    displayName: newName,
+                    email: newEmail,
+                    bio: newBio,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                document.getElementById('password').value = '';
+                await loadProfile(firebase.auth().currentUser);
+                showMessage('Profile updated successfully.', true);
+            } catch (error) {
+                const errors = {
+                    'auth/wrong-password': 'The current password is incorrect.',
+                    'auth/requires-recent-login': 'Please sign in again before changing your email.',
+                    'auth/email-already-in-use': 'That email address is already in use.',
+                    'auth/invalid-email': 'Enter a valid email address.'
+                };
+                showMessage(errors[error.code] || 'Unable to update your profile.');
+            }
+        });
+
+        document.getElementById('logout').addEventListener('click', async () => {
+            await firebase.auth().signOut();
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
