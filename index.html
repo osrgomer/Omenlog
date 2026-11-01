@@ -314,7 +314,7 @@
             <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none" id="category-container"></div>
 
             <!-- Content Grid Header & Count -->
-            <div class="flex items-center justify-between pt-2">
+            <div id="explore-results-header" class="flex items-center justify-between pt-2">
                 <h3 id="results-title" class="font-bold text-lg heading-font text-slate-800 dark:text-slate-100">Explore Scenarios</h3>
                 <span id="results-count" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0 scenarios</span>
             </div>
@@ -1169,7 +1169,11 @@
 
             renderScenarios() {
                 const grid = document.getElementById('scenarios-grid');
+                const resultsHeader = document.getElementById('explore-results-header');
                 const countBadge = document.getElementById('results-count');
+                const isSearching = Boolean(this.searchQuery);
+                resultsHeader.classList.toggle('hidden', isSearching);
+                grid.classList.toggle('hidden', isSearching);
                 countBadge.textContent = `${this.scenarios.length} scenario${this.scenarios.length === 1 ? '' : 's'}`;
 
                 if (this.scenarios.length === 0) {
