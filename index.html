@@ -79,6 +79,78 @@
             background: rgba(30, 41, 59, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
+        .tarot-card-scene {
+            perspective: 1000px;
+            width: 188px;
+            height: 292px;
+            margin: 0 auto;
+        }
+        .tarot-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 700ms cubic-bezier(.2,.8,.2,1);
+            cursor: pointer;
+        }
+        .tarot-card.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .tarot-card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+        .tarot-card-back {
+            background: radial-gradient(circle at 50% 35%, rgba(251,191,36,.2), transparent 28%), linear-gradient(145deg, #172554, #312e81 55%, #581c87);
+            border: 7px solid #f5d58a;
+            box-shadow: 0 20px 35px rgba(30, 27, 75, .35), inset 0 0 0 2px rgba(255,255,255,.35);
+        }
+        .tarot-card-back::before {
+            content: "☾  ✦  ☽";
+            position: absolute;
+            inset: 14px;
+            border: 1px solid rgba(253,230,138,.75);
+            border-radius: 1rem;
+            display: grid;
+            place-items: center;
+            color: #fde68a;
+            font-size: 1.8rem;
+            letter-spacing: .45rem;
+            text-shadow: 0 0 16px rgba(253,230,138,.8);
+        }
+        .tarot-card-back::after {
+            content: "DAILY OMEN";
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #fef3c7;
+            font-size: .58rem;
+            font-weight: 700;
+            letter-spacing: .22rem;
+        }
+        .tarot-card-front {
+            transform: rotateY(180deg);
+            padding: 8px;
+            background: #f8e7b5;
+            color: #312e81;
+            border: 1px solid #d6b66e;
+        }
+        .tarot-card-front-inner {
+            height: 100%;
+            border: 1px solid #9a7a3d;
+            border-radius: 1.05rem;
+            padding: 14px 12px;
+            background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.5), transparent 25%), #ead39a;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
     </style>
 </head>
 <body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 flex flex-col">
@@ -422,12 +494,17 @@
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
             <h3 class="heading-font text-2xl font-bold">Daily Omen Tarot Card</h3>
-            <p class="text-xs text-slate-500">Draw a mystical card to reveal your guiding sign for today.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">One card, one message, chosen for today.</p>
             <div id="tarot-display-area" class="py-6">
-                <div onclick="app.drawTarotCard()" class="w-36 h-52 mx-auto rounded-2xl bg-gradient-to-tr from-purple-700 to-indigo-800 text-white flex flex-col items-center justify-center p-4 shadow-xl cursor-pointer hover:scale-105 transition border-2 border-indigo-400">
-                    <i class="fa-solid fa-sparkles text-3xl mb-3 text-amber-400"></i>
-                    <span class="font-bold text-sm">Tap to Draw Card</span>
+                <div class="tarot-card-scene" onclick="app.drawTarotCard()" role="button" aria-label="Flip today's tarot card" tabindex="0">
+                    <div class="tarot-card">
+                        <div class="tarot-card-face tarot-card-back"></div>
+                        <div class="tarot-card-face tarot-card-front">
+                            <div class="tarot-card-front-inner"></div>
+                        </div>
+                    </div>
                 </div>
+                <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">Tap the card to reveal today's omen</p>
             </div>
         </div>
     </div>
@@ -1492,15 +1569,31 @@
                     { name: "The High Priestess", meaning: "Trust your inner intuition; secrets are being revealed.", icon: "fa-moon" },
                     { name: "The Sun", meaning: "Boundless joy, success, and vitality.", icon: "fa-sun" }
                 ];
-                const drawn = tarotCards[Math.floor(Math.random() * tarotCards.length)];
+                const today = new Date().toISOString().slice(0, 10);
+                const saved = JSON.parse(localStorage.getItem('daily_tarot_draw') || 'null');
+                const drawn = saved?.date === today
+                    ? tarotCards.find(card => card.name === saved.name) || tarotCards[0]
+                    : tarotCards[Math.floor(Math.random() * tarotCards.length)];
+                localStorage.setItem('daily_tarot_draw', JSON.stringify({ date: today, name: drawn.name }));
                 const display = document.getElementById('tarot-display-area');
                 display.innerHTML = `
-                    <div class="w-48 mx-auto rounded-3xl bg-gradient-to-tr from-purple-800 to-indigo-900 text-white p-6 shadow-2xl border-2 border-amber-400 space-y-3 animate-pulse">
-                        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl font-bold shadow">
-                            <i class="fa-solid ${drawn.icon}"></i>
+                    <div class="tarot-card-scene" onclick="app.drawTarotCard()" role="button" aria-label="Reveal today's tarot card" tabindex="0">
+                        <div class="tarot-card is-flipped">
+                            <div class="tarot-card-face tarot-card-back"></div>
+                            <div class="tarot-card-face tarot-card-front">
+                                <div class="tarot-card-front-inner">
+                                    <span class="text-[9px] font-bold tracking-[.2em] uppercase">OmenLog</span>
+                                    <div class="w-14 h-14 mx-auto rounded-full border border-indigo-800/50 bg-indigo-900/10 flex items-center justify-center text-2xl">
+                                        <i class="fa-solid ${drawn.icon}"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold heading-font text-xl">${drawn.name}</h4>
+                                        <p class="text-[11px] leading-relaxed mt-2">${drawn.meaning}</p>
+                                    </div>
+                                    <span class="text-[9px] font-bold tracking-[.18em] uppercase">Daily guidance</span>
+                                </div>
+                            </div>
                         </div>
-                        <h4 class="font-bold heading-font text-lg text-amber-300">${drawn.name}</h4>
-                        <p class="text-xs text-slate-200 leading-relaxed">${drawn.meaning}</p>
                     </div>
                     <button onclick="app.closeTarotModal()" class="mt-4 px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Close</button>
                 `;
