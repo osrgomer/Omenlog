@@ -1521,6 +1521,66 @@
                 window.location.href = `chat.html?email=${encodeURIComponent(email)}`;
             }
 
+            handleChatKeypress(event, email) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    this.sendChatMessage(email);
+                }
+            }
+
+            async sendChatMessage(email) {
+                if (!this.currentUser) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const input = document.getElementById('chat-input-text');
+                const text = input?.value.trim();
+                if (!input || !text) return;
+
+                input.disabled = true;
+                try {
+                    const snapshot = await firestore.collection('users')
+                        .where('email', '==', email.toLowerCase())
+                        .limit(1)
+                        .get();
+                    if (snapshot.empty || snapshot.docs[0].id === this.currentUser.uid) {
+                        this.showToast('This mystic is no longer available.');
+                        return;
+                    }
+
+                    const recipientId = snapshot.docs[0].id;
+                    const chatId = [this.currentUser.uid, recipientId].sort().join('_');
+                    const chatRef = firestore.collection('chats').doc(chatId);
+                    await chatRef.set({
+                        participants: [this.currentUser.uid, recipientId]
+                    }, { merge: true });
+                    await chatRef.collection('messages').add({
+                        text,
+                        senderId: this.currentUser.uid,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                    input.value = '';
+                    const messagesBox = document.getElementById('chat-messages-box');
+                    if (messagesBox) {
+                        const emptyState = messagesBox.querySelector('.m-auto');
+                        if (emptyState) emptyState.remove();
+                        const message = document.createElement('div');
+                        message.className = 'max-w-[80%] p-3 rounded-2xl text-xs ml-auto bg-indigo-600 text-white rounded-br-none';
+                        message.textContent = text;
+                        messagesBox.appendChild(message);
+                        messagesBox.scrollTop = messagesBox.scrollHeight;
+                    }
+                } catch (error) {
+                    console.error('Unable to send profile message:', error);
+                    this.showToast('Unable to send message. Please try again.');
+                } finally {
+                    input.disabled = false;
+                    input.focus();
+                }
+            }
+
             closeUserProfileModal() {
                 const modal = document.getElementById('user-profile-modal');
                 const box = document.getElementById('user-profile-box');
