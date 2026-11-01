@@ -827,7 +827,11 @@
                     const systemPrompt = "You are a mystical folklore expert. Return ONLY a valid JSON object without any markdown code blocks with keys: title (short scenario title), category (one of: Nature & Animals, Body Signs, Everyday Objects, Cosmic & Signs), icon (a fontawesome icon class like fa-feather, fa-star, fa-key, etc.), meaning (short mystic meaning phrase), origin (folklore origin), description (detailed paragraph explaining the superstition and meaning), culturalNote (fun remedy or cultural tip).";
                     const userQuery = `Decode this scenario into a superstition/omen: "${promptText}"`;
                     
-                    const apiKey = ""; 
+                    const apiKey = "";
+                    if (!apiKey) {
+                        this.showToast('AI decoding is not configured yet. Add a secure server-side Gemini API key to enable it.');
+                        return;
+                    }
                     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
                     const payload = {
@@ -1328,16 +1332,7 @@
                 if (!user) return;
                 const userName = user.displayName || user.email;
 
-                const targetSnapshot = await firestore.collection('users').doc(user.id).collection('diary').get();
-                const mySnapshot = this.currentUser
-                    ? await firestore.collection('users').doc(this.currentUser.uid).collection('diary').get()
-                    : { docs: [] };
-                const targetDiaries = targetSnapshot.docs.map(doc => doc.data());
-                const myDiaries = mySnapshot.docs.map(doc => doc.data());
-
-                // Find shared scenarios in common
-                const myScenarioIds = new Set(myDiaries.map(d => d.scenarioId));
-                const sharedEntries = targetDiaries.filter(d => myScenarioIds.has(d.scenarioId));
+                const sharedEntries = [];
 
                 const modal = document.getElementById('user-profile-modal');
                 const box = document.getElementById('user-profile-box');
