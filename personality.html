@@ -49,7 +49,7 @@
             <div class="mb-6">
                 <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Mystic personality</span>
                 <h1 class="heading-font text-3xl font-bold mt-1">Discover your omen type</h1>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Answer instinctively. Your result shapes the Omen Quest mini-game.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Answer instinctively. Your result shapes the Mystic Life simulation.</p>
             </div>
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
                 <span id="question-number">Question 1 of 10</span>
@@ -59,7 +59,7 @@
             <div id="question-area"></div>
             <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
                 <p class="text-sm font-semibold">Already know your type?</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your 16Personalities-style result and jump straight into Omen Quest.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your 16Personalities-style result and jump straight into Mystic Life.</p>
                 <div class="flex flex-col sm:flex-row gap-2 mt-3">
                     <select id="known-type" class="flex-1 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
                         <option value="">Choose your type</option>
@@ -191,41 +191,81 @@
                 <h3 class="text-xl font-bold mt-1">${result.name}</h3>
                 <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">${result.description}</p>
                 ${currentUser ? '' : '<p class="text-xs text-amber-600 dark:text-amber-400 mt-3">Sign in to save this type to your profile.</p>'}
-                <button type="button" onclick="startGame('${result.type}')" class="mt-6 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Enter Omen Quest</button>
+                <button type="button" onclick="startGame('${result.type}')" class="mt-6 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Enter Mystic Life</button>
             `;
         }
 
-        const gameScenarios = [
+        const lifeEvents = [
             {
-                title: 'The Cat at the Crossroads',
-                scene: 'A black cat crosses your path under a silver moon. Its eyes glow like tiny stars.',
-                choices: ['Follow it into the mist', 'Wait and observe', 'Take the safe road']
+                age: 16,
+                title: 'The Group Project',
+                scene: 'Your group is behind schedule. Everyone has a different idea, and the deadline is tomorrow.',
+                choices: [
+                    { text: 'Take over and assign everyone a task.', traits: { control: 2, empathy: -1 }, relation: -1 },
+                    { text: 'Ask what each person wants to handle, then make a plan together.', traits: { empathy: 2, openness: 1 }, relation: 2 },
+                    { text: 'Let everyone do whatever they want and hope it works.', traits: { patience: 1, responsibility: -1 }, relation: 0 }
+                ]
             },
             {
-                title: 'The Sealed Letter',
-                scene: 'You find a sealed letter beneath an old candle. Your name is written in ink that still glimmers.',
-                choices: ['Open it immediately', 'Study the seal first', 'Leave it untouched']
+                age: 19,
+                title: 'The Wrong Impression',
+                scene: 'A new friend cancels plans twice. You are hurt, but you do not know what is happening in their life.',
+                choices: [
+                    { text: 'Decide they are unreliable and stop replying.', traits: { judgment: 2, patience: -1 }, relation: -2 },
+                    { text: 'Ask if everything is okay before deciding what it means.', traits: { empathy: 2, openness: 2 }, relation: 2 },
+                    { text: 'Give them space and wait for them to reach out.', traits: { patience: 2 }, relation: 1 }
+                ]
             },
             {
-                title: 'The Raven Fork',
-                scene: 'Three ravens circle above a fork in the road. One carries a silver thread in its beak.',
-                choices: ['Take the bright path', 'Take the quiet path', 'Ask the ravens for a sign']
+                age: 23,
+                title: 'The Promotion',
+                scene: 'You are offered a promotion, but it means your closest teammate will report to you.',
+                choices: [
+                    { text: 'Accept immediately and set the rules yourself.', traits: { control: 2, ambition: 1 }, relation: -1 },
+                    { text: 'Talk honestly about how to keep the partnership fair.', traits: { empathy: 2, openness: 1 }, relation: 2 },
+                    { text: 'Turn it down because change might create tension.', traits: { patience: 1, courage: -1 }, relation: 0 }
+                ]
             },
             {
-                title: 'The Mirror Lake',
-                scene: 'A still lake shows a reflection that moves one second before you do.',
-                choices: ['Reach toward the reflection', 'Trust what you see', 'Walk away from the lake']
+                age: 27,
+                title: 'The Difficult Conversation',
+                scene: 'Someone you care about says your advice sometimes feels like criticism.',
+                choices: [
+                    { text: 'Explain why your advice was correct.', traits: { control: 2, judgment: 1, empathy: -1 }, relation: -2 },
+                    { text: 'Ask them what support would feel better next time.', traits: { empathy: 3, openness: 1 }, relation: 3 },
+                    { text: 'Take a day to think before responding.', traits: { patience: 2, openness: 1 }, relation: 1 }
+                ]
             },
             {
-                title: 'The Final Flame',
-                scene: 'At the center of the shrine, one blue flame remains. It will reveal a secret to the person who chooses it.',
-                choices: ['Protect the flame', 'Ask it a question', 'Blow it out and reset fate']
+                age: 31,
+                title: 'The Community Decision',
+                scene: 'Your neighborhood is deciding what to do with an empty space. Your idea is popular, but not everyone agrees.',
+                choices: [
+                    { text: 'Push your idea until everyone gives in.', traits: { control: 2, judgment: 1 }, relation: -1 },
+                    { text: 'Listen for a plan that combines different needs.', traits: { empathy: 2, openness: 3 }, relation: 2 },
+                    { text: 'Support another idea even though yours was stronger.', traits: { patience: 2, empathy: 1 }, relation: 1 }
+                ]
+            },
+            {
+                age: 36,
+                title: 'The Old Rival',
+                scene: 'Someone you once judged asks for help. They admit they were struggling when they treated you badly.',
+                choices: [
+                    { text: 'Remind them that their choices had consequences.', traits: { judgment: 2, control: 1 }, relation: -1 },
+                    { text: 'Set a boundary, then hear what they need.', traits: { empathy: 2, patience: 2, openness: 1 }, relation: 2 },
+                    { text: 'Forgive everything immediately and ignore your own hurt.', traits: { empathy: 1, patience: -1, responsibility: -1 }, relation: 0 }
+                ]
             }
         ];
         let activeGame = null;
 
         function startGame(type) {
-            activeGame = { type, round: 0, choices: [] };
+            activeGame = {
+                type,
+                round: 0,
+                relationships: 5,
+                traits: { control: 0, judgment: 0, empathy: 0, openness: 0, patience: 0, responsibility: 0, ambition: 0, courage: 0 }
+            };
             const game = document.getElementById('game-panel');
             game.classList.remove('hidden');
             renderGameRound();
@@ -234,49 +274,59 @@
 
         function renderGameRound() {
             const game = document.getElementById('game-panel');
-            const quest = gameScenarios[activeGame.round];
+            const event = lifeEvents[activeGame.round];
             game.innerHTML = `
                 <div class="flex items-center justify-between gap-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Omen Quest • ${activeGame.type}</span>
-                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Encounter ${activeGame.round + 1} of ${gameScenarios.length}</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Mystic Life • ${activeGame.type}</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Age ${event.age} • Chapter ${activeGame.round + 1} of ${lifeEvents.length}</span>
                 </div>
-                <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 mt-4"><div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-purple-600 transition-all" style="width:${((activeGame.round + 1) / gameScenarios.length) * 100}%"></div></div>
-                <h2 class="heading-font text-2xl font-bold mt-6">${quest.title}</h2>
-                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${quest.scene}</p>
-                <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-5">What do you do?</p>
-                <div class="grid gap-3 mt-2">${quest.choices.map((choice, index) => `<button type="button" onclick="resolveGame(${index})" class="p-4 rounded-2xl text-left border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 hover:border-indigo-500 hover:-translate-y-0.5 transition text-sm font-semibold">${choice}</button>`).join('')}</div>
+                <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 mt-4"><div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-purple-600 transition-all" style="width:${((activeGame.round + 1) / lifeEvents.length) * 100}%"></div></div>
+                <div class="flex items-center justify-between mt-6">
+                <h2 class="heading-font text-2xl font-bold">${event.title}</h2>
+                <span class="text-xs font-semibold text-rose-500"><i class="fa-solid fa-heart mr-1"></i>${activeGame.relationships}/10</span>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${event.scene}</p>
+                <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-5">What would you do?</p>
+                <div class="grid gap-3 mt-2">${event.choices.map((choice, index) => `<button type="button" onclick="resolveGame(${index})" class="p-4 rounded-2xl text-left border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 hover:border-indigo-500 hover:-translate-y-0.5 transition text-sm font-semibold">${choice.text}</button>`).join('')}</div>
             `;
         }
 
         function resolveGame(choice) {
-            const quest = gameScenarios[activeGame.round];
-            activeGame.choices.push(quest.choices[choice]);
+            const event = lifeEvents[activeGame.round];
+            const selected = event.choices[choice];
+            Object.entries(selected.traits).forEach(([trait, value]) => {
+                activeGame.traits[trait] += value;
+            });
+            activeGame.relationships = Math.max(0, Math.min(10, activeGame.relationships + selected.relation));
             activeGame.round += 1;
-            if (activeGame.round < gameScenarios.length) {
+            if (activeGame.round < lifeEvents.length) {
                 renderGameRound();
                 return;
             }
 
-            const ending = activeGame.choices.includes('Follow it into the mist') || activeGame.choices.includes('Take the quiet path')
-                ? ['The Path You Chose', 'You followed curiosity into the unknown. The Omen Realm leaves you with a new question, not an answer—and that is its gift.']
-                : activeGame.choices.includes('Protect the flame') || activeGame.choices.includes('Wait and observe')
-                    ? ['The Quiet Signal', 'You gave the mystery room to reveal itself. When the final flame fades, you understand that listening can be its own kind of magic.']
-                    : ['A New Thread', 'You challenged the signs in your own way. The path changes because you were willing to choose differently.'];
+            const traits = activeGame.traits;
+            const dominant = traits.judgment >= 4 ? ['Quick to Judge', 'You often formed conclusions quickly. Try asking one more question before deciding what someone means.']
+                : traits.control >= 4 ? ['Natural Leader', 'You stepped up often. Your next growth edge may be making room for other people’s ideas.']
+                : traits.empathy >= 5 ? ['Deeply Empathetic', 'You consistently considered how your choices affected others while still having room to protect your boundaries.']
+                : traits.openness >= 4 ? ['Open-Minded Explorer', 'You stayed curious when situations were unclear and allowed people to surprise you.']
+                : ['Thoughtful Balancer', 'You moved through life with a mix of instinct, patience, and self-awareness.'];
             const game = document.getElementById('game-panel');
             game.innerHTML = `
-                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Quest complete</span>
-                <h2 class="heading-font text-3xl font-bold mt-2">${ending[0]}</h2>
-                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${ending[1]}</p>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Mystic Life complete</span>
+                <h2 class="heading-font text-3xl font-bold mt-2">${dominant[0]}</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">${dominant[1]}</p>
                 <div class="mt-5 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
-                <p class="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Your path</p>
-                <p class="text-sm text-slate-700 dark:text-slate-200 mt-1">There are no wrong choices here. Your answers shaped this version of the story.</p>
+                <p class="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Relationship thread</p>
+                <p class="text-sm text-slate-700 dark:text-slate-200 mt-1">Your connection with the people around you ended at ${activeGame.relationships}/10.</p>
                 </div>
-                <button type="button" onclick="startGame('${activeGame.type}')" class="mt-5 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Play Again</button>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-4">This is reflection, not a diagnosis. There are no wrong choices.</p>
+                <button type="button" onclick="startGame('${activeGame.type}')" class="mt-5 w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Live Another Life</button>
             `;
             if (currentUser) {
                 firestore.collection('users').doc(currentUser.uid).set({
-                    omenQuestPlayedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true }).catch(error => console.error('Unable to save quest result:', error));
+                mysticLifeResult: dominant[0],
+                mysticLifePlayedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch(error => console.error('Unable to save Mystic Life result:', error));
             }
         }
         firebase.auth().onAuthStateChanged(user => { currentUser = user; });
