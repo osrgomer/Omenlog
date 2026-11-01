@@ -889,6 +889,20 @@
                 }
             }
 
+            populateCompatibilityOptions() {
+                const sel1 = document.getElementById('compat-sel-1');
+                const sel2 = document.getElementById('compat-sel-2');
+                if (!sel1 || !sel2) return;
+                const optionsHtml = scenariosData.map(s =>
+                    `<option value="${s.id}">${s.title}</option>`
+                ).join('');
+                sel1.innerHTML = optionsHtml;
+                sel2.innerHTML = optionsHtml;
+                if (scenariosData.length > 1) {
+                    sel2.selectedIndex = 1;
+                }
+            }
+
             async generateAIScenario() {
                 const input = document.getElementById('ai-scenario-input');
                 const promptText = input.value.trim();
@@ -952,6 +966,7 @@
                     this.renderCategories();
                     this.renderScenarios();
                     this.populateChainDropdowns();
+                    this.populateCompatibilityOptions();
                     this.populateDiaryDropdown();
 
                     input.value = '';
@@ -993,6 +1008,7 @@
                 this.renderScenarios();
                 this.updateAuthUI();
                 this.populateChainDropdowns();
+                this.populateCompatibilityOptions();
                 this.populateDiaryDropdown();
                 this.syncUserDiaryStorage();
                 this.renderDiary();
@@ -1655,11 +1671,17 @@
             }
             calculateCompatibility() {
                 const area = document.getElementById('compat-result-area');
-                const score = Math.floor(Math.random() * 25) + 75; // 75% to 99%
+                const first = scenariosData.find(s => String(s.id) === document.getElementById('compat-sel-1').value);
+                const second = scenariosData.find(s => String(s.id) === document.getElementById('compat-sel-2').value);
+                if (!first || !second) {
+                    area.innerHTML = '<p class="text-rose-500 text-xs font-semibold">Choose two omens first.</p>';
+                    return;
+                }
+                const score = 75 + ((Number(first.id) * 7 + Number(second.id) * 11) % 25);
                 area.innerHTML = `
                     <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 space-y-1 mt-2">
                         <span class="text-2xl font-bold text-rose-600 dark:text-rose-400 heading-font">${score}% Cosmic Match!</span>
-                        <p class="text-xs text-slate-600 dark:text-slate-300">Your omens align in powerful synchronicity. Great synergy for upcoming projects or relationships!</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300"><strong>${first.title}</strong> and <strong>${second.title}</strong> align in powerful synchronicity. Great synergy for upcoming projects or relationships!</p>
                     </div>
                 `;
             }
