@@ -813,8 +813,10 @@
                     this.currentUser = user;
                     if (user) {
                         this.syncUserDiaryStorage();
+                        this.loadUserProfile();
                     } else {
                         this.diaryEntries = [];
+                        this.profileBio = '';
                     }
                     this.updateAuthUI();
                     this.renderDiary();
@@ -1258,7 +1260,7 @@
             openEditProfileModal() {
                 if (!this.currentUser) return;
                 document.getElementById('edit-profile-name').value = this.currentUser.displayName || '';
-                document.getElementById('edit-profile-bio').value = '';
+                document.getElementById('edit-profile-bio').value = this.profileBio || '';
 
                 const modal = document.getElementById('edit-profile-modal');
                 const box = document.getElementById('edit-profile-box');
@@ -1283,6 +1285,7 @@
 
             async saveProfileChanges() {
                 const newName = document.getElementById('edit-profile-name').value.trim();
+                const newBio = document.getElementById('edit-profile-bio').value.trim();
 
                 if (!newName) {
                     this.showToast('Name cannot be empty');
@@ -1291,6 +1294,11 @@
 
                 try {
                     await this.currentUser.updateProfile({ displayName: newName });
+                    await firestore.collection('users').doc(this.currentUser.uid).set({
+                        bio: newBio,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                    this.profileBio = newBio;
                     this.renderProfileHeader();
                     this.updateAuthUI();
                     this.closeEditProfileModal();
@@ -1305,9 +1313,23 @@
                 const displayName = this.currentUser.displayName || this.currentUser.email.split('@')[0];
                 document.getElementById('profile-name-display').textContent = displayName;
                 document.getElementById('profile-email-display').textContent = this.currentUser.email;
-                document.getElementById('profile-bio-display').textContent = 'Seeking cosmic synchronicity and decoding everyday omens.';
+                document.getElementById('profile-bio-display').textContent = this.profileBio || 'Seeking cosmic synchronicity and decoding everyday omens.';
                 document.getElementById('profile-avatar-box').textContent = displayName.charAt(0).toUpperCase();
                 document.getElementById('profile-diary-count').textContent = this.diaryEntries.length;
+            }
+
+            async loadUserProfile() {
+                if (!this.currentUser) return;
+                try {
+                    const snapshot = await firestore.collection('users').doc(this.currentUser.uid).get();
+                    this.profileBio = snapshot.exists && typeof snapshot.data().bio === 'string'
+                        ? snapshot.data().bio
+                        : '';
+                    this.renderProfileHeader();
+                } catch (error) {
+                    this.profileBio = '';
+                    this.showToast('Unable to load your profile. Please try again.');
+                }
             }
 
             // Sync user diary separation per user email/id
