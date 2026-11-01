@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystic Meanings Explorer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dark .glass-panel {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3.5 sm:py-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 flex-shrink-0">
+                <i class="fa-solid fa-moon text-lg"></i>
+            </div>
+            <div>
+                <h1 class="heading-font text-lg sm:text-xl font-bold bg-gradient-to-r from-amber-500 to-indigo-500 bg-clip-text text-transparent">OmenLog</h1>
+                <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Discover the hidden meaning behind everyday life</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2 sm:space-x-3">
+            <!-- Navigation Tabs (Desktop) -->
+            <div class="hidden md:flex items-center space-x-1 bg-slate-200/60 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+                <button onclick="app.switchTab('explore')" id="nav-explore" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition">Explore</button>
+                <button onclick="app.switchTab('chains')" id="nav-chains" class="px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400">Combo Chains</button>
+                <button onclick="app.switchTab('diary')" id="nav-diary" class="px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400">My Diary</button>
+                <button onclick="app.switchTab('community')" id="nav-community" class="px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400">Mystics</button>
+            </div>
+
+            <!-- User Auth Profile Button -->
+            <button onclick="app.openAuthModal()" id="auth-btn" class="flex items-center space-x-2 px-3 sm:px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-medium text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition border border-indigo-200 dark:border-indigo-800/50">
+                <i class="fa-solid fa-user-circle text-sm"></i>
+                <span id="auth-btn-text" class="max-w-[80px] sm:max-w-none truncate">Sign In</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button onclick="app.toggleTheme()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0" aria-label="Toggle Theme">
+                <i id="theme-icon" class="fa-solid fa-sun"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Nav Bar (Bottom) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-200 dark:border-slate-800 flex justify-around p-2.5 sm:p-3 shadow-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+        <button onclick="app.switchTab('explore')" id="mob-nav-explore" class="flex flex-col items-center text-indigo-600 dark:text-indigo-400 text-[11px] sm:text-xs p-1">
+            <i class="fa-solid fa-compass text-base mb-0.5"></i>
+            <span>Explore</span>
+        </button>
+        <button onclick="app.switchTab('chains')" id="mob-nav-chains" class="flex flex-col items-center text-slate-500 hover:text-indigo-600 text-[11px] sm:text-xs p-1">
+            <i class="fa-solid fa-link text-base mb-0.5"></i>
+            <span>Combos</span>
+        </button>
+        <button onclick="app.switchTab('diary')" id="mob-nav-diary" class="flex flex-col items-center text-slate-500 hover:text-indigo-600 text-[11px] sm:text-xs p-1">
+            <i class="fa-solid fa-book-journal-whills text-base mb-0.5"></i>
+            <span>Diary</span>
+        </button>
+        <button onclick="app.switchTab('community')" id="mob-nav-community" class="flex flex-col items-center text-slate-500 hover:text-indigo-600 text-[11px] sm:text-xs p-1">
+            <i class="fa-solid fa-users text-base mb-0.5"></i>
+            <span>Mystics</span>
+        </button>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col space-y-6 pb-28 md:pb-8">
+
+        <!-- TAB 1: EXPLORE VIEW -->
+        <div id="view-explore" class="space-y-6">
+            <!-- Hero Section / Search Bar -->
+            <div class="relative rounded-3xl bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 text-white p-6 sm:p-10 overflow-hidden shadow-xl">
+                <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-12 -top-12 w-64 h-64 rounded-full bg-purple-500/20 blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md border border-white/20 text-indigo-200">
+                        <i class="fa-solid fa-sparkles mr-1.5 text-amber-400"></i> Folklore & Synchronicity • OmenLog
+                    </span>
+                    <h2 class="heading-font text-2xl sm:text-4xl font-bold tracking-tight">What mysterious event just happened to you?</h2>
+                    <p class="text-slate-300 text-sm sm:text-base">Search through everyday omens, signs, and superstitions from world cultures to decode your experience.</p>
+                    
+                    <div class="relative pt-2 flex items-center space-x-2">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 pt-2 pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="search-input" oninput="app.handleSearch(event)" placeholder="Search e.g., bird poop, itchy palm, black cat..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-white placeholder-slate-300 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white/20 transition shadow-inner">
+                        </div>
+                        <button onclick="app.triggerRandomOmen()" class="px-4 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition shadow-md whitespace-nowrap flex items-center space-x-1.5">
+                            <i class="fa-solid fa-dice"></i>
+                            <span class="hidden sm:inline">Random</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Category Pills -->
+            <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none" id="category-container"></div>
+
+            <!-- New Mini Feature Bar: Extra Mystic Tools -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div onclick="app.openTarotModal()" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-clone"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm heading-font group-hover:text-indigo-600">Daily Tarot Draw</h4>
+                        <p class="text-xs text-slate-500">Pull a card for today's omen</p>
+                    </div>
+                </div>
+                <div onclick="app.openDreamModal()" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-moon"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm heading-font group-hover:text-indigo-600">Dream Interpreter</h4>
+                        <p class="text-xs text-slate-500">Decode last night's symbols</p>
+                    </div>
+                </div>
+                <div onclick="app.openCompatibilityModal()" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm heading-font group-hover:text-indigo-600">Omen Match</h4>
+                        <p class="text-xs text-slate-500">Check cosmic chemistry</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Scenario Generator Card -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-xl border border-indigo-200 dark:border-indigo-800/60 bg-gradient-to-br from-indigo-50/50 via-purple-50/30 to-slate-50 dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900 space-y-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-md flex-shrink-0">
+                        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="heading-font text-base sm:text-lg font-bold">AI Omen Decoder</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Have a unique scenario? Ask AI to decode its mystic meaning!</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-3">
+                    <input type="text" id="ai-scenario-input" placeholder="e.g., A blue butterfly landed on my coffee..." class="w-full flex-1 p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
+                    <button onclick="app.generateAIScenario()" id="ai-generate-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20 whitespace-nowrap flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Decode Omen</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Grid Header & Count -->
+            <div class="flex items-center justify-between pt-2">
+                <h3 id="results-title" class="font-bold text-lg heading-font text-slate-800 dark:text-slate-100">Explore Scenarios</h3>
+                <span id="results-count" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0 scenarios</span>
+            </div>
+
+            <!-- Scenarios Grid -->
+            <div id="scenarios-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- TAB 2: SCENARIO CHAINS (COMBOS) VIEW -->
+        <div id="view-chains" class="space-y-6 hidden">
+            <div class="rounded-3xl bg-gradient-to-r from-amber-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md border border-white/20 text-amber-300">
+                    <i class="fa-solid fa-link mr-1.5 text-amber-400"></i> Synchronicity Chains
+                </span>
+                <h2 class="heading-font text-2xl sm:text-3xl font-bold tracking-tight mt-2">What if multiple omens happen on the same day?</h2>
+                <p class="text-slate-300 text-sm mt-1">Select two or more events below to decode their combined mystical meaning and whether they amplify or cancel each other out.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Selectors -->
+                <div class="glass-panel rounded-3xl p-6 space-y-4 lg:col-span-1 shadow-sm">
+                    <h3 class="font-bold heading-font text-lg">Build Your Omen Chain</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Choose up to 2 distinct events that happened recently:</p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Event</label>
+                            <select id="chain-event-1" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Second Event</label>
+                            <select id="chain-event-2" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="app.calculateChain()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
+                        Interpret Combination
+                    </button>
+                </div>
+
+                <!-- Combination Results -->
+                <div class="glass-panel rounded-3xl p-6 lg:col-span-2 shadow-sm flex flex-col justify-between">
+                    <div id="chain-result-content" class="space-y-4">
+                        <div class="text-center py-12 text-slate-400 space-y-3">
+                            <i class="fa-solid fa-wand-magic-sparkles text-3xl"></i>
+                            <p class="text-sm">Select two events on the left and click interpret to reveal your composite destiny.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: USER DIARY VIEW -->
+        <div id="view-diary" class="space-y-6 hidden">
+            <!-- Profile Card Banner inside Diary / Profile view -->
+            <div id="my-profile-banner" class="glass-panel rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center space-x-4 w-full md:w-auto">
+                    <div id="profile-avatar-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-2xl sm:text-3xl font-bold shadow-lg flex-shrink-0">
+                        U
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center space-x-2">
+                            <h2 id="profile-name-display" class="heading-font text-xl sm:text-2xl font-bold truncate">Mystic User</h2>
+                            <button onclick="app.openEditProfileModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 flex items-center justify-center text-xs transition flex-shrink-0">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </div>
+                        <p id="profile-email-display" class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate">seer@mystic.com</p>
+                        <p id="profile-bio-display" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">Seeking cosmic synchronicity and decoding everyday omens.</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between w-full md:w-auto gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
+                    <div class="px-4 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900 text-center">
+                        <span id="profile-diary-count" class="block text-lg sm:text-xl font-bold text-indigo-600 dark:text-indigo-400">0</span>
+                        <span class="text-[9px] uppercase tracking-wider font-semibold text-slate-400">Logged</span>
+                    </div>
+                    <button type="button" onclick="app.logoutUser()" class="px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold text-xs hover:bg-rose-100 transition border border-rose-200 dark:border-rose-900 flex items-center space-x-2 cursor-pointer z-10 relative">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Log Out</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-purple-900 to-indigo-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl">
+                <div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md border border-white/20 text-purple-200">
+                        <i class="fa-solid fa-book mr-1.5 text-pink-400"></i> Personal Omen Log
+                    </span>
+                    <h2 class="heading-font text-2xl sm:text-3xl font-bold tracking-tight mt-1">My Mystic Diary</h2>
+                    <p class="text-slate-300 text-sm">Keep a journal of strange things that happen to you.</p>
+                </div>
+                <button onclick="app.openAddDiaryModal()" class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition shadow-lg flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Log New Omen</span>
+                </button>
+            </div>
+
+            <!-- Diary Entries Feed -->
+            <div id="diary-entries-container" class="space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- TAB 4: COMMUNITY & MYSTICS VIEW -->
+        <div id="view-community" class="space-y-6 hidden">
+            <div class="rounded-3xl bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md border border-white/20 text-indigo-200">
+                    <i class="fa-solid fa-users mr-1.5 text-amber-400"></i> Mystic Community
+                </span>
+                <h2 class="heading-font text-2xl sm:text-3xl font-bold tracking-tight mt-2">Explore Fellow Seers</h2>
+                <p class="text-slate-300 text-sm mt-1">Discover other registered mystics, examine shared omens in common, and send direct messages.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="community-users-grid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Omen Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 my-auto" id="modal-content-box">
+            <button onclick="app.closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div id="modal-inner-body" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 my-auto" id="auth-box">
+            <button onclick="app.closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div id="modal-inner-body" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300" id="auth-box">
+            <button onclick="app.closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            
+            <div id="auth-form-content" class="space-y-4">
+                <div class="text-center space-y-1">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-md mb-3">
+                        <i class="fa-solid fa-user-astronaut text-xl"></i>
+                    </div>
+                    <h3 id="auth-modal-title" class="heading-font text-2xl font-bold">Welcome to OmenLog</h3>
+                    <p id="auth-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Sign in to your account to save your personal omen diary</p>
+                </div>
+
+                <div class="flex rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1 text-xs font-semibold my-2">
+                    <button onclick="app.switchAuthMode('signin')" id="auth-tab-signin" class="flex-1 py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition text-center">Sign In</button>
+                    <button onclick="app.switchAuthMode('register')" id="auth-tab-register" class="flex-1 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 text-center">Register</button>
+                </div>
+
+                <div class="space-y-3 pt-1" id="auth-fields-container">
+                    <div id="field-name-wrapper" class="hidden">
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Name</label>
+                        <input type="text" id="auth-name-input" placeholder="e.g. Luna Seer" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
+                        <input type="email" id="auth-email-input" placeholder="seer@mysticomens.com" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Password</label>
+                        <input type="password" id="auth-pass-input" placeholder="••••••••" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button onclick="app.handleAuthSubmit()" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20 mt-2">
+                        Sign In
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Diary Entry Modal -->
+    <div id="diary-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300" id="diary-box">
+            <button onclick="app.closeAddDiaryModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            
+            <div class="space-y-4">
+                <h3 class="heading-font text-xl font-bold">Log an Omen</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Select Scenario or Event</label>
+                        <select id="diary-scenario-select" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Personal Notes & Feelings</label>
+                        <textarea id="diary-notes-input" rows="3" placeholder="What happened? How did you feel?" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+                    <button onclick="app.saveDiaryEntry()" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
+                        Save to Diary
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300" id="edit-profile-box">
+            <button onclick="app.closeEditProfileModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div class="space-y-4">
+                <h3 class="heading-font text-xl font-bold">Edit Your Profile</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Name / Mystic Title</label>
+                        <input type="text" id="edit-profile-name" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bio / Mystic Introduction</label>
+                        <textarea id="edit-profile-bio" rows="3" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+                    <button onclick="app.saveProfileChanges()" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
+                        Save Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Public Profile & Messaging Modal -->
+    <div id="user-profile-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 max-h-[90vh] overflow-y-auto my-auto" id="user-profile-box">
+            <button onclick="app.closeUserProfileModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div id="user-profile-modal-content" class="space-y-6">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarot Card Draw Modal -->
+    <div id="tarot-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 text-center space-y-4" id="tarot-box">
+            <button onclick="app.closeTarotModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <h3 class="heading-font text-2xl font-bold">Daily Omen Tarot Card</h3>
+            <p class="text-xs text-slate-500">Draw a mystical card to reveal your guiding sign for today.</p>
+            <div id="tarot-display-area" class="py-6">
+                <div onclick="app.drawTarotCard()" class="w-36 h-52 mx-auto rounded-2xl bg-gradient-to-tr from-purple-700 to-indigo-800 text-white flex flex-col items-center justify-center p-4 shadow-xl cursor-pointer hover:scale-105 transition border-2 border-indigo-400">
+                    <i class="fa-solid fa-sparkles text-3xl mb-3 text-amber-400"></i>
+                    <span class="font-bold text-sm">Tap to Draw Card</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dream Interpreter Modal -->
+    <div id="dream-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 space-y-4" id="dream-box">
+            <button onclick="app.closeDreamModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <h3 class="heading-font text-2xl font-bold">AI Dream Interpreter</h3>
+            <p class="text-xs text-slate-500">Describe what you saw in your dream last night to uncover its hidden omen.</p>
+            <div class="space-y-3">
+                <textarea id="dream-input-text" rows="3" placeholder="e.g., I was flying over a glowing ocean with a golden cat..." class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                <button onclick="app.interpretDream()" id="dream-btn" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
+                    Decode Dream
+                </button>
+                <div id="dream-result-area" class="text-sm text-slate-700 dark:text-slate-300"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Omen Compatibility / Love Match Modal -->
+    <div id="compat-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 space-y-4" id="compat-box">
+            <button onclick="app.closeCompatibilityModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <h3 class="heading-font text-2xl font-bold">Omen Compatibility Match</h3>
+            <p class="text-xs text-slate-500">Compare your favorite omen with a friend or crush's sign to see your cosmic bond.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Omen</label>
+                    <select id="compat-sel-1" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Their Omen</label>
+                    <select id="compat-sel-2" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                </div>
+                <button onclick="app.calculateCompatibility()" class="w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition shadow-md shadow-rose-500/20">
+                    Check Cosmic Match
+                </button>
+                <div id="compat-result-area" class="text-center pt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-sm font-medium">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-message">Action completed successfully</span>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Expanded Dataset of Real-World Scenarios
+        const scenariosData = [
+            {
+                id: 1,
+                title: "A bird poops on you",
+                category: "Nature & Animals",
+                icon: "fa-dove",
+                color: "from-sky-400 to-blue-600",
+                meaning: "Financial Windfall & Extreme Luck",
+                origin: "European & Maritime Folklore",
+                description: "According to ancient superstition, if a bird happens to relieve itself directly onto your clothes or body, it is considered an extraordinarily lucky sign that money or unexpected wealth is coming your way.",
+                culturalNote: "In Russia and parts of Western Europe, cleaning it off immediately with annoyance is said to wash away the luck, so smile through the mess!"
+            },
+            {
+                id: 2,
+                title: "Right palm is itching",
+                category: "Body Signs",
+                icon: "fa-hand",
+                color: "from-amber-400 to-orange-600",
+                meaning: "Money Flowing In",
+                origin: "Irish & British Folklore",
+                description: "An itchy right palm is traditionally interpreted as a sign that money is about to come into your possession—you are about to receive cash, win a prize, or get paid.",
+                culturalNote: "Conversely, an itchy left palm means money is about to leave your hands (expenses are coming!). Pro-tip: scratch it on wood to lock in the money."
+            },
+            {
+                id: 3,
+                title: "Breaking a mirror",
+                category: "Everyday Objects",
+                icon: "fa-triangle-exclamation",
+                color: "from-rose-400 to-red-600",
+                meaning: "Seven Years of Bad Luck (or Transformation)",
+                origin: "Ancient Roman & Greek Beliefs",
+                description: "Ancient Romans believed mirrors reflected the soul, and breaking one fractured the soul, leading to seven years of bad luck (the time required for the body to renew itself completely).",
+                culturalNote: "Counter-measure: To neutralize the curse, gather all pieces and bury them under moonlight."
+            },
+            {
+                id: 4,
+                title: "Finding a 4-leaf clover",
+                category: "Nature & Animals",
+                icon: "fa-seedling",
+                color: "from-emerald-400 to-green-600",
+                meaning: "Faith, Hope, Love, and Luck",
+                origin: "Celtic & Druid Tradition",
+                description: "Each leaf of a rare 4-leaf clover represents something profound: the first is for faith, the second for hope, the third for love, and the fourth for sheer, undeniable luck.",
+                culturalNote: "Ancient Celts believed carrying one allowed you to see fairies and ward off evil spirits."
+            },
+            {
+                id: 5,
+                title: "A black cat crosses your path",
+                category: "Nature & Animals",
+                icon: "fa-cat",
+                color: "from-slate-700 to-slate-900",
+                meaning: "Shifting Fortunes (Good or Bad)",
+                origin: "Medieval European Folklore",
+                description: "In Western folklore, a black cat crossing your path left-to-right predicts bad luck, but walking right-to-left or walking toward you signifies prosperity and welcoming energy.",
+                culturalNote: "In Scotland and Japan, a black cat arriving on your porch is considered a powerful magnet for wealth."
+            },
+            {
+                id: 6,
+                title: "Ears are burning or ringing",
+                category: "Body Signs",
+                icon: "fa-ear-listen",
+                color: "from-purple-400 to-indigo-600",
+                meaning: "Someone is Gossiping About You",
+                origin: "Ancient Greek & Superstitious Lore",
+                description: "If your ears feel hot or start ringing suddenly, people say someone is talking about you behind your back. Right ear means praise and sweet words; left ear means criticism.",
+                culturalNote: "A popular trick to stop gossip is to bite your pinky finger."
+            },
+            {
+                id: 7,
+                title: "Spilling salt on the table",
+                category: "Everyday Objects",
+                icon: "fa-bowl-food",
+                color: "from-amber-200 to-yellow-500",
+                meaning: "Impending Quarrel or Bad Luck",
+                origin: "Christian & Renaissance Art (The Last Supper)",
+                description: "Because salt was historically extremely expensive and used as currency, spilling it was a terrible omen of wasted blessings, arguments, or discord.",
+                culturalNote: "Remedy: Toss a pinch of the spilled salt over your left shoulder with your right hand."
+            },
+            {
+                id: 8,
+                title: "Seeing repeating numbers (11:11)",
+                category: "Cosmic & Signs",
+                icon: "fa-clock",
+                color: "from-cyan-400 to-blue-600",
+                meaning: "Angel Numbers & Spiritual Alignment",
+                origin: "Modern Numerology & New Age Spirituality",
+                description: "Glancing at the clock precisely at 11:11, 222, or 333 is said to be a sign from the universe or your guardian angels that your thoughts are aligning with rapid manifestation.",
+                culturalNote: "Recognized as a cue to pause, breathe, and set an intentional mindset."
+            },
+            {
+                id: 9,
+                title: "Sneezing three times in a row",
+                category: "Body Signs",
+                icon: "fa-face-dizzy",
+                color: "from-teal-400 to-emerald-600",
+                meaning: "Weather Change or Visitor Coming",
+                origin: "Global Folklore",
+                description: "A single sneeze means someone is speaking kindly of you, two means criticism, but three in a row predicts a sudden change in weather or upcoming guest.",
+                culturalNote: "The custom of saying 'Bless you' originated to protect the sneezer."
+            },
+            {
+                id: 10,
+                title: "Finding a penny heads-up",
+                category: "Everyday Objects",
+                icon: "fa-coins",
+                color: "from-yellow-500 to-amber-700",
+                meaning: "Pure Good Luck & Prosperity",
+                origin: "Victorian Era Coin Lore",
+                description: "Finding a coin lying on the ground face-up means good luck is headed your way. If it's tails-up, traditional lore says you should flip it over for someone else.",
+                culturalNote: "Keeping it in your pocket guarantees you will never go broke."
+            },
+            {
+                id: 11,
+                title: "An eyelash falls on your cheek",
+                category: "Body Signs",
+                icon: "fa-eye",
+                color: "from-pink-400 to-rose-600",
+                meaning: "Make a Wish / Secret Admirer",
+                origin: "Folklore & Childhood Traditions",
+                description: "When you find a loose eyelash on your cheek, place it on the tip of your finger, make a wish, and blow it away. If it blows off on the first try, your wish comes true.",
+                culturalNote: "Indicates the first letter of your future spouse's name."
+            },
+            {
+                id: 12,
+                title: "Opening an umbrella indoors",
+                category: "Everyday Objects",
+                icon: "fa-umbrella",
+                color: "from-indigo-400 to-violet-600",
+                meaning: "Bad Luck Under Your Roof",
+                origin: "Victorian England",
+                description: "Opening spring-loaded umbrellas inside homes was believed to insult guardian spirits of the home by blocking protective energy.",
+                culturalNote: "It brings bad luck and misfortune to the household living underneath."
+            },
+            {
+                id: 13,
+                title: "Left eye twitching",
+                category: "Body Signs",
+                icon: "fa-face-smile",
+                color: "from-violet-400 to-purple-600",
+                meaning: "Good News or Unexpected Visitor",
+                origin: "Chinese & Greek Superstition",
+                description: "Eye twitching has intricate lore depending on gender and time of day. Generally, a left eye twitch indicates wealth or someone arriving with good tidings.",
+                culturalNote: "Right eye twitching often brings emotional news or warnings."
+            },
+            {
+                id: 14,
+                title: "Sensing a sudden chill",
+                category: "Cosmic & Signs",
+                icon: "fa-wind",
+                color: "from-blue-400 to-slate-600",
+                meaning: "A Spirit or Ghost Walking Past",
+                origin: "Global Paranormal Folklore",
+                description: "Experiencing an unexplainable, icy draft of wind indoors when all windows are shut is classic lore suggesting a spirit or otherworldly entity has just walked through your space.",
+                culturalNote: "Saying a polite greeting or mental hello is customary."
+            },
+            {
+                id: 15,
+                title: "Biting your tongue while eating",
+                category: "Body Signs",
+                icon: "fa-comment-slash",
+                color: "from-rose-500 to-pink-700",
+                meaning: "You Just Told a Lie or Someone is Angry",
+                origin: "European Folklore",
+                description: "Accidentally biting your tongue hard while chewing means your subconscious is punishing you for an untruth, or someone nearby is currently furious with you.",
+                culturalNote: "Pause and reflect on your recent statements."
+            },
+            {
+                id: 16,
+                title: "A picture falls off the wall",
+                category: "Everyday Objects",
+                icon: "fa-image",
+                color: "from-amber-600 to-stone-700",
+                meaning: "Impending Danger or Family Dispute",
+                origin: "Old World Homestead Lore",
+                description: "When a securely hung picture frame falls down unprompted, it was traditionally viewed as a serious warning of trouble, illness, or a falling out among family members.",
+                culturalNote: "Check on your loved ones immediately."
+            },
+            {
+                id: 17,
+                title: "Finding a white feather",
+                category: "Nature & Animals",
+                icon: "fa-feather",
+                color: "from-slate-200 to-slate-400",
+                meaning: "Angel Message & Departed Loved One",
+                origin: "Victorian & Spiritualist Beliefs",
+                description: "Discovering a lone white feather floating into your path or landing near your feet is considered a comforting sign from guardian angels or a deceased loved one letting you know they are watching over you.",
+                culturalNote: "Keep it in a journal or special box as a talisman of peace."
+            },
+            {
+                id: 18,
+                title: "A clock stops ticking suddenly",
+                category: "Everyday Objects",
+                icon: "fa-stopwatch",
+                color: "from-stone-500 to-neutral-700",
+                meaning: "Shift in Time or Spiritual Presence",
+                origin: "Horological Superstition",
+                description: "When a reliable clock halts for no mechanical reason, old folklore claimed it signified a profound moment of transition, death in the extended family, or a spirit attempting to interact with electrical energy.",
+                culturalNote: "Check the exact hour to see if it corresponds to an angel number."
+            },
+            {
+                id: 19,
+                title: "Stepping on a sidewalk crack",
+                category: "Everyday Objects",
+                icon: "fa-road",
+                color: "from-zinc-500 to-slate-700",
+                meaning: "Breaking Your Mother's Back (Childhood Lore)",
+                origin: "19th Century American Playground Rhyme",
+                description: "The classic childhood rhyme 'Step on a crack, break your mother's back' originated as a superstition to teach children mindfulness and footing while walking down uneven cobblestone streets.",
+                culturalNote: "Purely symbolic playful folklore today, but hard habits die hard!"
+            },
+            {
+                id: 20,
+                title: "Finding a horseshoe pointing up",
+                category: "Everyday Objects",
+                icon: "fa-magnet",
+                color: "from-amber-700 to-amber-900",
+                meaning: "Collecting and Preserving Good Fortune",
+                origin: "Blacksmith & Celtic Lore",
+                description: "Hanging an iron horseshoe above your doorway with the ends pointing upward catches and holds good luck like a chalice. Pointing downward, it pours blessings onto everyone entering.",
+                culturalNote: "Never hang it upside down incorrectly or the luck spills out!"
+            },
+            {
+                id: 21,
+                title: "A butterfly lands on your shoulder",
+                category: "Nature & Animals",
+                icon: "fa-bug",
+                color: "from-pink-500 to-purple-600",
+                meaning: "Transformation, Joy & Good News",
+                origin: "Native American & Celtic Folklore",
+                description: "In many indigenous and Celtic cultures, butterflies are messengers from the spirit realm. Having one land directly on your shoulder signifies that positive personal transformation is unfolding.",
+                culturalNote: "Remain completely still and make a silent wish while it rests."
+            },
+            {
+                id: 22,
+                title: "Hiccups that won't go away",
+                category: "Body Signs",
+                icon: "fa-face-grimace",
+                color: "from-orange-500 to-amber-600",
+                meaning: "Someone is Thinking of You Constantly",
+                origin: "English Countryside Folklore",
+                description: "While medical science explains hiccups as diaphragmatic spasms, traditional folklore insists that sudden stubborn hiccups mean a specific person is talking about you or missing you deeply.",
+                culturalNote: "Traditional cure: try to guess who is thinking of you until your hiccups stop."
+            },
+            {
+                id: 23,
+                title: "A candle flame dances wildly",
+                category: "Everyday Objects",
+                icon: "fa-fire-flame-curved",
+                color: "from-amber-500 to-red-500",
+                meaning: "Spiritual Presence or Weather Shift",
+                origin: "Dowsing & Candle Divination",
+                description: "If an indoor candle flame flickers or dances violently with no draft present, esoteric traditions state that a spirit or unseen energy current is present in the room with you.",
+                culturalNote: "A steady flame indicates peaceful, harmonious energy."
+            },
+            {
+                id: 24,
+                title: "Right eye twitching",
+                category: "Body Signs",
+                icon: "fa-eye-slash",
+                color: "from-blue-600 to-indigo-800",
+                meaning: "Good Fortune Ahead (for men) / Unexpected Meeting",
+                origin: "Asian & Middle Eastern Superstition",
+                description: "Unlike the left eye, a right eye twitch in many cultures predicts that you will soon meet someone important or receive prosperous news regarding your career.",
+                culturalNote: "Pay attention to who you cross paths with over the next 24 hours."
+            }
+        ];
+
+        // Specific Predefined & Dynamic Combination Omens (Scenario Chains)
+        const combinationInterpretations = {
+            // "1-2": bird poop + right palm itching
+            "1-2": {
+                title: "The Ultimate Wealth Trifecta!",
+                vibe: "Extremely Lucky & Prosperous",
+                text: "With a bird blessing you from above and your right palm itching for coins, the universe is practically screaming that a major financial windfall, bonus, or unexpected cash is arriving imminently!"
+            },
+            // "3-7": mirror broken + spilled salt
+            "3-7": {
+                title: "The Double Curse Reversal",
+                vibe: "Warning: High Caution Required",
+                text: "Breaking a mirror and spilling salt on the same day is a legendary double-whammy of bad luck. Lore demands immediate countermeasures: throw salt over your left shoulder and bury the mirror shards under moonlight!"
+            }
+        };
+
+        class MysticApp {
+            constructor() {
+                this.scenarios = [...scenariosData];
+                this.currentCategory = 'All';
+                this.searchQuery = '';
+                this.currentTab = 'explore';
+                this.authMode = 'signin';
+                this.currentUser = JSON.parse(localStorage.getItem('mystic_user_obj') || 'null');
+                this.diaryEntries = JSON.parse(localStorage.getItem('mystic_diary') || '[]');
+                this.messages = JSON.parse(localStorage.getItem('mystic_messages') || '{}');
+                // Default to dark mode unless user specifically saved 'light'
+                this.darkMode = localStorage.getItem('theme') !== 'light';
+                this.init();
+            }
+
+            populateChainDropdowns() {
+                const sel1 = document.getElementById('chain-event-1');
+                const sel2 = document.getElementById('chain-event-2');
+                if (!sel1 || !sel2) return;
+                const optionsHtml = scenariosData.map(s => `<option value="${s.id}">${s.title} (${s.meaning})</option>`).join('');
+                sel1.innerHTML = optionsHtml;
+                sel2.innerHTML = optionsHtml;
+                if (scenariosData.length > 1) {
+                    sel2.selectedIndex = 1;
+                }
+            }
+
+            async generateAIScenario() {
+                const input = document.getElementById('ai-scenario-input');
+                const promptText = input.value.trim();
+                if (!promptText) {
+                    this.showToast('Please type a scenario first');
+                    return;
+                }
+
+                const btn = document.getElementById('ai-generate-btn');
+                const originalBtnText = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Consulting Oracle...</span>`;
+
+                try {
+                    const systemPrompt = "You are a mystical folklore expert. Return ONLY a valid JSON object without any markdown code blocks with keys: title (short scenario title), category (one of: Nature & Animals, Body Signs, Everyday Objects, Cosmic & Signs), icon (a fontawesome icon class like fa-feather, fa-star, fa-key, etc.), meaning (short mystic meaning phrase), origin (folklore origin), description (detailed paragraph explaining the superstition and meaning), culturalNote (fun remedy or cultural tip).";
+                    const userQuery = `Decode this scenario into a superstition/omen: "${promptText}"`;
+                    
+                    const apiKey = ""; 
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                    const payload = {
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: {
+                            responseMimeType: "application/json"
+                        }
+                    };
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+                    
+                    let jsonText = "";
+                    if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
+                        jsonText = result.candidates[0].content.parts[0].text;
+                    } else if (result.text) {
+                        jsonText = result.text;
+                    } else if (result.response?.text) {
+                        jsonText = result.response.text;
+                    } else {
+                        throw new Error("Invalid response structure from AI");
+                    }
+
+                    jsonText = jsonText.replace(/```json/g, '').replace(/```/g, '').trim();
+                    
+                    let parsed;
+                    try {
+                        parsed = JSON.parse(jsonText);
+                    } catch (parseErr) {
+                        parsed = {
+                            title: promptText,
+                            category: 'Cosmic & Signs',
+                            icon: 'fa-sparkles',
+                            meaning: 'Mystic Synchronicity & Sign',
+                            origin: 'Universal Folklore',
+                            description: jsonText || `Encountering "${promptText}" is interpreted as a powerful sign of synchronicity.`,
+                            culturalNote: 'Meditate on the moment this occurred.'
+                        };
+                    }
+
+                    const newScenario = {
+                        id: Date.now(),
+                        title: parsed.title || promptText,
+                        category: parsed.category || 'Cosmic & Signs',
+                        icon: parsed.icon || 'fa-sparkles',
+                        color: 'from-purple-500 to-indigo-600',
+                        meaning: parsed.meaning || 'Mystic Synchronicity',
+                        origin: parsed.origin || 'AI Oracle Lore',
+                        description: parsed.description || 'A freshly uncovered everyday omen decoded by the cosmos.',
+                        culturalNote: parsed.culturalNote || 'Keep your mind open to further signs.'
+                    };
+
+                    scenariosData.unshift(newScenario);
+                    
+                    const existingAi = JSON.parse(localStorage.getItem('mystic_ai_scenarios') || '[]');
+                    existingAi.unshift(newScenario);
+                    localStorage.setItem('mystic_ai_scenarios', JSON.stringify(existingAi));
+
+                    this.scenarios = [...scenariosData];
+                    this.renderCategories();
+                    this.renderScenarios();
+                    this.populateChainDropdowns();
+                    this.populateDiaryDropdown();
+
+                    input.value = '';
+                    this.showToast('New omen successfully decoded and added!');
+                    this.openModal(newScenario.id);
+                } catch (err) {
+                    console.error('AI Decoding Error:', err);
+                    const fallbackScenario = {
+                        id: Date.now(),
+                        title: promptText,
+                        category: 'Cosmic & Signs',
+                        icon: 'fa-wand-magic-sparkles',
+                        color: 'from-purple-500 to-indigo-600',
+                        meaning: 'Unexpected Cosmic Shift',
+                        origin: 'OmenLog Oracle Lore',
+                        description: `Encountering "${promptText}" is interpreted as a powerful reminder of synchronicity and inner alignment. The universe is drawing your attention to a subtle shift in energy around you.`,
+                        culturalNote: 'Meditate on the moment this occurred to unlock its personal message.'
+                    };
+
+                    scenariosData.unshift(fallbackScenario);
+                    this.scenarios = [...scenariosData];
+                    this.renderCategories();
+                    this.renderScenarios();
+                    this.populateChainDropdowns();
+                    this.populateDiaryDropdown();
+
+                    input.value = '';
+                    this.showToast('Omen decoded successfully!');
+                    this.openModal(fallbackScenario.id);
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnText;
+                }
+            }
+
+            init() {
+                this.applyTheme();
+                this.renderCategories();
+                this.renderScenarios();
+                this.updateAuthUI();
+                this.populateChainDropdowns();
+                this.populateDiaryDropdown();
+                this.renderDiary();
+                this.syncUserDiaryStorage();
+                this.renderCommunity();
+            }
+
+            toggleTheme() {
+                this.darkMode = !this.darkMode;
+                localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+                this.applyTheme();
+            }
+
+            applyTheme() {
+                const root = document.documentElement;
+                const icon = document.getElementById('theme-icon');
+                if (this.darkMode) {
+                    root.classList.add('dark');
+                    icon.className = 'fa-solid fa-moon text-amber-400';
+                } else {
+                    root.classList.remove('dark');
+                    icon.className = 'fa-solid fa-sun text-amber-500';
+                }
+            }
+
+            switchTab(tab) {
+                if ((tab === 'diary') && !this.currentUser) {
+                    this.showToast('Please sign in to access your Omen Diary & Profile');
+                    this.openAuthModal();
+                    return;
+                }
+                this.currentTab = tab;
+                ['explore', 'chains', 'diary', 'community'].forEach(t => {
+                    const view = document.getElementById(`view-${t}`);
+                    const nav = document.getElementById(`nav-${t}`);
+                    const mobNav = document.getElementById(`mob-nav-${t}`);
+                    
+                    if (t === tab) {
+                        view.classList.remove('hidden');
+                        if(nav) {
+                            nav.className = 'px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition font-semibold text-slate-800 dark:text-white';
+                        }
+                        if(mobNav) {
+                            mobNav.className = 'flex flex-col items-center text-indigo-600 dark:text-indigo-400 text-xs font-bold';
+                        }
+                    } else {
+                        view.classList.add('hidden');
+                        if(nav) {
+                            nav.className = 'px-3 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 font-medium';
+                        }
+                        if(mobNav) {
+                            mobNav.className = 'flex flex-col items-center text-slate-500 dark:hover:text-indigo-600 text-xs font-medium';
+                        }
+                    }
+                });
+                if (tab === 'community') {
+                    this.renderCommunity();
+                }
+                if (tab === 'diary') {
+                    this.renderProfileHeader();
+                }
+            }
+
+            getCategories() {
+                return ['All', ...new Set(scenariosData.map(s => s.category))];
+            }
+
+            renderCategories() {
+                const container = document.getElementById('category-container');
+                const categories = this.getCategories();
+                
+                container.innerHTML = categories.map(cat => `
+                    <button onclick="app.filterCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition shadow-sm ${this.currentCategory === cat ? 'bg-indigo-600 text-white shadow-indigo-500/20' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'}">
+                        ${cat}
+                    </button>
+                `).join('');
+            }
+
+            filterCategory(cat) {
+                this.currentCategory = cat;
+                this.renderCategories();
+                this.filterData();
+            }
+
+            handleSearch(e) {
+                this.searchQuery = e.target.value.toLowerCase().trim();
+                this.filterData();
+            }
+
+            filterData() {
+                this.scenarios = scenariosData.filter(item => {
+                    const matchesCategory = this.currentCategory === 'All' || item.category === this.currentCategory;
+                    const matchesSearch = item.title.toLowerCase().includes(this.searchQuery) ||
+                                          item.meaning.toLowerCase().includes(this.searchQuery) ||
+                                          item.description.toLowerCase().includes(this.searchQuery);
+                    return matchesCategory && matchesSearch;
+                });
+                this.renderScenarios();
+            }
+
+            renderScenarios() {
+                const grid = document.getElementById('scenarios-grid');
+                const countBadge = document.getElementById('results-count');
+                countBadge.textContent = `${this.scenarios.length} scenario${this.scenarios.length === 1 ? '' : 's'}`;
+
+                if (this.scenarios.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full py-16 text-center space-y-3 glass-panel rounded-3xl">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-xl">
+                                <i class="fa-solid fa-ghost"></i>
+                            </div>
+                            <h4 class="font-bold text-lg heading-font">No mystical signs found</h4>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm">Try searching for something else.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = this.scenarios.map(item => `
+                    <div onclick="app.openModal(${item.id})" class="glass-panel rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group flex flex-col justify-between border border-slate-200/80 dark:border-slate-800/80 hover:-translate-y-1">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${item.color} flex items-center justify-center text-white shadow-md">
+                                    <i class="fa-solid ${item.icon} text-lg"></i>
+                                </div>
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50">
+                                    ${item.category}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-lg heading-font mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${item.title}</h4>
+                            <p class="text-xs text-amber-600 dark:text-amber-400 font-semibold mb-3">🔮 Meaning: ${item.meaning}</p>
+                            <p class="text-slate-600 dark:text-slate-400 text-sm line-clamp-2">${item.description}</p>
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-xs text-slate-400">
+                            <span>Origin: ${item.origin}</span>
+                            <span class="font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition flex items-center space-x-1">
+                                <span>Read lore</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            openModal(id) {
+                const item = scenariosData.find(s => s.id === id);
+                if (!item) return;
+
+                const modal = document.getElementById('detail-modal');
+                const box = document.getElementById('modal-content-box');
+                const body = document.getElementById('modal-inner-body');
+
+                body.innerHTML = `
+                    <div class="flex items-center space-x-4 mb-2">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr ${item.color} flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                            <i class="fa-solid ${item.icon} text-2xl"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50">
+                                ${item.category}
+                            </span>
+                            <h3 class="heading-font text-xl sm:text-2xl font-bold mt-1">${item.title}</h3>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50">
+                        <p class="text-xs uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 mb-1">Mystical Interpretation</p>
+                        <p class="text-base font-bold text-slate-800 dark:text-slate-100">${item.meaning}</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="text-xs uppercase tracking-wider font-bold text-slate-400">The Folklore Story</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.description}</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="text-xs uppercase tracking-wider font-bold text-slate-400">Cultural Origin & Remedy</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><strong class="text-indigo-600 dark:text-indigo-400">Origin:</strong> ${item.origin}<br><strong class="text-indigo-600 dark:text-indigo-400">Lore Note:</strong> ${item.culturalNote}</p>
+                    </div>
+
+                    <div class="pt-4 flex items-center justify-between">
+                        <button onclick="app.quickLogFromModal(${item.id})" class="px-4 py-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 font-semibold text-xs hover:bg-purple-100 transition flex items-center space-x-1.5 border border-purple-200 dark:border-purple-800/50">
+                            <i class="fa-solid fa-book-medical"></i>
+                            <span>Add to Diary</span>
+                        </button>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="app.shareOmen('${item.title}', '${item.meaning}')" class="px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:bg-indigo-100 transition flex items-center space-x-2 border border-indigo-200 dark:border-indigo-800/50">
+                                <i class="fa-solid fa-share-nodes text-xs"></i>
+                                <span>Share</span>
+                            </button>
+                            <button onclick="app.closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm hover:opacity-90 transition">
+                                Got It
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+
+            closeModal() {
+                const modal = document.getElementById('detail-modal');
+                const box = document.getElementById('modal-content-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+
+            triggerRandomOmen() {
+                const randomItem = scenariosData[Math.floor(Math.random() * scenariosData.length)];
+                this.openModal(randomItem.id);
+            }
+
+            // Authentication & Profiles
+            openAuthModal() {
+                if (this.currentUser) {
+                    this.logoutUser();
+                    return;
+                }
+                this.switchAuthMode('signin');
+                const modal = document.getElementById('auth-modal');
+                const box = document.getElementById('auth-box');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+
+            logoutUser() {
+                if (confirm('Are you sure you want to log out?')) {
+                    this.currentUser = null;
+                    localStorage.removeItem('mystic_user_obj');
+                    this.diaryEntries = [];
+                    this.updateAuthUI();
+                    this.showToast('Signed out successfully');
+                    this.switchTab('explore');
+                    this.renderCommunity();
+                }
+            }
+
+            closeAuthModal() {
+                const modal = document.getElementById('auth-modal');
+                const box = document.getElementById('auth-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+
+            switchAuthMode(mode) {
+                this.authMode = mode;
+                const tabSignin = document.getElementById('auth-tab-signin');
+                const tabRegister = document.getElementById('auth-tab-register');
+                const nameWrapper = document.getElementById('field-name-wrapper');
+                const title = document.getElementById('auth-modal-title');
+                const subtitle = document.getElementById('auth-modal-subtitle');
+                const submitBtn = document.getElementById('auth-submit-btn');
+
+                if (mode === 'signin') {
+                    tabSignin.className = 'flex-1 py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition text-center font-semibold';
+                    tabRegister.className = 'flex-1 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 text-center font-medium';
+                    nameWrapper.classList.add('hidden');
+                    title.textContent = 'Welcome Back';
+                    subtitle.textContent = 'Sign in to access your personal omen diary & profile';
+                    submitBtn.textContent = 'Sign In';
+                } else {
+                    tabRegister.className = 'flex-1 py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition text-center font-semibold';
+                    tabSignin.className = 'flex-1 py-2 rounded-lg transition text-slate-600 dark:text-slate-400 text-center font-medium';
+                    nameWrapper.classList.remove('hidden');
+                    title.textContent = 'Join OmenLog';
+                    subtitle.textContent = 'Create an account to begin your mystical journal';
+                    submitBtn.textContent = 'Register Account';
+                }
+            }
+
+            handleAuthSubmit() {
+                const email = document.getElementById('auth-email-input').value.trim();
+                const pass = document.getElementById('auth-pass-input').value.trim();
+                const name = document.getElementById('auth-name-input').value.trim();
+
+                if (!email || !pass) {
+                    this.showToast('Please enter both email and password');
+                    return;
+                }
+
+                let accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+
+                if (this.authMode === 'register') {
+                    if (!name) {
+                        this.showToast('Please enter your name');
+                        return;
+                    }
+                    if (accounts.some(acc => acc.email === email)) {
+                        this.showToast('An account with this email already exists');
+                        return;
+                    }
+                    const newUser = { 
+                        id: 'user_' + Date.now(),
+                        name, 
+                        email, 
+                        pass, 
+                        bio: 'Seeking cosmic synchronicity and decoding everyday omens.' 
+                    };
+                    accounts.push(newUser);
+                    localStorage.setItem('mystic_accounts', JSON.stringify(accounts));
+                    
+                    this.currentUser = newUser;
+                    localStorage.setItem('mystic_user_obj', JSON.stringify(newUser));
+                    this.loadUserDiary();
+                    this.updateAuthUI();
+                    this.closeAuthModal();
+                    this.showToast(`Account created! Welcome, ${name}`);
+                } else {
+                    const found = accounts.find(acc => acc.email === email && acc.pass === pass);
+                    
+                    if (!found) {
+                        // Check if email exists at all to give accurate guidance
+                        const emailExists = accounts.some(acc => acc.email === email);
+                        if (!emailExists) {
+                            this.showToast('No account with this email exists. Please register first.');
+                            this.switchAuthMode('register');
+                            return;
+                        } else {
+                            this.showToast('Incorrect password. Please try again.');
+                            return;
+                        }
+                    }
+
+                    this.currentUser = found;
+                    localStorage.setItem('mystic_user_obj', JSON.stringify(found));
+                    this.loadUserDiary();
+                    this.updateAuthUI();
+                    this.closeAuthModal();
+                    this.showToast(`Welcome back, ${found.name}!`);
+                }
+
+                document.getElementById('auth-email-input').value = '';
+                document.getElementById('auth-pass-input').value = '';
+                document.getElementById('auth-name-input').value = '';
+            }
+
+            updateAuthUI() {
+                const btnText = document.getElementById('auth-btn-text');
+                if (this.currentUser) {
+                    btnText.textContent = this.currentUser.name;
+                } else {
+                    btnText.textContent = 'Sign In';
+                }
+            }
+
+            // Profile Editing
+            openEditProfileModal() {
+                if (!this.currentUser) return;
+                document.getElementById('edit-profile-name').value = this.currentUser.name;
+                document.getElementById('edit-profile-bio').value = this.currentUser.bio || '';
+
+                const modal = document.getElementById('edit-profile-modal');
+                const box = document.getElementById('edit-profile-box');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+
+            closeEditProfileModal() {
+                const modal = document.getElementById('edit-profile-modal');
+                const box = document.getElementById('edit-profile-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+
+            saveProfileChanges() {
+                const newName = document.getElementById('edit-profile-name').value.trim();
+                const newBio = document.getElementById('edit-profile-bio').value.trim();
+
+                if (!newName) {
+                    this.showToast('Name cannot be empty');
+                    return;
+                }
+
+                this.currentUser.name = newName;
+                this.currentUser.bio = newBio;
+                localStorage.setItem('mystic_user_obj', JSON.stringify(this.currentUser));
+
+                let accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+                accounts = accounts.map(acc => acc.email === this.currentUser.email ? this.currentUser : acc);
+                localStorage.setItem('mystic_accounts', JSON.stringify(accounts));
+
+                this.renderProfileHeader();
+                this.updateAuthUI();
+                this.closeEditProfileModal();
+                this.showToast('Profile updated successfully!');
+            }
+
+            renderProfileHeader() {
+                if (!this.currentUser) return;
+                document.getElementById('profile-name-display').textContent = this.currentUser.name;
+                document.getElementById('profile-email-display').textContent = this.currentUser.email;
+                document.getElementById('profile-bio-display').textContent = this.currentUser.bio || 'Seeking cosmic synchronicity and decoding everyday omens.';
+                document.getElementById('profile-avatar-box').textContent = this.currentUser.name.charAt(0).toUpperCase();
+                document.getElementById('profile-diary-count').textContent = this.diaryEntries.length;
+            }
+
+            // Sync user diary separation per user email/id
+            syncUserDiaryStorage() {
+                if (!this.currentUser) return;
+                this.allDiaries = JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}');
+                this.diaryEntries = this.allDiaries[this.currentUser.email] || [];
+            }
+
+            saveDiaryToStorage() {
+                if (!this.currentUser) return;
+                this.allDiaries = JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}');
+                this.allDiaries[this.currentUser.email] = this.diaryEntries;
+                localStorage.setItem('mystic_all_diaries', JSON.stringify(this.allDiaries));
+                this.renderProfileHeader();
+            }
+
+            loadUserDiary() {
+                this.syncUserDiaryStorage();
+                this.renderDiary();
+            }
+
+            // Community & Shared Omens & Direct Messaging
+            renderCommunity() {
+                const container = document.getElementById('community-users-grid');
+                const accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+
+                // Include default mock mystics if accounts list is sparse
+                let users = [...accounts];
+                if (users.length === 0 && this.currentUser) {
+                    users.push(this.currentUser);
+                }
+
+                container.innerHTML = users.map(user => {
+                    const isSelf = this.currentUser && this.currentUser.email === user.email;
+                    const uDiaries = (JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}'))[user.email] || [];
+                    
+                    return `
+                        <div class="glass-panel rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
+                                        ${user.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold heading-font text-lg flex items-center space-x-1.5">
+                                            <span>${user.name}</span>
+                                            ${isSelf ? '<span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-semibold">You</span>' : ''}
+                                        </h4>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">${uDiaries.length} logged omen${uDiaries.length === 1 ? '' : 's'}</p>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${user.bio || 'Mystic seeker exploring omens.'}</p>
+                            </div>
+
+                            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <button onclick="app.openUserProfile('${user.email}')" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition text-xs font-semibold flex items-center space-x-1.5 border border-indigo-200 dark:border-indigo-800">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>View Profile</span>
+                                </button>
+                                ${!isSelf ? `
+                                    <button onclick="app.openUserProfile('${user.email}')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition text-xs font-semibold flex items-center space-x-1.5 shadow-md shadow-purple-500/20">
+                                        <i class="fa-solid fa-envelope"></i>
+                                        <span>Message</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            openUserProfile(email) {
+                const accounts = JSON.parse(localStorage.getItem('mystic_accounts') || '[]');
+                const user = accounts.find(acc => acc.email === email) || (this.currentUser && this.currentUser.email === email ? this.currentUser : null);
+                if (!user) return;
+
+                const allDiaries = JSON.parse(localStorage.getItem('mystic_all_diaries') || '{}');
+                const targetDiaries = allDiaries[user.email] || [];
+                const myDiaries = this.currentUser ? (allDiaries[this.currentUser.email] || []) : [];
+
+                // Find shared scenarios in common
+                const myScenarioIds = new Set(myDiaries.map(d => d.scenarioId));
+                const sharedEntries = targetDiaries.filter(d => myScenarioIds.has(d.scenarioId));
+
+                const modal = document.getElementById('user-profile-modal');
+                const box = document.getElementById('user-profile-box');
+                const content = document.getElementById('user-profile-modal-content');
+
+                const isSelf = this.currentUser && this.currentUser.email === user.email;
+
+                // Load messages for chat if signed in
+                const chatKey = this.currentUser ? [this.currentUser.email, user.email].sort().join('_') : '';
+                const chatMessages = (this.messages[chatKey] || []);
+
+                content.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-lg">
+                            ${user.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <h3 class="heading-font text-2xl font-bold">${user.name}</h3>
+                            <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">${user.email}</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${user.bio || 'Seeking cosmic synchronicity.'}</p>
+                        </div>
+                    </div>
+
+                    <!-- Shared Omens in Common Section -->
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 space-y-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 flex items-center space-x-1.5">
+                            <i class="fa-solid fa-handshake-angle"></i>
+                            <span>Omens in Common (${sharedEntries.length})</span>
+                        </h4>
+                        ${sharedEntries.length === 0 ? `
+                            <p class="text-xs text-slate-500 dark:text-slate-400">You and ${user.name} haven't logged any identical omens yet.</p>
+                        ` : `
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                ${sharedEntries.map(e => `
+                                    <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold">
+                                        <i class="fa-solid ${e.icon} text-indigo-500"></i>
+                                        <span>${e.title}</span>
+                                    </span>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <!-- Direct Messaging Section -->
+                    ${!isSelf && this.currentUser ? `
+                        <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Direct Message with ${user.name}</h4>
+                            <div id="chat-messages-box" class="h-48 overflow-y-auto p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2 flex flex-col">
+                                ${chatMessages.length === 0 ? `
+                                    <div class="m-auto text-center text-xs text-slate-400 py-6">
+                                        <i class="fa-solid fa-comments text-xl mb-1"></i>
+                                        <p>No messages yet. Send a greeting to this mystic!</p>
+                                    </div>
+                                ` : chatMessages.map(m => `
+                                    <div class="max-w-[80%] p-3 rounded-2xl text-xs ${m.sender === this.currentUser.email ? 'ml-auto bg-indigo-600 text-white rounded-br-none' : 'mr-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-bl-none'}">
+                                        <p>${m.text}</p>
+                                        <span class="block text-[9px] opacity-70 mt-1 text-right">${m.time}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" id="chat-input-text" onkeypress="app.handleChatKeypress(event, '${user.email}')" placeholder="Type a message..." class="flex-1 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button onclick="app.sendChatMessage('${user.email}')" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
+                                    Send
+                                </button>
+                            </div>
+                        </div>
+                    ` : !this.currentUser ? `
+                        <p class="text-xs text-center text-slate-500 italic py-2">Please sign in to send messages to ${user.name}.</p>
+                    ` : ''}
+                `;
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                    const chatBox = document.getElementById('chat-messages-box');
+                    if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+                }, 10);
+            }
+
+            closeUserProfileModal() {
+                const modal = document.getElementById('user-profile-modal');
+                const box = document.getElementById('user-profile-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+
+            calculateChain() {
+                const id1 = document.getElementById('chain-event-1').value;
+                const id2 = document.getElementById('chain-event-2').value;
+                const resultBox = document.getElementById('chain-result-content');
+
+                if (id1 === id2) {
+                    resultBox.innerHTML = `
+                        <div class="p-6 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 space-y-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-200 text-amber-900">Singular Amplification</span>
+                            <h4 class="font-bold heading-font text-xl">The Echoing Omen</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">Experiencing or choosing the exact same sign twice in one day heavily amplifies its original meaning. Whatever this sign represents, expect its outcome to manifest with double speed!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const key1 = `${id1}-${id2}`;
+                const key2 = `${id2}-${id1}`;
+                const combo = combinationInterpretations[key1] || combinationInterpretations[key2];
+
+                const ev1 = scenariosData.find(s => s.id == id1);
+                const ev2 = scenariosData.find(s => s.id == id2);
+
+                if (combo) {
+                    resultBox.innerHTML = `
+                        <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-purple-50/50 dark:from-indigo-950/60 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-800 space-y-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm">${combo.vibe}</span>
+                            <h4 class="font-bold heading-font text-2xl">${combo.title}</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${combo.text}</p>
+                            <div class="pt-2 text-xs text-slate-500 font-medium border-t border-indigo-100 dark:border-indigo-900 flex items-center space-x-2">
+                                <i class="fa-solid fa-link text-indigo-500"></i>
+                                <span>Combo of: ${ev1 ? ev1.title : 'Event 1'} & ${ev2 ? ev2.title : 'Event 2'}</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Dynamic AI / Algorithmic Combo generation for any custom scenarios
+                    resultBox.innerHTML = `
+                        <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-purple-50/50 dark:from-indigo-950/60 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-800 space-y-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-600 text-white shadow-sm">Harmonic Synchronicity</span>
+                            <h4 class="font-bold heading-font text-2xl">The Dual Sign Alignment</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">Combining <strong class="text-indigo-600 dark:text-indigo-400">"${ev1 ? ev1.title : 'Event 1'}"</strong> and <strong class="text-indigo-600 dark:text-indigo-400">"${ev2 ? ev2.title : 'Event 2'}"</strong> creates a powerful cosmic narrative. While one sign points toward <span class="italic">${ev1 ? ev1.meaning : ''}</span>, the other introduces <span class="italic">${ev2 ? ev2.meaning : ''}</span>. This union urges you to balance intuition with deliberate action over the next 48 hours.</p>
+                            <div class="pt-2 text-xs text-slate-500 font-medium border-t border-indigo-100 dark:border-indigo-900 flex items-center space-x-2">
+                                <i class="fa-solid fa-link text-indigo-500"></i>
+                                <span>Combo of: ${ev1 ? ev1.title : 'Event 1'} & ${ev2 ? ev2.title : 'Event 2'}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            openTarotModal() {
+                const modal = document.getElementById('tarot-modal');
+                const box = document.getElementById('tarot-box');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+            closeTarotModal() {
+                const modal = document.getElementById('tarot-modal');
+                const box = document.getElementById('tarot-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { modal.classList.remove('flex'); modal.classList.add('hidden'); }, 200);
+            }
+            drawTarotCard() {
+                const tarotCards = [
+                    { name: "The Star", meaning: "Hope, renewal, and sudden inspiration.", icon: "fa-star" },
+                    { name: "Wheel of Fortune", meaning: "A sudden twist of luck and favorable timing.", icon: "fa-dharmachakra" },
+                    { name: "The High Priestess", meaning: "Trust your inner intuition; secrets are being revealed.", icon: "fa-moon" },
+                    { name: "The Sun", meaning: "Boundless joy, success, and vitality.", icon: "fa-sun" }
+                ];
+                const drawn = tarotCards[Math.floor(Math.random() * tarotCards.length)];
+                const display = document.getElementById('tarot-display-area');
+                display.innerHTML = `
+                    <div class="w-48 mx-auto rounded-3xl bg-gradient-to-tr from-purple-800 to-indigo-900 text-white p-6 shadow-2xl border-2 border-amber-400 space-y-3 animate-pulse">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl font-bold shadow">
+                            <i class="fa-solid ${drawn.icon}"></i>
+                        </div>
+                        <h4 class="font-bold heading-font text-lg text-amber-300">${drawn.name}</h4>
+                        <p class="text-xs text-slate-200 leading-relaxed">${drawn.meaning}</p>
+                    </div>
+                    <button onclick="app.closeTarotModal()" class="mt-4 px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Close</button>
+                `;
+            }
+
+            openDreamModal() {
+                const modal = document.getElementById('dream-modal');
+                const box = document.getElementById('dream-box');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+            closeDreamModal() {
+                const modal = document.getElementById('dream-modal');
+                const box = document.getElementById('dream-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { modal.classList.remove('flex'); modal.classList.add('hidden'); }, 200);
+            }
+            async interpretDream() {
+                const input = document.getElementById('dream-input-text');
+                const val = input.value.trim();
+                const resArea = document.getElementById('dream-result-area');
+                if (!val) {
+                    resArea.innerHTML = `<p class="text-rose-500 text-xs font-semibold">Please describe your dream first.</p>`;
+                    return;
+                }
+                resArea.innerHTML = `<p class="text-indigo-500 text-xs font-semibold animate-pulse"><i class="fa-solid fa-spinner animate-spin"></i> Consulting Dream Realm...</p>`;
+                
+                setTimeout(() => {
+                    resArea.innerHTML = `
+                        <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 space-y-2 mt-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Dream Omen Interpretation</span>
+                            <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">Your dream about "${val}" signifies a profound subconscious release and an upcoming transition in your waking life. Pay attention to synchronicities involving numbers and animals this week!</p>
+                        </div>
+                    `;
+                }, 1000);
+            }
+
+            openCompatibilityModal() {
+                const modal = document.getElementById('compat-modal');
+                const box = document.getElementById('compat-box');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+            closeCompatibilityModal() {
+                const modal = document.getElementById('compat-modal');
+                const box = document.getElementById('compat-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { modal.classList.remove('flex'); modal.classList.add('hidden'); }, 200);
+            }
+            calculateCompatibility() {
+                const area = document.getElementById('compat-result-area');
+                const score = Math.floor(Math.random() * 25) + 75; // 75% to 99%
+                area.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 space-y-1 mt-2">
+                        <span class="text-2xl font-bold text-rose-600 dark:text-rose-400 heading-font">${score}% Cosmic Match!</span>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">Your omens align in powerful synchronicity. Great synergy for upcoming projects or relationships!</p>
+                    </div>
+                `;
+            }
+
+            // Omen Diary Methods
+            populateDiaryDropdown() {
+                const sel = document.getElementById('diary-scenario-select');
+                sel.innerHTML = scenariosData.map(s => `<option value="${s.id}">${s.title} (${s.meaning})</option>`).join('');
+            }
+
+            openAddDiaryModal() {
+                if (!this.currentUser) {
+                    this.showToast('Please sign in first to log omens');
+                    this.openAuthModal();
+                    return;
+                }
+                const modal = document.getElementById('diary-modal');
+                const box = document.getElementById('diary-box');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    box.classList.remove('scale-95', 'opacity-0');
+                    box.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+
+            closeAddDiaryModal() {
+                const modal = document.getElementById('diary-modal');
+                const box = document.getElementById('diary-box');
+                box.classList.remove('scale-100', 'opacity-100');
+                box.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+
+            quickLogFromModal(id) {
+                if (!this.currentUser) {
+                    this.showToast('Please sign in first to save to diary');
+                    this.openAuthModal();
+                    return;
+                }
+                this.closeModal();
+                const item = scenariosData.find(s => s.id === id);
+                if (!item) return;
+
+                const newEntry = {
+                    id: Date.now(),
+                    scenarioId: item.id,
+                    title: item.title,
+                    meaning: item.meaning,
+                    icon: item.icon,
+                    color: item.color,
+                    notes: "Logged directly from Omen Explorer details.",
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                    author: this.currentUser ? this.currentUser.name : 'Anonymous'
+                };
+
+                this.diaryEntries.unshift(newEntry);
+                this.saveDiaryToStorage();
+                this.renderDiary();
+                this.showToast('Added omen to your diary!');
+                this.switchTab('diary');
+            }
+
+            saveDiaryEntry() {
+                const selId = document.getElementById('diary-scenario-select').value;
+                const notes = document.getElementById('diary-notes-input').value.trim();
+                const item = scenariosData.find(s => s.id == selId);
+                if (!item) return;
+
+                const newEntry = {
+                    id: Date.now(),
+                    scenarioId: item.id,
+                    title: item.title,
+                    meaning: item.meaning,
+                    icon: item.icon,
+                    color: item.color,
+                    notes: notes || 'No personal notes provided.',
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                    author: this.currentUser ? this.currentUser.name : 'Anonymous'
+                };
+
+                this.diaryEntries.unshift(newEntry);
+                this.saveDiaryToStorage();
+                this.renderDiary();
+                this.closeAddDiaryModal();
+                this.showToast('Diary entry saved successfully!');
+                document.getElementById('diary-notes-input').value = '';
+            }
+
+            deleteDiaryEntry(id) {
+                this.diaryEntries = this.diaryEntries.filter(e => e.id !== id);
+                this.saveDiaryToStorage();
+                this.renderDiary();
+                this.showToast('Diary entry removed');
+            }
+
+            renderDiary() {
+                const container = document.getElementById('diary-entries-container');
+                if (this.diaryEntries.length === 0) {
+                    container.innerHTML = `
+                        <div class="py-16 text-center space-y-3 glass-panel rounded-3xl">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-xl">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <h4 class="font-bold text-lg heading-font">Your diary is empty</h4>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm">Log everyday occurrences to track your personal omens over time.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.diaryEntries.map(entry => `
+                    <div class="glass-panel rounded-3xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${entry.color} flex items-center justify-center text-white shadow-md flex-shrink-0 mt-0.5">
+                                <i class="fa-solid ${entry.icon} text-lg"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-bold text-lg heading-font">${entry.title}</h4>
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900">🔮 ${entry.meaning}</span>
+                                </div>
+                                <p class="text-sm text-slate-600 dark:text-slate-300">${entry.notes}</p>
+                                <p class="text-xs text-slate-400 pt-1">Logged by <span class="font-semibold text-indigo-600 dark:text-indigo-400">${entry.author}</span> on ${entry.date}</p>
+                            </div>
+                        </div>
+                        <button onclick="app.deleteDiaryEntry(${entry.id})" class="self-end sm:self-center px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition text-xs font-semibold flex items-center space-x-1.5 border border-rose-200 dark:border-rose-900">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            shareOmen(title, meaning) {
+                const text = `Did you know? If "${title}", the mystic meaning is: ${meaning}! Checked on OmenLog.`;
+                
+                // Robust clipboard copy fallback for iframe/restricted environments
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";  // Avoid scrolling to bottom
+                textArea.style.top = "0";
+                textArea.style.left = "0";
+                textArea.style.opacity = "0";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        this.showToast('Copied omen to clipboard!');
+                    } else {
+                        this.showToast('Unable to copy');
+                    }
+                } catch (err) {
+                    this.showToast('Unable to copy');
+                }
+
+                document.body.removeChild(textArea);
+            }
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                const msg = document.getElementById('toast-message');
+                msg.textContent = message;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            }
+        }
+
+        const app = new MysticApp();
+    </script>
+</body>
+</html>
