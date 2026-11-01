@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Chat - OmenLog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a"
+        });
+        const firestore = firebase.firestore();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; } .heading-font { font-family: 'Playfair Display', serif; }</style>
+</head>
+<body class="min-h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 p-4 sm:p-8">
+    <main class="max-w-2xl mx-auto">
+        <header class="flex items-center justify-between mb-6">
+            <a href="index.html" class="heading-font text-xl font-bold">OmenLog</a>
+            <a href="index.html" class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold">Back to Mystics</a>
+        </header>
+        <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-800">
+                <h1 id="recipient-name" class="heading-font text-2xl font-bold">Loading chat...</h1>
+                <p id="recipient-email" class="text-sm text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <div id="messages" class="h-[55vh] min-h-80 overflow-y-auto p-5 space-y-3"></div>
+            <form id="message-form" class="p-4 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+                <input id="message-input" required maxlength="1000" placeholder="Write a message..." class="flex-1 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button class="px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Send</button>
+            </form>
+        </section>
+    </main>
+    <script>
+        const recipientEmail = new URLSearchParams(location.search).get('email');
+        const messagesBox = document.getElementById('messages');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+        let currentUser;
+        let recipient;
+        let unsubscribe;
+
+        function escapeHtml(value) {
+            return value.replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+            }[character]));
+        }
+
+        firebase.auth().onAuthStateChanged(async user => {
+            if (!user || !recipientEmail) {
+                location.href = user ? 'index.html' : 'login.html';
+                return;
+            }
+            currentUser = user;
+            const snapshot = await firestore.collection('users').where('email', '==', recipientEmail.toLowerCase()).limit(1).get();
+            if (snapshot.empty || snapshot.docs[0].id === user.uid) {
+                location.href = 'index.html';
+                return;
+            }
+            recipient = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+            const name = recipient.displayName || recipient.email;
+            document.getElementById('recipient-name').textContent = name;
+            document.getElementById('recipient-email').textContent = recipient.email;
+            const chatId = [currentUser.uid, recipient.id].sort().join('_');
+            await firestore.collection('chats').doc(chatId).set({
+                participants: [currentUser.uid, recipient.id]
+            }, { merge: true });
+            unsubscribe = firestore.collection('chats').doc(chatId).collection('messages')
+                .orderBy('createdAt', 'asc').onSnapshot(renderMessages, () => {
+                    messagesBox.textContent = 'Unable to load messages.';
+                });
+            messageForm.dataset.chatId = chatId;
+        });
+
+        function renderMessages(snapshot) {
+            messagesBox.innerHTML = snapshot.empty
+                ? '<p class="text-center text-sm text-slate-400 py-10">No messages yet. Say hello!</p>'
+                : snapshot.docs.map(doc => {
+                    const message = doc.data();
+                    const own = message.senderId === currentUser.uid;
+                    return `<div class="max-w-[80%] ${own ? 'ml-auto bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'} rounded-2xl p-3 text-sm">${escapeHtml(message.text)}</div>`;
+                }).join('');
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        messageForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const text = messageInput.value.trim();
+            const chatId = messageForm.dataset.chatId;
+            if (!text || !chatId) return;
+            messageInput.disabled = true;
+            try {
+                await firestore.collection('chats').doc(chatId).collection('messages').add({
+                    text,
+                    senderId: currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                messageInput.value = '';
+            } catch (error) {
+                alert('Unable to send message. Please try again.');
+            } finally {
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (unsubscribe) unsubscribe();
+        });
+    </script>
+</body>
+</html>

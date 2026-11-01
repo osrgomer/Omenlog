@@ -1308,7 +1308,7 @@
                                     <i class="fa-solid fa-eye"></i>
                                     <span>View Profile</span>
                                 </button>
-                                <button onclick="app.openUserProfile('${user.email}')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition text-xs font-semibold flex items-center space-x-1.5 shadow-md shadow-purple-500/20">
+                                <button onclick="app.openChat('${user.email}')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition text-xs font-semibold flex items-center space-x-1.5 shadow-md shadow-purple-500/20">
                                     <i class="fa-solid fa-envelope"></i>
                                     <span>Message</span>
                                 </button>
@@ -1418,6 +1418,14 @@
                     const chatBox = document.getElementById('chat-messages-box');
                     if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;
                 }, 10);
+            }
+
+            openChat(email) {
+                if (!this.currentUser) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                window.location.href = `chat.html?email=${encodeURIComponent(email)}`;
             }
 
             closeUserProfileModal() {
