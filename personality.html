@@ -197,6 +197,19 @@
 
         const lifeEvents = [
             {
+                id: 'unexpected-moment',
+                minAge: 0,
+                maxAge: 80,
+                category: 'Everyday Life',
+                title: 'The Unexpected Moment',
+                scene: 'A person in your life asks for your attention while you are focused on something else.',
+                choices: [
+                    { text: 'Ask them to wait until you are finished.', stats: { happiness: 0 }, traits: { control: 1, patience: 1 }, relations: { friends: 0, family: 0, love: 0 } },
+                    { text: 'Pause and give them a few minutes of your attention.', stats: { happiness: 1 }, traits: { empathy: 1, openness: 1 }, relations: { friends: 1, family: 1, love: 1 } },
+                    { text: 'Tell them exactly what they should do instead.', stats: { happiness: -1 }, traits: { control: 2, judgment: 1 }, relations: { friends: -1, family: -1, love: -1 } }
+                ]
+            },
+            {
                 id: 'first-choice',
                 minAge: 1,
                 maxAge: 5,
@@ -407,7 +420,7 @@
                     <span><i class="fa-solid fa-users text-amber-500 mr-1"></i>Friends ${activeGame.relationships.friends}/10</span>
                 </div>
                 ${canAgeUp ? `<button type="button" onclick="ageUp()" class="mt-6 w-full py-4 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold"><i class="fa-solid fa-plus mr-2"></i>Age Up</button>` : '<button type="button" onclick="finishLife()" class="mt-6 w-full py-4 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Reflect on this life</button>'}
-                <p class="text-xs text-center text-slate-500 dark:text-slate-400 mt-3">Some years are quiet. Others bring a random event.</p>
+                <p class="text-xs text-center text-slate-500 dark:text-slate-400 mt-3">Every new year brings a different moment to respond to.</p>
             `;
         }
 
@@ -419,11 +432,14 @@
             activeGame.age += 1;
             activeGame.stats.health = Math.max(0, Math.min(10, activeGame.stats.health + (Math.random() < 0.18 ? -1 : 0)));
             activeGame.stats.happiness = Math.max(0, Math.min(10, activeGame.stats.happiness + (Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0)));
-            const available = lifeEvents.filter(event => activeGame.age >= event.minAge && activeGame.age <= event.maxAge && !activeGame.log.some(item => item.id === event.id));
-            const hasEvent = available.length > 0 && Math.random() < 0.72;
-            if (hasEvent) {
-                activeGame.currentEvent = available[Math.floor(Math.random() * available.length)];
-            }
+            const available = lifeEvents.filter(event =>
+                activeGame.age >= event.minAge &&
+                activeGame.age <= event.maxAge &&
+                event.id !== activeGame.lastEventId
+            );
+            const eventPool = available.length > 0 ? available : lifeEvents.filter(event => event.id !== activeGame.lastEventId);
+            activeGame.currentEvent = eventPool[Math.floor(Math.random() * eventPool.length)];
+            activeGame.lastEventId = activeGame.currentEvent.id;
             renderGameRound();
         }
 
