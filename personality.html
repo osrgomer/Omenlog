@@ -424,7 +424,7 @@
                 stats: { happiness: 6, health: 7, money: 0 },
                 finances: { balance: 0, expenses: 0 },
                 career: { title: 'Unemployed', income: 0 },
-                love: { status: 'Single', partner: null },
+                love: { status: 'Single', partner: null, compatibility: 0, history: [], exes: [] },
                 royalty: { title: 'Commoner', influence: 0 },
                 traits: { control: 0, judgment: 0, empathy: 0, openness: 0, patience: 0, responsibility: 0, ambition: 0, courage: 0 }
             };
@@ -510,8 +510,25 @@
             if (activeGame.age >= 13) {
                 actions.push(`<button type="button" onclick="takeAction('work')" class="py-3 rounded-2xl border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold text-xs"><i class="fa-solid fa-briefcase mr-1"></i>Work</button>`);
             }
-            if (activeGame.age >= 16) {
-                actions.push(`<button type="button" onclick="takeAction('date')" class="py-3 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs"><i class="fa-solid fa-heart mr-1"></i>Date</button>`);
+            if (activeGame.age >= 16 && activeGame.love.status === 'Single') {
+                actions.push(`<button type="button" onclick="takeAction('date')" class="py-3 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs"><i class="fa-solid fa-heart mr-1"></i>Meet someone</button>`);
+            }
+            if (activeGame.age >= 18 && activeGame.love.status === 'Single') {
+                actions.push(`<button type="button" onclick="takeAction('dating-app')" class="py-3 rounded-2xl border border-fuchsia-300 dark:border-fuchsia-800 text-fuchsia-700 dark:text-fuchsia-300 font-semibold text-xs"><i class="fa-solid fa-mobile-screen-button mr-1"></i>Dating app</button>`);
+                actions.push(`<button type="button" onclick="takeAction('casual')" class="py-3 rounded-2xl border border-orange-300 dark:border-orange-800 text-orange-700 dark:text-orange-300 font-semibold text-xs"><i class="fa-solid fa-moon mr-1"></i>Casual connection</button>`);
+            }
+            if (['Dating', 'Engaged', 'Married'].includes(activeGame.love.status)) {
+                actions.push(`<button type="button" onclick="takeAction('support')" class="py-3 rounded-2xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold text-xs"><i class="fa-solid fa-comments mr-1"></i>Support partner</button>`);
+                if (activeGame.love.status === 'Married') {
+                    actions.push(`<button type="button" onclick="takeAction('divorce')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Divorce</button>`);
+                } else {
+                    actions.push(`<button type="button" onclick="takeAction('breakup')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Break up</button>`);
+                }
+                if (activeGame.age >= 18 && activeGame.love.status === 'Dating') {
+                    actions.push(`<button type="button" onclick="takeAction('propose')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-ring mr-1"></i>Propose</button>`);
+                }
+            } else if (activeGame.love.status === 'Engaged') {
+                actions.push(`<button type="button" onclick="takeAction('marry')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-champagne-glasses mr-1"></i>Get married</button>`);
             }
             if (activeGame.age >= 18) {
                 actions.push(`<button type="button" onclick="takeAction('court')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-crown mr-1"></i>Court</button>`);
@@ -543,7 +560,7 @@
         }
 
         function takeAction(action) {
-            const minimumAge = { work: 13, date: 16, court: 18 };
+            const minimumAge = { work: 13, date: 16, 'dating-app': 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18 };
             if (activeGame.age < minimumAge[action]) {
                 return;
             }
@@ -561,12 +578,72 @@
                 activeGame.traits.responsibility += 1;
                 activeGame.log.push({ id: `work-${activeGame.age}`, age: activeGame.age, category: 'Career', title: 'A Day at Work', choice: `Worked as a ${nextJob[0].toLowerCase()}.` });
             } else if (action === 'date') {
-                activeGame.love = { status: 'Dating', partner: ['Alex', 'Sam', 'Jordan', 'Riley'][Math.floor(Math.random() * 4)] };
+                const partner = ['Alex', 'Sam', 'Jordan', 'Riley'][Math.floor(Math.random() * 4)];
+                activeGame.love.status = 'Dating';
+                activeGame.love.partner = partner;
+                activeGame.love.compatibility = 40 + Math.floor(Math.random() * 51);
                 activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 25);
                 activeGame.relationships.love = Math.min(10, activeGame.relationships.love + 1);
                 activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
                 activeGame.traits.openness += 1;
-                activeGame.log.push({ id: `date-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A New Connection', choice: `Spent time getting to know ${activeGame.love.partner}.` });
+                activeGame.love.history.push({ age: activeGame.age, type: 'date', partner });
+                activeGame.log.push({ id: `date-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A New Connection', choice: `Spent time getting to know ${partner}.` });
+            } else if (action === 'dating-app') {
+                activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 100);
+                activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
+                const partner = ['Taylor', 'Morgan', 'Casey', 'Avery'][Math.floor(Math.random() * 4)];
+                activeGame.love.compatibility = 35 + Math.floor(Math.random() * 61);
+                if (activeGame.love.compatibility >= 55) {
+                    activeGame.love.status = 'Dating';
+                    activeGame.love.partner = partner;
+                    activeGame.love.history.push({ age: activeGame.age, type: 'dating app', partner });
+                    activeGame.relationships.love = Math.min(10, activeGame.relationships.love + 2);
+                    activeGame.log.push({ id: `app-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'Dating App Match', choice: `Matched with ${partner} at ${activeGame.love.compatibility}% compatibility.` });
+                } else {
+                    activeGame.log.push({ id: `app-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'Dating App Search', choice: 'The match did not turn into a relationship this time.' });
+                }
+            } else if (action === 'casual') {
+                const person = ['Robin', 'Jamie', 'Drew', 'Sky'][Math.floor(Math.random() * 4)];
+                activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 20);
+                activeGame.love.exes.push({ age: activeGame.age, partner: person, type: 'casual connection' });
+                activeGame.relationships.love = Math.max(0, activeGame.relationships.love + (Math.random() < 0.5 ? 1 : -1));
+                activeGame.stats.happiness = Math.max(0, Math.min(10, activeGame.stats.happiness + (Math.random() < 0.65 ? 1 : -1)));
+                activeGame.traits.openness += 1;
+                activeGame.log.push({ id: `casual-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'Casual Connection', choice: `Shared a consensual, private connection with ${person}; the encounter is now part of your relationship history.` });
+            } else if (action === 'support') {
+                activeGame.relationships.love = Math.min(10, activeGame.relationships.love + 1);
+                activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
+                activeGame.traits.empathy += 1;
+                activeGame.log.push({ id: `support-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'Showing Up', choice: `Made time to support ${activeGame.love.partner}.` });
+            } else if (action === 'breakup') {
+                activeGame.love.exes.push({ age: activeGame.age, partner: activeGame.love.partner, type: 'ex' });
+                activeGame.love.status = 'Single';
+                activeGame.love.partner = null;
+                activeGame.relationships.love = Math.max(0, activeGame.relationships.love - 2);
+                activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 1);
+                activeGame.traits.openness += 1;
+                activeGame.log.push({ id: `breakup-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A Relationship Ends', choice: 'Ended a relationship and made space to reflect on what you need.' });
+            } else if (action === 'propose') {
+                const accepted = activeGame.love.compatibility >= 60 || Math.random() < 0.45;
+                activeGame.love.status = accepted ? 'Engaged' : 'Dating';
+                activeGame.relationships.love = Math.max(0, Math.min(10, activeGame.relationships.love + (accepted ? 2 : -1)));
+                activeGame.traits.courage += 1;
+                activeGame.log.push({ id: `proposal-${activeGame.age}`, age: activeGame.age, category: 'Love', title: accepted ? 'A Shared Promise' : 'A Difficult Question', choice: accepted ? `${activeGame.love.partner} accepted your proposal.` : `${activeGame.love.partner} asked for more time.` });
+            } else if (action === 'marry' && activeGame.love.status === 'Engaged') {
+                activeGame.love.status = 'Married';
+                activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 250);
+                activeGame.relationships.love = Math.min(10, activeGame.relationships.love + 2);
+                activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 2);
+                activeGame.traits.responsibility += 1;
+                activeGame.log.push({ id: `marriage-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A New Chapter', choice: `Married ${activeGame.love.partner} after choosing commitment.` });
+            } else if (action === 'divorce' && activeGame.love.status === 'Married') {
+                activeGame.love.exes.push({ age: activeGame.age, partner: activeGame.love.partner, type: 'former spouse' });
+                activeGame.love.status = 'Single';
+                activeGame.love.partner = null;
+                activeGame.relationships.love = Math.max(0, activeGame.relationships.love - 3);
+                activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 2);
+                activeGame.traits.openness += 1;
+                activeGame.log.push({ id: `divorce-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A Marriage Ends', choice: 'Ended a marriage and began rebuilding your life with honesty.' });
             } else if (action === 'court') {
                 activeGame.royalty = { title: activeGame.royalty.title === 'Commoner' ? 'Royal Adviser' : 'Trusted Royal', influence: Math.min(10, activeGame.royalty.influence + 1) };
                 activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 40);
