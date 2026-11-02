@@ -536,6 +536,9 @@
             }
             if (activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('prison-routine')" class="py-3 rounded-2xl border border-slate-400 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-building-shield mr-1"></i>Prison routine</button>`);
+                if (['Married', 'Dating'].includes(activeGame.love.status) && activeGame.love.partner) {
+                    actions.push(`<button type="button" onclick="takeAction('conjugal-visit')" class="py-3 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs"><i class="fa-solid fa-people-roof mr-1"></i>Conjugal visit</button>`);
+                }
                 actions.push(`<button type="button" onclick="takeAction('parole')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-door-open mr-1"></i>Request parole</button>`);
             }
             if (activeGame.love.status === 'Dating') {
@@ -593,7 +596,7 @@
         }
 
         function takeAction(action) {
-            const minimumAge = { work: 13, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, parole: 18 };
+            const minimumAge = { work: 13, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, 'conjugal-visit': 18, parole: 18 };
             if (activeGame.age < minimumAge[action]) {
                 return;
             }
@@ -601,7 +604,7 @@
                 return;
             }
             if (activeGame.legal.incarcerated && !['support', 'breakup', 'divorce', 'progress'].includes(action)) {
-                if (!['prison-routine', 'parole'].includes(action)) return;
+                if (!['prison-routine', 'conjugal-visit', 'parole'].includes(action)) return;
             }
             if (action === 'progress') {
                 renderProgressReport();
@@ -746,6 +749,18 @@
                 activeGame.traits.patience += 1;
                 activeGame.traits.responsibility += 1;
                 activeGame.log.push({ id: `prison-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: 'Serving Time', choice: 'Kept a low profile, followed the routine, and focused on getting through the sentence.' });
+            } else if (action === 'conjugal-visit' && activeGame.legal.incarcerated && ['Married', 'Dating'].includes(activeGame.love.status) && activeGame.love.partner) {
+                const approved = Math.random() < 0.75;
+                if (approved) {
+                    activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 35);
+                    activeGame.relationships.love = Math.min(10, activeGame.relationships.love + 1);
+                    activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 2);
+                    activeGame.traits.empathy += 1;
+                    activeGame.log.push({ id: `conjugal-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A Private Visit', choice: `Shared a consensual, private visit with ${activeGame.love.partner}; the time together helped maintain your relationship during the sentence.` });
+                } else {
+                    activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 1);
+                    activeGame.log.push({ id: `conjugal-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'Visit Not Approved', choice: `${activeGame.love.partner} could not visit this time, so you stayed connected through a message instead.` });
+                }
             } else if (action === 'parole') {
                 const granted = activeGame.traits.responsibility + activeGame.traits.patience >= 3 && Math.random() < 0.65;
                 if (granted) {
