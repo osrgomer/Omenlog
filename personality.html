@@ -412,6 +412,30 @@
                 ]
             }
         ];
+        const careerCatalog = [
+            ['Zoo Manager', 56000, 18], ['Animal Care Specialist', 38000, 18], ['Railroad Worker', 44000, 18], ['Railway Conductor', 67000, 21],
+            ['Chef', 48000, 18], ['Celebrity Chef', 140000, 21], ['Personal Trainer', 52000, 18], ['Dairy Farmer', 36000, 18],
+            ['Screenwriter', 62000, 18], ['Movie Director', 125000, 24], ['Fashion Designer', 70000, 18], ['Theatre Star', 68000, 18],
+            ['Talk Show Host', 110000, 21], ['VTuber', 55000, 18], ['K-Pop Idol', 95000, 18], ['Podcaster', 50000, 18],
+            ['Race Car Driver', 150000, 18], ['Pro Wrestler', 90000, 18], ['Classical Conductor', 105000, 21], ['Stunt Coordinator', 98000, 21],
+            ['Expedition Explorer', 76000, 18], ['Downhill Mountain Biker', 68000, 18], ['Stand-up Comedian', 58000, 18],
+            ['FBI Special Agent', 82000, 21], ['CIA Intelligence Analyst', 90000, 21], ['Mossad Intelligence Analyst', 90000, 21],
+            ['Shin Bet Security Officer', 78000, 21], ['Homeland Security Agent', 78000, 21], ['LAPD Officer', 70000, 21],
+            ['Privacy Software Developer', 115000, 18], ['Reproductive Care Coordinator', 65000, 21], ['Cow Milker', 28000, 16],
+            ['Pro Soccer Player', 90000, 18], ['NYPD Officer', 72000, 21], ['LAPD SWAT Officer', 85000, 21], ['DEA Agent', 81000, 21],
+            ['MI6 Agent', 88000, 21], ['SIS Agent', 88000, 21], ['ASIS Agent', 85000, 21], ['LAPD Detective', 92000, 25],
+            ['LAPD Metro Officer', 80000, 21], ['NYPD Detective', 92000, 25], ['NYPD Narcotics Detective', 95000, 25],
+            ['NYPD Hostage Negotiator', 98000, 28], ['FBI Hostage Negotiator', 105000, 28], ['NYPD Counterterrorism Detective', 100000, 25],
+            ['NYPD Organized Crime Detective', 98000, 25], ['FBI Counterterrorism Detective', 110000, 25], ['FBI Organized Crime Detective', 108000, 25],
+            ['LVPD Officer', 70000, 21], ['LVPD Detective', 90000, 25], ['LVPD SWAT Officer', 85000, 21], ['LVPD Narcotics Detective', 93000, 25],
+            ['LVPD Hostage Negotiator', 97000, 28], ['LVPD Counterterrorism Detective', 98000, 25], ['LVPD Organized Crime Detective', 97000, 25],
+            ["Sheriff's Deputy", 65000, 21], ["Sheriff's Detective", 85000, 25], ["Sheriff's SWAT", 80000, 21],
+            ["Sheriff's Narcotics Detective", 88000, 25], ["Sheriff's Hostage Negotiator", 92000, 28], ["Sheriff's Counterterrorism Detective", 95000, 25],
+            ["Sheriff's Organized Crime Detective", 94000, 25], ['CBI Agent', 82000, 21], ['CSIS Agent', 88000, 21], ['Interpol Agent', 95000, 25],
+            ['MI5 Agent', 85000, 21], ['Sex Worker', 45000, 18], ['Sex Trafficker', 120000, 21], ['Illegal Arms Dealer', 150000, 21],
+            ['Illegal Drug Dealer', 110000, 18], ['Illegal Weapons Manufacturer', 140000, 21], ['Manipulative Politician', 105000, 30],
+            ['Corrupt Politician', 250000, 30]
+        ];
         let activeGame = null;
 
         function startGame(type) {
@@ -521,6 +545,9 @@
             if (activeGame.age >= 13 && !activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('work')" class="py-3 rounded-2xl border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold text-xs"><i class="fa-solid fa-briefcase mr-1"></i>Work</button>`);
             }
+            if (activeGame.age >= 16 && !activeGame.legal.incarcerated) {
+                actions.push(`<button type="button" onclick="takeAction('career-market')" class="py-3 rounded-2xl border border-violet-300 dark:border-violet-800 text-violet-700 dark:text-violet-300 font-semibold text-xs"><i class="fa-solid fa-list-check mr-1"></i>Choose career</button>`);
+            }
             if (activeGame.age >= 16 && activeGame.love.status === 'Single' && !activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('date')" class="py-3 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs"><i class="fa-solid fa-heart mr-1"></i>Meet someone</button>`);
             }
@@ -599,7 +626,7 @@
         }
 
         function takeAction(action) {
-            const minimumAge = { work: 13, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, 'prison-dating': 18, 'conjugal-visit': 18, parole: 18 };
+            const minimumAge = { work: 13, 'career-market': 16, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, 'prison-dating': 18, 'conjugal-visit': 18, parole: 18 };
             if (activeGame.age < minimumAge[action]) {
                 return;
             }
@@ -611,6 +638,9 @@
             }
             if (action === 'progress') {
                 renderProgressReport();
+                return;
+            } else if (action === 'career-market') {
+                renderCareerMarket();
                 return;
             } else if (action === 'hearing') {
                 const acquitted = activeGame.traits.responsibility + activeGame.traits.patience >= 5 && Math.random() < 0.3;
@@ -823,6 +853,37 @@
                     </button>`).join('')}</div>
                 <button type="button" onclick="renderGameRound()" class="mt-5 w-full py-3 rounded-2xl border border-slate-300 dark:border-slate-700 font-semibold">Leave shop</button>
             `;
+        }
+
+        function renderCareerMarket() {
+            const available = careerCatalog.filter(career => activeGame.age >= career[2]);
+            const game = document.getElementById('game-panel');
+            game.innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Career market</span>
+                <h2 class="heading-font text-3xl font-bold mt-2">Choose your career</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">Pick a path. Salaries are annual, and some careers unlock later.</p>
+                <select id="career-choice" class="mt-5 w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900 p-4">
+                    ${available.map((career, index) => `<option value="${index}">${career[0]} — $${career[1].toLocaleString()}/year</option>`).join('')}
+                </select>
+                <button type="button" onclick="chooseCareer()" class="mt-4 w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-semibold">Take this career</button>
+                <button type="button" onclick="renderGameRound()" class="mt-3 w-full py-3 rounded-2xl border border-slate-300 dark:border-slate-700 font-semibold">Leave career market</button>
+            `;
+        }
+
+        function chooseCareer() {
+            const available = careerCatalog.filter(career => activeGame.age >= career[2]);
+            const selected = available[Number(document.getElementById('career-choice').value)];
+            if (!selected || activeGame.legal.incarcerated || activeGame.age < selected[2]) {
+                renderGameRound();
+                return;
+            }
+            activeGame.career = { title: selected[0], income: selected[1] };
+            activeGame.finances.expenses = Math.min(400, 100 + Math.floor(activeGame.age / 10) * 25) + (activeGame.lifestyle.car ? activeGame.lifestyle.carMaintenance : 0);
+            activeGame.stats.money = Math.min(10, activeGame.stats.money + 1);
+            activeGame.traits.ambition += 1;
+            activeGame.traits.responsibility += 1;
+            activeGame.log.push({ id: `career-${activeGame.age}`, age: activeGame.age, category: 'Career', title: 'A Career Chosen', choice: `Started working as a ${selected[0]}.` });
+            renderGameRound();
         }
 
         function chooseCar(index) {
