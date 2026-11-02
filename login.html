@@ -49,6 +49,16 @@
                     <label for="password" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Password</label>
                     <input id="password" type="password" required autocomplete="current-password" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
+                <div>
+                    <label for="gender" class="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">Gender</label>
+                    <select id="gender" required class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">Choose your gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Non-binary">Non-binary</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </div>
                 <p id="message" class="hidden text-sm text-rose-400"></p>
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold transition">Sign In</button>
             </form>
@@ -63,8 +73,13 @@
             event.preventDefault();
             const email = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
+            const gender = document.getElementById('gender').value;
             try {
-                await firebase.auth().signInWithEmailAndPassword(email, password);
+                const credential = await firebase.auth().signInWithEmailAndPassword(email, password);
+                await firebase.firestore().collection('users').doc(credential.user.uid).set({
+                    gender,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
                 window.location.href = 'index.html';
             } catch (error) {
                 message.textContent = error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password'
