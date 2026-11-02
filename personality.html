@@ -426,7 +426,7 @@
                 career: { title: 'Unemployed', income: 0 },
                 love: { status: 'Single', partner: null, compatibility: 0, history: [], exes: [] },
                 royalty: { title: 'Commoner', influence: 0 },
-                legal: { record: 0, wanted: 0, incarcerated: 0 },
+                legal: { record: 0, wanted: 0, incarcerated: 0, pendingCourt: false, charges: null },
                 lifestyle: { items: [], car: null, carValue: 0, carMaintenance: 0 },
                 traits: { control: 0, judgment: 0, empathy: 0, openness: 0, patience: 0, responsibility: 0, ambition: 0, courage: 0 }
             };
@@ -455,7 +455,7 @@
                     ${statCard('Savings', activeGame.stats.money, 'fa-coins', 'emerald')}
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3"><i class="fa-solid fa-wallet mr-1"></i>Balance $${activeGame.finances.balance.toLocaleString()} · ${activeGame.age < 18 ? 'Family support covers essentials' : `Income $${activeGame.career.income.toLocaleString()}/yr · Expenses $${activeGame.finances.expenses.toLocaleString()}/yr`}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-scale-balanced mr-1"></i>${activeGame.legal.record ? `${activeGame.legal.record} convictions` : 'No criminal record'}${activeGame.legal.wanted ? ` · Wanted level ${activeGame.legal.wanted}/3` : ''}${activeGame.legal.incarcerated ? ` · ${activeGame.legal.incarcerated} year${activeGame.legal.incarcerated === 1 ? '' : 's'} remaining` : ''}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-scale-balanced mr-1"></i>${activeGame.legal.pendingCourt ? `Court hearing: ${activeGame.legal.charges}` : (activeGame.legal.record ? `${activeGame.legal.record} convictions` : 'No criminal record')}${activeGame.legal.wanted ? ` · Wanted level ${activeGame.legal.wanted}/3` : ''}${activeGame.legal.incarcerated ? ` · ${activeGame.legal.incarcerated} year${activeGame.legal.incarcerated === 1 ? '' : 's'} remaining` : ''}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-bag-shopping mr-1"></i>${activeGame.lifestyle.car ? `${activeGame.lifestyle.car} · $${activeGame.lifestyle.carMaintenance}/yr maintenance` : 'No car'} · ${activeGame.lifestyle.items.length} owned item${activeGame.lifestyle.items.length === 1 ? '' : 's'}</p>
                 <div class="flex items-center justify-between mt-6">
                 <div><span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${event.category}</span><h2 class="heading-font text-2xl font-bold mt-1">${event.title}</h2></div>
@@ -494,7 +494,7 @@
                     ${statCard('Savings', activeGame.stats.money, 'fa-coins', 'emerald')}
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3"><i class="fa-solid fa-wallet mr-1"></i>Balance $${activeGame.finances.balance.toLocaleString()} · ${activeGame.age < 18 ? 'Family support covers essentials' : `Income $${activeGame.career.income.toLocaleString()}/yr · Expenses $${activeGame.finances.expenses.toLocaleString()}/yr`}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-scale-balanced mr-1"></i>${activeGame.legal.record ? `${activeGame.legal.record} convictions` : 'No criminal record'}${activeGame.legal.wanted ? ` · Wanted level ${activeGame.legal.wanted}/3` : ''}${activeGame.legal.incarcerated ? ` · ${activeGame.legal.incarcerated} year${activeGame.legal.incarcerated === 1 ? '' : 's'} remaining` : ''}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-scale-balanced mr-1"></i>${activeGame.legal.pendingCourt ? `Court hearing: ${activeGame.legal.charges}` : (activeGame.legal.record ? `${activeGame.legal.record} convictions` : 'No criminal record')}${activeGame.legal.wanted ? ` · Wanted level ${activeGame.legal.wanted}/3` : ''}${activeGame.legal.incarcerated ? ` · ${activeGame.legal.incarcerated} year${activeGame.legal.incarcerated === 1 ? '' : 's'} remaining` : ''}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-bag-shopping mr-1"></i>${activeGame.lifestyle.car ? `${activeGame.lifestyle.car} · $${activeGame.lifestyle.carMaintenance}/yr maintenance` : 'No car'} · ${activeGame.lifestyle.items.length} owned item${activeGame.lifestyle.items.length === 1 ? '' : 's'}</p>
                 <div class="grid grid-cols-3 gap-2 mt-4 text-center text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <span><i class="fa-solid fa-house text-indigo-500 mr-1"></i>Family ${activeGame.relationships.family}/10</span>
@@ -513,6 +513,11 @@
 
         function renderLifeActions() {
             const actions = [];
+            actions.push(`<button type="button" onclick="takeAction('progress')" class="py-3 rounded-2xl border border-purple-300 dark:border-purple-800 text-purple-700 dark:text-purple-300 font-semibold text-xs"><i class="fa-solid fa-chart-line mr-1"></i>How am I doing?</button>`);
+            if (activeGame.legal.pendingCourt) {
+                actions.push(`<button type="button" onclick="takeAction('hearing')" class="py-3 rounded-2xl border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 font-semibold text-xs"><i class="fa-solid fa-gavel mr-1"></i>Go to court</button>`);
+                return `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-6">${actions.join('')}</div>`;
+            }
             if (activeGame.age >= 13 && !activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('work')" class="py-3 rounded-2xl border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold text-xs"><i class="fa-solid fa-briefcase mr-1"></i>Work</button>`);
             }
@@ -548,7 +553,7 @@
                 actions.push(`<button type="button" onclick="takeAction('divorce')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Divorce</button>`);
             }
             if (activeGame.age >= 18 && !activeGame.legal.incarcerated) {
-                actions.push(`<button type="button" onclick="takeAction('court')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-crown mr-1"></i>Court</button>`);
+                actions.push(`<button type="button" onclick="takeAction('royal-court')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-crown mr-1"></i>Royal court</button>`);
             }
             return actions.length ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-6">${actions.join('')}</div>` : '<p class="text-xs text-center text-slate-500 dark:text-slate-400 mt-6">You are still growing. Age up to unlock new life choices.</p>';
         }
@@ -592,10 +597,31 @@
             if (activeGame.age < minimumAge[action]) {
                 return;
             }
-            if (activeGame.legal.incarcerated && !['support', 'breakup', 'divorce'].includes(action)) {
+            if (activeGame.legal.pendingCourt && !['hearing', 'progress'].includes(action)) {
+                return;
+            }
+            if (activeGame.legal.incarcerated && !['support', 'breakup', 'divorce', 'progress'].includes(action)) {
                 if (!['prison-routine', 'parole'].includes(action)) return;
             }
-            if (action === 'work') {
+            if (action === 'progress') {
+                renderProgressReport();
+                return;
+            } else if (action === 'hearing') {
+                const acquitted = activeGame.traits.responsibility + activeGame.traits.patience >= 5 && Math.random() < 0.3;
+                activeGame.legal.pendingCourt = false;
+                if (acquitted) {
+                    activeGame.legal.charges = null;
+                    activeGame.legal.wanted = Math.max(0, activeGame.legal.wanted - 1);
+                    activeGame.log.push({ id: `hearing-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: 'Case Dismissed', choice: 'The court dismissed the case and you left with a warning to make better choices.' });
+                } else {
+                    activeGame.legal.record += 1;
+                    activeGame.legal.incarcerated = 1 + Math.floor(Math.random() * 3);
+                    activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 250);
+                    activeGame.legal.charges = null;
+                    activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 1);
+                    activeGame.log.push({ id: `hearing-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: 'The Court Delivers a Sentence', choice: `Found guilty and sentenced to ${activeGame.legal.incarcerated} year${activeGame.legal.incarcerated === 1 ? '' : 's'} in prison.` });
+                }
+            } else if (action === 'work') {
                 const jobs = [
                     ['Part-time worker', 100],
                     ['Freelancer', 180],
@@ -699,15 +725,14 @@
                 const [crimeName, reward, arrestChance] = crimes[Math.floor(Math.random() * crimes.length)];
                 const successChance = Math.max(0.18, arrestChance - activeGame.traits.judgment * 0.02 - activeGame.traits.responsibility * 0.01);
                 if (Math.random() < successChance) {
-                    activeGame.legal.record += 1;
                     activeGame.legal.wanted = Math.min(3, activeGame.legal.wanted + 1);
-                    activeGame.legal.incarcerated = Math.random() < 0.45 ? 1 + Math.floor(Math.random() * 3) : 0;
+                    activeGame.legal.pendingCourt = true;
+                    activeGame.legal.charges = crimeName;
                     activeGame.finances.balance = Math.max(0, activeGame.finances.balance - Math.round(reward * 0.5));
                     activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 1);
-                    activeGame.stats.health = Math.max(0, activeGame.stats.health - (activeGame.legal.incarcerated ? 1 : 0));
                     activeGame.traits.control += 1;
                     activeGame.traits.responsibility -= 2;
-                    activeGame.log.push({ id: `crime-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: `${crimeName} Goes Wrong`, choice: `Were caught after attempting ${crimeName.toLowerCase()}; lost money to fines and faced legal consequences.` });
+                    activeGame.log.push({ id: `crime-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: `${crimeName} Leads to Arrest`, choice: `Were arrested after attempting ${crimeName.toLowerCase()}; a court hearing is now scheduled.` });
                 } else {
                     activeGame.finances.balance += reward;
                     activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
@@ -762,7 +787,7 @@
                 activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 2);
                 activeGame.traits.openness += 1;
                 activeGame.log.push({ id: `divorce-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A Marriage Ends', choice: 'Ended a marriage and began rebuilding your life with honesty.' });
-            } else if (action === 'court') {
+            } else if (action === 'royal-court') {
                 activeGame.royalty = { title: activeGame.royalty.title === 'Commoner' ? 'Royal Adviser' : 'Trusted Royal', influence: Math.min(10, activeGame.royalty.influence + 1) };
                 activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 40);
                 activeGame.stats.money = Math.min(10, activeGame.stats.money + 1);
@@ -770,6 +795,32 @@
                 activeGame.log.push({ id: `court-${activeGame.age}`, age: activeGame.age, category: 'Royalty', title: 'Court Business', choice: 'Used influence to help guide a public decision.' });
             }
             renderGameRound();
+        }
+
+        function renderProgressReport() {
+            const game = document.getElementById('game-panel');
+            const traits = activeGame.traits;
+            const habits = [];
+            if (traits.control >= 4) habits.push(['Control', 'You often take charge. Practice asking before directing, especially with people close to you.']);
+            if (traits.control >= 4 && traits.empathy <= 1) habits.push(['Manipulation risk', 'Your choices can prioritize control over collaboration. Notice pressure, guilt, or winning instead of mutual agreement.']);
+            if (traits.judgment >= 4) habits.push(['Quick judgment', 'You tend to decide what people mean before hearing the full story.']);
+            if (traits.empathy >= 4) habits.push(['Empathy', 'You regularly notice how your actions affect other people.']);
+            if (traits.patience >= 4) habits.push(['Patience', 'You can tolerate uncertainty and give situations time to develop.']);
+            if (traits.responsibility <= -2) habits.push(['Impulsivity', 'Short-term rewards have sometimes outweighed long-term consequences.']);
+            if (activeGame.legal.record) habits.push(['Risk pattern', `You have ${activeGame.legal.record} conviction${activeGame.legal.record === 1 ? '' : 's'} and should consider what led to those choices.`]);
+            if (!habits.length) habits.push(['Still forming', 'Your patterns are still developing. Keep making choices and check in again later.']);
+            game.innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Life check-in</span>
+                <h2 class="heading-font text-3xl font-bold mt-2">How you are doing</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">A current reflection based on your choices, relationships, and habits. This is not a diagnosis.</p>
+                <div class="grid grid-cols-3 gap-2 mt-5">
+                    ${statCard('Health', activeGame.stats.health, 'fa-heart-pulse', 'rose')}
+                    ${statCard('Happiness', activeGame.stats.happiness, 'fa-face-smile', 'amber')}
+                    ${statCard('Savings', activeGame.stats.money, 'fa-coins', 'emerald')}
+                </div>
+                <ul class="mt-5 space-y-3">${habits.map(([label, text]) => `<li class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3"><span class="font-semibold">${label}:</span> ${text}</li>`).join('')}</ul>
+                <button type="button" onclick="renderGameRound()" class="mt-6 w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold">Return to life</button>
+            `;
         }
 
         function statCard(label, value, icon, color) {
@@ -818,6 +869,14 @@
                     : activeGame.traits.empathy >= 5
                         ? 'Across your relationships, you noticed other people’s feelings quickly. Remember that empathy works best alongside clear boundaries.'
                         : 'Across your relationships, you balanced closeness with your own instincts. A future chapter could explore how you respond when trust feels uncertain.';
+            const habitReport = [];
+            if (traits.control >= 4) habitReport.push('You often reached for control; practice replacing pressure with consent and collaboration.');
+            if (traits.control >= 4 && traits.empathy <= 1) habitReport.push('You showed manipulative patterns at times, especially when protecting your preferred outcome mattered more than another person’s autonomy.');
+            if (traits.judgment >= 4) habitReport.push('You were quick to judge and may have benefited from asking more questions before deciding.');
+            if (traits.empathy >= 5) habitReport.push('You showed strong empathy and regularly considered the impact of your choices.');
+            if (traits.responsibility <= -2) habitReport.push('You often chased immediate rewards while discounting future consequences.');
+            if (activeGame.legal.record) habitReport.push(`Your criminal choices created ${activeGame.legal.record} conviction${activeGame.legal.record === 1 ? '' : 's'} and lasting consequences.`);
+            if (!habitReport.length) habitReport.push('Your habits stayed varied, with no single pattern defining the whole life.');
             const lifeSummary = activeGame.log.slice(-3).map(item => `<li><span class="font-semibold">Age ${item.age} · ${item.category}:</span> ${item.choice}</li>`).join('');
             const game = document.getElementById('game-panel');
             game.innerHTML = `
@@ -833,6 +892,10 @@
                 <p class="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Relationship thread</p>
                 <ul class="text-sm text-slate-700 dark:text-slate-200 mt-2 space-y-1">${relationshipReflection}</ul>
                 <p class="text-sm text-slate-700 dark:text-slate-200 mt-3">${relationshipPattern}</p>
+                </div>
+                <div class="mt-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900">
+                <p class="text-xs uppercase tracking-wider font-bold text-rose-600 dark:text-rose-400">Habit report</p>
+                <ul class="text-sm text-slate-700 dark:text-slate-200 mt-2 space-y-1">${habitReport.map(item => `<li>• ${item}</li>`).join('')}</ul>
                 </div>
                 <details class="mt-4 rounded-2xl border border-slate-200 dark:border-slate-700 p-4">
                     <summary class="cursor-pointer text-sm font-bold">View your life choices</summary>
