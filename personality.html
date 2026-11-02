@@ -536,6 +536,9 @@
             }
             if (activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('prison-routine')" class="py-3 rounded-2xl border border-slate-400 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-building-shield mr-1"></i>Prison routine</button>`);
+                if (activeGame.love.status === 'Single') {
+                    actions.push(`<button type="button" onclick="takeAction('prison-dating')" class="py-3 rounded-2xl border border-fuchsia-300 dark:border-fuchsia-800 text-fuchsia-700 dark:text-fuchsia-300 font-semibold text-xs"><i class="fa-solid fa-heart mr-1"></i>Meet someone inside</button>`);
+                }
                 if (['Married', 'Dating'].includes(activeGame.love.status) && activeGame.love.partner) {
                     actions.push(`<button type="button" onclick="takeAction('conjugal-visit')" class="py-3 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs"><i class="fa-solid fa-people-roof mr-1"></i>Conjugal visit</button>`);
                 }
@@ -596,7 +599,7 @@
         }
 
         function takeAction(action) {
-            const minimumAge = { work: 13, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, 'conjugal-visit': 18, parole: 18 };
+            const minimumAge = { work: 13, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, 'prison-dating': 18, 'conjugal-visit': 18, parole: 18 };
             if (activeGame.age < minimumAge[action]) {
                 return;
             }
@@ -604,7 +607,7 @@
                 return;
             }
             if (activeGame.legal.incarcerated && !['support', 'breakup', 'divorce', 'progress'].includes(action)) {
-                if (!['prison-routine', 'conjugal-visit', 'parole'].includes(action)) return;
+                if (!['prison-routine', 'prison-dating', 'conjugal-visit', 'parole'].includes(action)) return;
             }
             if (action === 'progress') {
                 renderProgressReport();
@@ -743,6 +746,16 @@
                     activeGame.traits.responsibility -= 1;
                     activeGame.log.push({ id: `crime-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: 'A Risky Shortcut', choice: `Attempted ${crimeName.toLowerCase()} and escaped notice with $${reward.toLocaleString()}, but the risk changed how you see yourself.` });
                 }
+            } else if (action === 'prison-dating' && activeGame.legal.incarcerated && activeGame.love.status === 'Single') {
+                const partner = ['Avery', 'Morgan', 'Riley', 'Taylor'][Math.floor(Math.random() * 4)];
+                activeGame.love.status = 'Dating';
+                activeGame.love.partner = partner;
+                activeGame.love.compatibility = 45 + Math.floor(Math.random() * 51);
+                activeGame.love.history.push({ age: activeGame.age, type: 'prison relationship', partner });
+                activeGame.relationships.love = Math.min(10, activeGame.relationships.love + 1);
+                activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
+                activeGame.traits.openness += 1;
+                activeGame.log.push({ id: `prison-dating-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A Connection Inside', choice: `Started getting to know ${partner} through the prison community; the relationship developed through letters and approved visits.` });
             } else if (action === 'prison-routine') {
                 activeGame.stats.health = Math.max(0, Math.min(10, activeGame.stats.health + (Math.random() < 0.55 ? 1 : -1)));
                 activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 1);
