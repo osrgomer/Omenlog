@@ -517,18 +517,19 @@
                 actions.push(`<button type="button" onclick="takeAction('dating-app')" class="py-3 rounded-2xl border border-fuchsia-300 dark:border-fuchsia-800 text-fuchsia-700 dark:text-fuchsia-300 font-semibold text-xs"><i class="fa-solid fa-mobile-screen-button mr-1"></i>Dating app</button>`);
                 actions.push(`<button type="button" onclick="takeAction('casual')" class="py-3 rounded-2xl border border-orange-300 dark:border-orange-800 text-orange-700 dark:text-orange-300 font-semibold text-xs"><i class="fa-solid fa-moon mr-1"></i>Casual connection</button>`);
             }
-            if (['Dating', 'Engaged', 'Married'].includes(activeGame.love.status)) {
+            if (activeGame.love.status === 'Dating') {
                 actions.push(`<button type="button" onclick="takeAction('support')" class="py-3 rounded-2xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold text-xs"><i class="fa-solid fa-comments mr-1"></i>Support partner</button>`);
-                if (activeGame.love.status === 'Married') {
-                    actions.push(`<button type="button" onclick="takeAction('divorce')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Divorce</button>`);
-                } else {
-                    actions.push(`<button type="button" onclick="takeAction('breakup')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Break up</button>`);
-                }
-                if (activeGame.age >= 18 && activeGame.love.status === 'Dating') {
+                actions.push(`<button type="button" onclick="takeAction('breakup')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Break up</button>`);
+                if (activeGame.age >= 18) {
                     actions.push(`<button type="button" onclick="takeAction('propose')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-ring mr-1"></i>Propose</button>`);
                 }
             } else if (activeGame.love.status === 'Engaged') {
+                actions.push(`<button type="button" onclick="takeAction('support')" class="py-3 rounded-2xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold text-xs"><i class="fa-solid fa-comments mr-1"></i>Support partner</button>`);
+                actions.push(`<button type="button" onclick="takeAction('breakup')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>End engagement</button>`);
                 actions.push(`<button type="button" onclick="takeAction('marry')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-champagne-glasses mr-1"></i>Get married</button>`);
+            } else if (activeGame.love.status === 'Married') {
+                actions.push(`<button type="button" onclick="takeAction('support')" class="py-3 rounded-2xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold text-xs"><i class="fa-solid fa-comments mr-1"></i>Support partner</button>`);
+                actions.push(`<button type="button" onclick="takeAction('divorce')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Divorce</button>`);
             }
             if (activeGame.age >= 18) {
                 actions.push(`<button type="button" onclick="takeAction('court')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-crown mr-1"></i>Court</button>`);
