@@ -88,6 +88,7 @@
                 <p id="personality-type" class="heading-font text-xl font-bold mt-1"></p>
                 <p id="personality-description" class="text-xs text-slate-600 dark:text-slate-300 mt-1"></p>
             </div>
+            <p id="profile-gender" class="hidden mt-4 text-sm text-slate-600 dark:text-slate-300"></p>
             <a href="personality.html" class="inline-flex mt-4 text-sm text-indigo-600 dark:text-indigo-400 font-semibold">Take the personality quiz <i class="fa-solid fa-arrow-right text-xs ml-2"></i></a>
             <button id="preview-profile" type="button" class="mt-5 w-full sm:w-auto px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition">
                 <i class="fa-solid fa-eye mr-2"></i>Preview public profile
@@ -101,6 +102,7 @@
                     <div id="preview-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-lg"></div>
                     <div>
                         <h3 id="preview-name" class="font-bold heading-font text-lg"></h3>
+                        <p id="preview-gender" class="text-xs text-slate-500 dark:text-slate-400"></p>
                         <p id="preview-count" class="text-xs text-slate-500 dark:text-slate-400"></p>
                     </div>
                 </div>
@@ -129,6 +131,15 @@
                     <label for="bio" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bio</label>
                     <textarea id="bio" rows="4" maxlength="300" placeholder="Tell other mystics about yourself" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                 </div>
+                <div>
+                    <label for="gender" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Gender</label>
+                    <select id="gender" required class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Non-binary">Non-binary</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </div>
                 <label class="flex items-start gap-3 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 cursor-pointer">
                     <input id="show-tarot" type="checkbox" checked class="mt-1 h-4 w-4 accent-indigo-600">
                     <span>
@@ -156,6 +167,7 @@
         let profileBio = '';
         let profileTarot = null;
         let profilePersonality = null;
+        let profileGender = 'Prefer not to say';
 
         const themeToggle = document.getElementById('theme-toggle');
         themeToggle.addEventListener('click', window.toggleOmenTheme);
@@ -170,6 +182,7 @@
             const snapshot = await firestore.collection('users').doc(user.uid).get();
             const profile = snapshot.exists ? snapshot.data() : {};
             profileBio = typeof profile.bio === 'string' ? profile.bio : '';
+            profileGender = profile.gender || 'Prefer not to say';
             profileTarot = profile.tarotCard || null;
             profilePersonality = profile.personalityType ? {
                 type: profile.personalityType,
@@ -184,6 +197,9 @@
             document.getElementById('name').value = user.displayName || '';
             document.getElementById('email').value = user.email || '';
             document.getElementById('bio').value = profileBio;
+            document.getElementById('gender').value = profileGender;
+            document.getElementById('profile-gender').textContent = `Gender: ${profileGender}`;
+            document.getElementById('profile-gender').classList.remove('hidden');
             document.getElementById('show-tarot').checked = profile.showTarot !== false;
             document.getElementById('show-personality').checked = profile.showPersonality !== false;
             const personalitySummary = document.getElementById('personality-summary');
@@ -208,6 +224,7 @@
             const newEmail = document.getElementById('email').value.trim().toLowerCase();
             const password = document.getElementById('password').value;
             const newBio = document.getElementById('bio').value.trim();
+            const gender = document.getElementById('gender').value;
             const showTarot = document.getElementById('show-tarot').checked;
             const showPersonality = document.getElementById('show-personality').checked;
             if (!newName || !newEmail) {
@@ -229,6 +246,7 @@
                     displayName: newName,
                     email: newEmail,
                     bio: newBio,
+                    gender,
                     showTarot,
                     showPersonality,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -256,9 +274,11 @@
             const preview = document.getElementById('public-preview');
             const displayName = document.getElementById('name').value.trim() || currentUser?.email?.split('@')[0] || 'Mystic';
             const bio = document.getElementById('bio').value.trim() || 'Mystic seeker exploring omens.';
+            const gender = document.getElementById('gender').value || 'Prefer not to say';
             const count = document.getElementById('diary-count').textContent;
             document.getElementById('preview-avatar').textContent = displayName.charAt(0).toUpperCase();
             document.getElementById('preview-name').textContent = displayName;
+            document.getElementById('preview-gender').textContent = `Gender: ${gender}`;
             document.getElementById('preview-count').textContent = `${count} logged omen${count === '1' ? '' : 's'}`;
             document.getElementById('preview-bio').textContent = bio;
             const tarotPreview = document.getElementById('preview-tarot');
