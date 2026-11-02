@@ -107,6 +107,7 @@
         let current = 0;
         const answers = {};
         let currentUser = null;
+        let selectedGender = 'Prefer not to say';
         const questionArea = document.getElementById('question-area');
         const typeSelect = document.getElementById('known-type');
         Object.keys(typeNames).sort().forEach(type => {
@@ -196,6 +197,7 @@
         }
 
         function showSavedPersonality(profile) {
+            selectedGender = profile.gender || 'Prefer not to say';
             const fullType = profile.personalityType;
             const type = fullType.slice(0, 4);
             const [name, description] = typeNames[type] || [profile.personalityName || 'Mystic Type', profile.personalityDescription || 'Your saved mystic personality shapes your reflective life.'];
@@ -441,6 +443,7 @@
         function startGame(type) {
             activeGame = {
                 type,
+                gender: selectedGender,
                 age: 0,
                 currentEvent: null,
                 log: [],
@@ -491,6 +494,7 @@
                     <span><i class="fa-solid fa-users text-amber-500 mr-1"></i>Friends ${activeGame.relationships.friends}/10</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 mt-4 text-xs">
+                    <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-user text-purple-500 mr-1"></i><span class="font-semibold">${activeGame.gender}</span><p class="text-[10px] text-slate-500 mt-1">Gender</p></div>
                     <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-briefcase text-indigo-500 mr-1"></i><span class="font-semibold">${activeGame.career.title}</span><p class="text-[10px] text-slate-500 mt-1">$${activeGame.career.income}/year</p></div>
                     <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-ring text-rose-500 mr-1"></i><span class="font-semibold">${activeGame.love.status}</span><p class="text-[10px] text-slate-500 mt-1">${activeGame.love.partner || 'Open to connection'}</p></div>
                     <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-crown text-amber-500 mr-1"></i><span class="font-semibold">${activeGame.royalty.title}</span><p class="text-[10px] text-slate-500 mt-1">${activeGame.royalty.influence} influence</p></div>
@@ -526,6 +530,7 @@
                     <span><i class="fa-solid fa-users text-amber-500 mr-1"></i>Friends ${activeGame.relationships.friends}/10</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 mt-4 text-xs">
+                    <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-user text-purple-500 mr-1"></i><span class="font-semibold">${activeGame.gender}</span><p class="text-[10px] text-slate-500 mt-1">Gender</p></div>
                     <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-briefcase text-indigo-500 mr-1"></i><span class="font-semibold">${activeGame.career.title}</span><p class="text-[10px] text-slate-500 mt-1">$${activeGame.career.income}/year</p></div>
                     <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-ring text-rose-500 mr-1"></i><span class="font-semibold">${activeGame.love.status}</span><p class="text-[10px] text-slate-500 mt-1">${activeGame.love.partner || 'Open to connection'}</p></div>
                     <div class="rounded-xl bg-slate-100/70 dark:bg-slate-900/60 p-3"><i class="fa-solid fa-crown text-amber-500 mr-1"></i><span class="font-semibold">${activeGame.royalty.title}</span><p class="text-[10px] text-slate-500 mt-1">${activeGame.royalty.influence} influence</p></div>
@@ -642,6 +647,12 @@
             } else if (action === 'career-market') {
                 renderCareerMarket();
                 return;
+            } else if (action === 'shop') {
+                renderShop();
+                return;
+            } else if (action === 'crime') {
+                renderCrimeChoices();
+                return;
             } else if (action === 'hearing') {
                 const acquitted = activeGame.traits.responsibility + activeGame.traits.patience >= 5 && Math.random() < 0.3;
                 activeGame.legal.pendingCourt = false;
@@ -670,23 +681,6 @@
                 activeGame.stats.money = Math.min(10, activeGame.stats.money + 1);
                 activeGame.traits.responsibility += 1;
                 activeGame.log.push({ id: `work-${activeGame.age}`, age: activeGame.age, category: 'Career', title: 'A Day at Work', choice: `Worked as a ${nextJob[0].toLowerCase()}.` });
-            } else if (action === 'shop') {
-                const items = [
-                    ['A reliable phone', 180],
-                    ['A warm coat', 120],
-                    ['A creative hobby kit', 90],
-                    ['A premium laptop', 700]
-                ];
-                const [item, price] = items[Math.floor(Math.random() * items.length)];
-                if (activeGame.finances.balance < price) {
-                    activeGame.log.push({ id: `shop-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'The Shop Visit', choice: `Could not afford ${item.toLowerCase()} yet; it costs $${price}.` });
-                } else {
-                    activeGame.finances.balance -= price;
-                    activeGame.lifestyle.items.push(item);
-                    activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
-                    activeGame.traits.responsibility += price >= 500 ? -1 : 1;
-                    activeGame.log.push({ id: `shop-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'A New Purchase', choice: `Bought ${item.toLowerCase()} for $${price}.` });
-                }
             } else if (action === 'car-shop') {
                 renderCarShop();
                 return;
@@ -730,7 +724,7 @@
                     activeGame.traits.responsibility -= 1;
                 }
                 activeGame.log.push({ id: `booty-call-${activeGame.age}`, age: activeGame.age, category: 'Love', title: isCheating ? 'A Secret Kept' : 'A Late-Night Call', choice: isCheating ? `Chose a private encounter with ${person} while committed to someone else; trust may be harder to rebuild.` : `Shared a consensual, private encounter with ${person} after a late-night call.` });
-            } else if (action === 'crime') {
+            } else if (action === 'crime-choice') {
                 const crimes = [
                     ['Petty theft', 120, 0.35],
                     ['Fraudulent scheme', 300, 0.48],
@@ -1066,6 +1060,7 @@
             try {
                 const snapshot = await firestore.collection('users').doc(user.uid).get();
                 const profile = snapshot.exists ? snapshot.data() : {};
+                selectedGender = profile.gender || 'Prefer not to say';
                 if (profile.personalityType) {
                     showSavedPersonality(profile);
                 } else {
