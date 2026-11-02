@@ -730,7 +730,12 @@
                     ['Fraudulent scheme', 300, 0.48],
                     ['Breaking and entering', 650, 0.58]
                 ];
-                const [crimeName, reward, arrestChance] = crimes[Math.floor(Math.random() * crimes.length)];
+                const [crimeName, reward, arrestChance] = crimes[Number(activeGame.selectedCrime)] || [];
+                activeGame.selectedCrime = null;
+                if (!crimeName) {
+                    renderGameRound();
+                    return;
+                }
                 const successChance = Math.max(0.18, arrestChance - activeGame.traits.judgment * 0.02 - activeGame.traits.responsibility * 0.01);
                 if (Math.random() < successChance) {
                     activeGame.legal.wanted = Math.min(3, activeGame.legal.wanted + 1);
@@ -847,6 +852,80 @@
                     </button>`).join('')}</div>
                 <button type="button" onclick="renderGameRound()" class="mt-5 w-full py-3 rounded-2xl border border-slate-300 dark:border-slate-700 font-semibold">Leave shop</button>
             `;
+        }
+
+        function renderShop() {
+            const items = [
+                ['Reliable phone', 180, 'Stay connected and organize your life'],
+                ['Warm coat', 120, 'A practical upgrade for everyday life'],
+                ['Creative hobby kit', 90, 'A small boost for happiness and openness'],
+                ['Premium laptop', 700, 'Useful for work, learning, and ambitious plans']
+            ];
+            document.getElementById('game-panel').innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">General shop</span>
+                <h2 class="heading-font text-3xl font-bold mt-2">Choose what to buy</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">Balance: $${activeGame.finances.balance.toLocaleString()}. Select an item instead of making a random purchase.</p>
+                <div class="grid gap-3 mt-5">${items.map((item, index) => `
+                    <button type="button" onclick="chooseShopItem(${index})" class="p-4 rounded-2xl text-left border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 hover:border-cyan-500 transition">
+                        <span class="font-semibold">${item[0]}</span>
+                        <span class="block text-xs text-slate-500 mt-1">${item[2]}</span>
+                        <span class="block text-xs text-slate-500 mt-2">$${item[1].toLocaleString()}</span>
+                    </button>`).join('')}</div>
+                <button type="button" onclick="renderGameRound()" class="mt-5 w-full py-3 rounded-2xl border border-slate-300 dark:border-slate-700 font-semibold">Leave shop</button>
+            `;
+        }
+
+        function chooseShopItem(index) {
+            const items = [
+                ['Reliable phone', 180],
+                ['Warm coat', 120],
+                ['Creative hobby kit', 90],
+                ['Premium laptop', 700]
+            ];
+            const [item, price] = items[index] || [];
+            if (!item || activeGame.age < 18 || activeGame.legal.incarcerated) {
+                renderGameRound();
+                return;
+            }
+            if (activeGame.finances.balance < price) {
+                activeGame.log.push({ id: `shop-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'The Shop Visit', choice: `Could not afford ${item.toLowerCase()} yet; it costs $${price}.` });
+            } else {
+                activeGame.finances.balance -= price;
+                activeGame.lifestyle.items.push(item);
+                activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
+                activeGame.traits.responsibility += price >= 500 ? -1 : 1;
+                activeGame.log.push({ id: `shop-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'A New Purchase', choice: `Bought ${item.toLowerCase()} for $${price}.` });
+            }
+            renderGameRound();
+        }
+
+        function renderCrimeChoices() {
+            const crimes = [
+                ['Petty theft', 120, 0.35, 'Lower reward and lower arrest risk'],
+                ['Fraudulent scheme', 300, 0.48, 'A bigger payout with a serious risk'],
+                ['Breaking and entering', 650, 0.58, 'The highest reward and highest arrest risk']
+            ];
+            document.getElementById('game-panel').innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Criminal choices</span>
+                <h2 class="heading-font text-3xl font-bold mt-2">Choose a crime</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">Every option can fail, lead to arrest, and send you to court. Your traits affect the odds.</p>
+                <div class="grid gap-3 mt-5">${crimes.map((crime, index) => `
+                    <button type="button" onclick="chooseCrime(${index})" class="p-4 rounded-2xl text-left border border-red-200 dark:border-red-900/60 bg-white/70 dark:bg-slate-900/60 hover:border-red-500 transition">
+                        <span class="font-semibold">${crime[0]}</span>
+                        <span class="block text-xs text-slate-500 mt-1">${crime[3]}</span>
+                        <span class="block text-xs text-slate-500 mt-2">Potential reward: $${crime[1].toLocaleString()} · Base arrest risk: ${Math.round(crime[2] * 100)}%</span>
+                    </button>`).join('')}</div>
+                <button type="button" onclick="renderGameRound()" class="mt-5 w-full py-3 rounded-2xl border border-slate-300 dark:border-slate-700 font-semibold">Walk away</button>
+            `;
+        }
+
+        function chooseCrime(index) {
+            if (activeGame.age < 18 || activeGame.legal.incarcerated) {
+                renderGameRound();
+                return;
+            }
+            activeGame.selectedCrime = index;
+            takeAction('crime-choice');
         }
 
         function renderCareerMarket() {
