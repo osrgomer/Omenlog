@@ -658,25 +658,8 @@
                     activeGame.log.push({ id: `shop-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'A New Purchase', choice: `Bought ${item.toLowerCase()} for $${price}.` });
                 }
             } else if (action === 'car-shop') {
-                const cars = [
-                    ['Used hatchback', 1800, 120],
-                    ['Reliable sedan', 6500, 280],
-                    ['Electric commuter', 18000, 450],
-                    ['Luxury coupe', 42000, 900]
-                ];
-                const [car, price, maintenance] = cars[Math.min(cars.length - 1, Math.floor(activeGame.age / 25) - 0)];
-                if (activeGame.lifestyle.car) {
-                    activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'Already Have a Car', choice: `Already own a ${activeGame.lifestyle.car}; kept it instead of buying another vehicle.` });
-                } else if (activeGame.finances.balance < price) {
-                    activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'The Car Shop', choice: `Could not afford the ${car.toLowerCase()} yet; it costs $${price}.` });
-                } else {
-                    activeGame.finances.balance -= price;
-                    activeGame.lifestyle.car = car;
-                    activeGame.lifestyle.carValue = price;
-                    activeGame.lifestyle.carMaintenance = maintenance;
-                    activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
-                    activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'A New Ride', choice: `Bought a ${car.toLowerCase()} for $${price}.` });
-                }
+                renderCarShop();
+                return;
             } else if (action === 'date') {
                 const partner = ['Alex', 'Sam', 'Jordan', 'Riley'][Math.floor(Math.random() * 4)];
                 activeGame.love.status = 'Dating';
@@ -703,13 +686,8 @@
                     activeGame.log.push({ id: `app-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'Dating App Search', choice: 'The match did not turn into a relationship this time.' });
                 }
             } else if (action === 'hookup' || action === 'casual') {
-                const person = ['Robin', 'Jamie', 'Drew', 'Sky'][Math.floor(Math.random() * 4)];
-                activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 20);
-                activeGame.love.exes.push({ age: activeGame.age, partner: person, type: 'hookup' });
-                activeGame.relationships.love = Math.max(0, activeGame.relationships.love + (Math.random() < 0.5 ? 1 : -1));
-                activeGame.stats.happiness = Math.max(0, Math.min(10, activeGame.stats.happiness + (Math.random() < 0.65 ? 1 : -1)));
-                activeGame.traits.openness += 1;
-                activeGame.log.push({ id: `hookup-${activeGame.age}`, age: activeGame.age, category: 'Love', title: 'A Casual Encounter', choice: `Shared a consensual, private connection with ${person} and reflected on what you wanted from it.` });
+                renderHookupChoices();
+                return;
             } else if (action === 'booty-call') {
                 const person = activeGame.love.partner || ['Robin', 'Jamie', 'Drew', 'Sky'][Math.floor(Math.random() * 4)];
                 const isCheating = activeGame.love.status !== 'Single';
@@ -822,6 +800,85 @@
                 activeGame.traits.responsibility += 1;
                 activeGame.log.push({ id: `court-${activeGame.age}`, age: activeGame.age, category: 'Royalty', title: 'Court Business', choice: 'Used influence to help guide a public decision.' });
             }
+            renderGameRound();
+        }
+
+        function renderCarShop() {
+            const cars = [
+                ['Used hatchback', 1800, 120, 'Affordable and practical'],
+                ['Reliable sedan', 6500, 280, 'Comfortable for everyday travel'],
+                ['Electric commuter', 18000, 450, 'Quiet, modern, and efficient'],
+                ['Luxury coupe', 42000, 900, 'Expensive, fast, and attention-grabbing']
+            ];
+            const game = document.getElementById('game-panel');
+            game.innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Car shop</span>
+                <h2 class="heading-font text-3xl font-bold mt-2">Choose your car</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">Balance: $${activeGame.finances.balance.toLocaleString()}. Choose carefully: maintenance is charged each year.</p>
+                <div class="grid gap-3 mt-5">${cars.map((car, index) => `
+                    <button type="button" onclick="chooseCar(${index})" class="p-4 rounded-2xl text-left border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 hover:border-sky-500 transition">
+                        <span class="font-semibold">${car[0]}</span>
+                        <span class="block text-xs text-slate-500 mt-1">${car[3]}</span>
+                        <span class="block text-xs text-slate-500 mt-2">$${car[1].toLocaleString()} · $${car[2].toLocaleString()}/year maintenance</span>
+                    </button>`).join('')}</div>
+                <button type="button" onclick="renderGameRound()" class="mt-5 w-full py-3 rounded-2xl border border-slate-300 dark:border-slate-700 font-semibold">Leave shop</button>
+            `;
+        }
+
+        function chooseCar(index) {
+            const cars = [
+                ['Used hatchback', 1800, 120],
+                ['Reliable sedan', 6500, 280],
+                ['Electric commuter', 18000, 450],
+                ['Luxury coupe', 42000, 900]
+            ];
+            const [car, price, maintenance] = cars[index] || [];
+            if (!car || activeGame.age < 18 || activeGame.legal.incarcerated || activeGame.lifestyle.car) {
+                renderGameRound();
+                return;
+            }
+            if (activeGame.finances.balance < price) {
+                activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'The Car Shop', choice: `Could not afford the ${car.toLowerCase()}; it costs $${price.toLocaleString()}.` });
+            } else {
+                activeGame.finances.balance -= price;
+                activeGame.lifestyle.car = car;
+                activeGame.lifestyle.carValue = price;
+                activeGame.lifestyle.carMaintenance = maintenance;
+                activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
+                activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'A New Ride', choice: `Bought a ${car.toLowerCase()} for $${price.toLocaleString()}.` });
+            }
+            renderGameRound();
+        }
+
+        function renderHookupChoices() {
+            const people = ['Robin', 'Jamie', 'Drew', 'Sky'];
+            const game = document.getElementById('game-panel');
+            game.innerHTML = `
+                <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Adult connections</span>
+                <h2 class="heading-font text-3xl font-bold mt-2">Choose who to meet</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-3">Choose an adult, consensual, private connection. Your relationship status and choices can affect the outcome.</p>
+                <div class="grid grid-cols-2 gap-3 mt-5">${people.map((person, index) => `<button type="button" onclick="chooseHookup(${index})" class="p-4 rounded-2xl border border-orange-200 dark:border-orange-900 bg-white/70 dark:bg-slate-900/60 hover:border-orange-500 font-semibold">${person}</button>`).join('')}</div>
+                <button type="button" onclick="renderGameRound()" class="mt-5 w-full py-3 rounded-2xl border border-slate-300 dark:border-slate-700 font-semibold">Cancel</button>
+            `;
+        }
+
+        function chooseHookup(index) {
+            const people = ['Robin', 'Jamie', 'Drew', 'Sky'];
+            const person = people[index];
+            if (!person || activeGame.age < 18 || activeGame.legal.incarcerated || activeGame.legal.pendingCourt) {
+                renderGameRound();
+                return;
+            }
+            const isCheating = activeGame.love.status !== 'Single';
+            activeGame.finances.balance = Math.max(0, activeGame.finances.balance - 20);
+            activeGame.love.exes.push({ age: activeGame.age, partner: person, type: 'hookup' });
+            activeGame.relationships.love = Math.max(0, activeGame.relationships.love + (Math.random() < 0.5 ? 1 : -1));
+            activeGame.stats.happiness = Math.max(0, Math.min(10, activeGame.stats.happiness + (Math.random() < 0.65 ? 1 : -1)));
+            activeGame.traits.openness += 1;
+            if (isCheating) {
+                activeGame.traits.responsibility -= 1;
+            }
+            activeGame.log.push({ id: `hookup-${activeGame.age}`, age: activeGame.age, category: 'Love', title: isCheating ? 'A Secret Encounter' : 'A Casual Encounter', choice: isCheating ? `Chose a private encounter with ${person} while committed to someone else.` : `Shared a consensual, private connection with ${person}.` });
             renderGameRound();
         }
 
