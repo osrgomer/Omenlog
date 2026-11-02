@@ -427,6 +427,7 @@
                 love: { status: 'Single', partner: null, compatibility: 0, history: [], exes: [] },
                 royalty: { title: 'Commoner', influence: 0 },
                 legal: { record: 0, wanted: 0, incarcerated: 0 },
+                lifestyle: { items: [], car: null, carValue: 0, carMaintenance: 0 },
                 traits: { control: 0, judgment: 0, empathy: 0, openness: 0, patience: 0, responsibility: 0, ambition: 0, courage: 0 }
             };
             const game = document.getElementById('game-panel');
@@ -455,6 +456,7 @@
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3"><i class="fa-solid fa-wallet mr-1"></i>Balance $${activeGame.finances.balance.toLocaleString()} · ${activeGame.age < 18 ? 'Family support covers essentials' : `Income $${activeGame.career.income.toLocaleString()}/yr · Expenses $${activeGame.finances.expenses.toLocaleString()}/yr`}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-scale-balanced mr-1"></i>${activeGame.legal.record ? `${activeGame.legal.record} convictions` : 'No criminal record'}${activeGame.legal.wanted ? ` · Wanted level ${activeGame.legal.wanted}/3` : ''}${activeGame.legal.incarcerated ? ` · ${activeGame.legal.incarcerated} year${activeGame.legal.incarcerated === 1 ? '' : 's'} remaining` : ''}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-bag-shopping mr-1"></i>${activeGame.lifestyle.car ? `${activeGame.lifestyle.car} · $${activeGame.lifestyle.carMaintenance}/yr maintenance` : 'No car'} · ${activeGame.lifestyle.items.length} owned item${activeGame.lifestyle.items.length === 1 ? '' : 's'}</p>
                 <div class="flex items-center justify-between mt-6">
                 <div><span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${event.category}</span><h2 class="heading-font text-2xl font-bold mt-1">${event.title}</h2></div>
                 <span class="text-xs font-semibold text-rose-500"><i class="fa-solid fa-heart mr-1"></i>${activeGame.relationships.love}/10</span>
@@ -493,6 +495,7 @@
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3"><i class="fa-solid fa-wallet mr-1"></i>Balance $${activeGame.finances.balance.toLocaleString()} · ${activeGame.age < 18 ? 'Family support covers essentials' : `Income $${activeGame.career.income.toLocaleString()}/yr · Expenses $${activeGame.finances.expenses.toLocaleString()}/yr`}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-scale-balanced mr-1"></i>${activeGame.legal.record ? `${activeGame.legal.record} convictions` : 'No criminal record'}${activeGame.legal.wanted ? ` · Wanted level ${activeGame.legal.wanted}/3` : ''}${activeGame.legal.incarcerated ? ` · ${activeGame.legal.incarcerated} year${activeGame.legal.incarcerated === 1 ? '' : 's'} remaining` : ''}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-bag-shopping mr-1"></i>${activeGame.lifestyle.car ? `${activeGame.lifestyle.car} · $${activeGame.lifestyle.carMaintenance}/yr maintenance` : 'No car'} · ${activeGame.lifestyle.items.length} owned item${activeGame.lifestyle.items.length === 1 ? '' : 's'}</p>
                 <div class="grid grid-cols-3 gap-2 mt-4 text-center text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <span><i class="fa-solid fa-house text-indigo-500 mr-1"></i>Family ${activeGame.relationships.family}/10</span>
                     <span><i class="fa-solid fa-heart text-rose-500 mr-1"></i>Love ${activeGame.relationships.love}/10</span>
@@ -510,19 +513,25 @@
 
         function renderLifeActions() {
             const actions = [];
-            if (activeGame.age >= 13) {
+            if (activeGame.age >= 13 && !activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('work')" class="py-3 rounded-2xl border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold text-xs"><i class="fa-solid fa-briefcase mr-1"></i>Work</button>`);
             }
-            if (activeGame.age >= 16 && activeGame.love.status === 'Single') {
+            if (activeGame.age >= 16 && activeGame.love.status === 'Single' && !activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('date')" class="py-3 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-xs"><i class="fa-solid fa-heart mr-1"></i>Meet someone</button>`);
             }
-            if (activeGame.age >= 18 && activeGame.love.status === 'Single') {
+            if (activeGame.age >= 18 && activeGame.love.status === 'Single' && !activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('dating-app')" class="py-3 rounded-2xl border border-fuchsia-300 dark:border-fuchsia-800 text-fuchsia-700 dark:text-fuchsia-300 font-semibold text-xs"><i class="fa-solid fa-mobile-screen-button mr-1"></i>Dating app</button>`);
             }
             if (activeGame.age >= 18 && !activeGame.legal.incarcerated) {
+                actions.push(`<button type="button" onclick="takeAction('shop')" class="py-3 rounded-2xl border border-cyan-300 dark:border-cyan-800 text-cyan-700 dark:text-cyan-300 font-semibold text-xs"><i class="fa-solid fa-store mr-1"></i>Shop</button>`);
+                actions.push(`<button type="button" onclick="takeAction('car-shop')" class="py-3 rounded-2xl border border-sky-300 dark:border-sky-800 text-sky-700 dark:text-sky-300 font-semibold text-xs"><i class="fa-solid fa-car mr-1"></i>Car shop</button>`);
                 actions.push(`<button type="button" onclick="takeAction('hookup')" class="py-3 rounded-2xl border border-orange-300 dark:border-orange-800 text-orange-700 dark:text-orange-300 font-semibold text-xs"><i class="fa-solid fa-moon mr-1"></i>Hook up</button>`);
                 actions.push(`<button type="button" onclick="takeAction('booty-call')" class="py-3 rounded-2xl border border-pink-300 dark:border-pink-800 text-pink-700 dark:text-pink-300 font-semibold text-xs"><i class="fa-solid fa-phone mr-1"></i>Booty call</button>`);
                 actions.push(`<button type="button" onclick="takeAction('crime')" class="py-3 rounded-2xl border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 font-semibold text-xs"><i class="fa-solid fa-mask-face mr-1"></i>Crime</button>`);
+            }
+            if (activeGame.legal.incarcerated) {
+                actions.push(`<button type="button" onclick="takeAction('prison-routine')" class="py-3 rounded-2xl border border-slate-400 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-building-shield mr-1"></i>Prison routine</button>`);
+                actions.push(`<button type="button" onclick="takeAction('parole')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-door-open mr-1"></i>Request parole</button>`);
             }
             if (activeGame.love.status === 'Dating') {
                 actions.push(`<button type="button" onclick="takeAction('support')" class="py-3 rounded-2xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold text-xs"><i class="fa-solid fa-comments mr-1"></i>Support partner</button>`);
@@ -538,7 +547,7 @@
                 actions.push(`<button type="button" onclick="takeAction('support')" class="py-3 rounded-2xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold text-xs"><i class="fa-solid fa-comments mr-1"></i>Support partner</button>`);
                 actions.push(`<button type="button" onclick="takeAction('divorce')" class="py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Divorce</button>`);
             }
-            if (activeGame.age >= 18) {
+            if (activeGame.age >= 18 && !activeGame.legal.incarcerated) {
                 actions.push(`<button type="button" onclick="takeAction('court')" class="py-3 rounded-2xl border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs"><i class="fa-solid fa-crown mr-1"></i>Court</button>`);
             }
             return actions.length ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-6">${actions.join('')}</div>` : '<p class="text-xs text-center text-slate-500 dark:text-slate-400 mt-6">You are still growing. Age up to unlock new life choices.</p>';
@@ -551,6 +560,9 @@
             }
             activeGame.age += 1;
             activeGame.finances.expenses = activeGame.age >= 18 ? Math.min(400, 100 + Math.floor(activeGame.age / 10) * 25) : 0;
+            if (activeGame.lifestyle.car) {
+                activeGame.finances.expenses += activeGame.lifestyle.carMaintenance;
+            }
             const annualChange = activeGame.career.income - activeGame.finances.expenses;
             activeGame.finances.balance = Math.max(0, activeGame.finances.balance + annualChange);
             if (activeGame.legal.incarcerated) {
@@ -576,12 +588,12 @@
         }
 
         function takeAction(action) {
-            const minimumAge = { work: 13, date: 16, 'dating-app': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18 };
+            const minimumAge = { work: 13, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, parole: 18 };
             if (activeGame.age < minimumAge[action]) {
                 return;
             }
             if (activeGame.legal.incarcerated && !['support', 'breakup', 'divorce'].includes(action)) {
-                return;
+                if (!['prison-routine', 'parole'].includes(action)) return;
             }
             if (action === 'work') {
                 const jobs = [
@@ -592,10 +604,47 @@
                 ];
                 const nextJob = jobs[Math.min(jobs.length - 1, Math.floor(activeGame.age / 20))];
                 activeGame.career = { title: nextJob[0], income: nextJob[1] };
-                activeGame.finances.expenses = Math.min(400, 100 + Math.floor(activeGame.age / 10) * 25);
+                activeGame.finances.expenses = Math.min(400, 100 + Math.floor(activeGame.age / 10) * 25) + (activeGame.lifestyle.car ? activeGame.lifestyle.carMaintenance : 0);
                 activeGame.stats.money = Math.min(10, activeGame.stats.money + 1);
                 activeGame.traits.responsibility += 1;
                 activeGame.log.push({ id: `work-${activeGame.age}`, age: activeGame.age, category: 'Career', title: 'A Day at Work', choice: `Worked as a ${nextJob[0].toLowerCase()}.` });
+            } else if (action === 'shop') {
+                const items = [
+                    ['A reliable phone', 180],
+                    ['A warm coat', 120],
+                    ['A creative hobby kit', 90],
+                    ['A premium laptop', 700]
+                ];
+                const [item, price] = items[Math.floor(Math.random() * items.length)];
+                if (activeGame.finances.balance < price) {
+                    activeGame.log.push({ id: `shop-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'The Shop Visit', choice: `Could not afford ${item.toLowerCase()} yet; it costs $${price}.` });
+                } else {
+                    activeGame.finances.balance -= price;
+                    activeGame.lifestyle.items.push(item);
+                    activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
+                    activeGame.traits.responsibility += price >= 500 ? -1 : 1;
+                    activeGame.log.push({ id: `shop-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'A New Purchase', choice: `Bought ${item.toLowerCase()} for $${price}.` });
+                }
+            } else if (action === 'car-shop') {
+                const cars = [
+                    ['Used hatchback', 1800, 120],
+                    ['Reliable sedan', 6500, 280],
+                    ['Electric commuter', 18000, 450],
+                    ['Luxury coupe', 42000, 900]
+                ];
+                const [car, price, maintenance] = cars[Math.min(cars.length - 1, Math.floor(activeGame.age / 25) - 0)];
+                if (activeGame.lifestyle.car) {
+                    activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'Already Have a Car', choice: `Already own a ${activeGame.lifestyle.car}; kept it instead of buying another vehicle.` });
+                } else if (activeGame.finances.balance < price) {
+                    activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'The Car Shop', choice: `Could not afford the ${car.toLowerCase()} yet; it costs $${price}.` });
+                } else {
+                    activeGame.finances.balance -= price;
+                    activeGame.lifestyle.car = car;
+                    activeGame.lifestyle.carValue = price;
+                    activeGame.lifestyle.carMaintenance = maintenance;
+                    activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
+                    activeGame.log.push({ id: `car-${activeGame.age}`, age: activeGame.age, category: 'Lifestyle', title: 'A New Ride', choice: `Bought a ${car.toLowerCase()} for $${price}.` });
+                }
             } else if (action === 'date') {
                 const partner = ['Alex', 'Sam', 'Jordan', 'Riley'][Math.floor(Math.random() * 4)];
                 activeGame.love.status = 'Dating';
@@ -666,6 +715,19 @@
                     activeGame.traits.responsibility -= 1;
                     activeGame.log.push({ id: `crime-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: 'A Risky Shortcut', choice: `Attempted ${crimeName.toLowerCase()} and escaped notice with $${reward.toLocaleString()}, but the risk changed how you see yourself.` });
                 }
+            } else if (action === 'prison-routine') {
+                activeGame.stats.health = Math.max(0, Math.min(10, activeGame.stats.health + (Math.random() < 0.55 ? 1 : -1)));
+                activeGame.stats.happiness = Math.max(0, activeGame.stats.happiness - 1);
+                activeGame.traits.patience += 1;
+                activeGame.traits.responsibility += 1;
+                activeGame.log.push({ id: `prison-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: 'Serving Time', choice: 'Kept a low profile, followed the routine, and focused on getting through the sentence.' });
+            } else if (action === 'parole') {
+                const granted = activeGame.traits.responsibility + activeGame.traits.patience >= 3 && Math.random() < 0.65;
+                if (granted) {
+                    activeGame.legal.incarcerated = Math.max(0, activeGame.legal.incarcerated - 1);
+                    activeGame.legal.wanted = Math.max(0, activeGame.legal.wanted - 1);
+                }
+                activeGame.log.push({ id: `parole-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: granted ? 'Parole Granted' : 'Parole Denied', choice: granted ? 'Earned an early chance to rebuild life under legal conditions.' : 'The parole request was denied; continued serving the sentence.' });
             } else if (action === 'support') {
                 activeGame.relationships.love = Math.min(10, activeGame.relationships.love + 1);
                 activeGame.stats.happiness = Math.min(10, activeGame.stats.happiness + 1);
