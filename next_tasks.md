@@ -1,0 +1,1 @@
+search online to see searching what words we come up as the first resolt and more shit like that to edit  and make SEO better
