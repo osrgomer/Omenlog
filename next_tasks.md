@@ -1,1 +1,1 @@
-search online to see searching what words we come up as the first resolt and more shit like that to edit  and make SEO better
+search online to see searching what words we come up as the first resolt and more shit like that to edit  and make SEO better, and why in google when i search it it shows up but it doesnt show logo or favicon it shows a broken image pic and it says "Vercel" in bit and under the url and under some text abt what it is, when searching on google "Mystic meaning explorer" we show up first thats very good work from google and you, 
