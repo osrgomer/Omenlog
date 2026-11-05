@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin — OmenLog</title>
+    <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a"
+        });
+        const db = firebase.firestore();
+    </script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .heading-font { font-family: 'Playfair Display', serif; }
+        .glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); }
+        .dark .glass { background: rgba(30,41,59,0.85); border-color: rgba(255,255,255,0.08); }
+    </style>
+</head>
+<body class="min-h-full bg-slate-950 text-slate-100">
+
+    <!-- Auth gate -->
+    <div id="gate" class="fixed inset-0 flex items-center justify-center bg-slate-950 z-50">
+        <div class="text-center space-y-3">
+            <i class="fa-solid fa-shield-halved text-4xl text-indigo-400 animate-pulse"></i>
+            <p class="text-slate-400 text-sm">Verifying access...</p>
+        </div>
+    </div>
+
+    <div id="app" class="hidden max-w-6xl mx-auto p-4 sm:p-8 space-y-6">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h1 class="heading-font text-xl font-bold text-white">OmenLog Admin</h1>
+                    <p class="text-xs text-slate-400">Control panel</p>
+                </div>
+            </div>
+            <a href="index.html" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Back to app
+            </a>
+        </header>
+
+        <!-- Stats bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="glass rounded-2xl p-4 space-y-1">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Total users</p>
+                <p id="stat-total" class="text-2xl font-bold text-white">—</p>
+            </div>
+            <div class="glass rounded-2xl p-4 space-y-1">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Online now</p>
+                <p id="stat-online" class="text-2xl font-bold text-emerald-400">—</p>
+            </div>
+            <div class="glass rounded-2xl p-4 space-y-1">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Premium</p>
+                <p id="stat-premium" class="text-2xl font-bold text-amber-400">—</p>
+            </div>
+            <div class="glass rounded-2xl p-4 space-y-1">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Banned</p>
+                <p id="stat-banned" class="text-2xl font-bold text-rose-400">—</p>
+            </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setFilter('all')" id="filter-all" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">All</button>
+            <button onclick="setFilter('online')" id="filter-online" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Online</button>
+            <button onclick="setFilter('premium')" id="filter-premium" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Premium</button>
+            <button onclick="setFilter('banned')" id="filter-banned" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Banned</button>
+            <input id="search-users" oninput="renderUsers()" placeholder="Search by name or email..." class="ml-auto px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64">
+        </div>
+
+        <!-- Users table -->
+        <div class="glass rounded-3xl overflow-hidden">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-slate-700/60 text-xs uppercase tracking-wider text-slate-400">
+                        <th class="text-left p-4">User</th>
+                        <th class="text-left p-4 hidden sm:table-cell">Joined / Last seen</th>
+                        <th class="text-left p-4 hidden md:table-cell">Diary</th>
+                        <th class="text-left p-4">Status</th>
+                        <th class="text-right p-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <tr><td colspan="5" class="p-8 text-center text-slate-500">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-msg">Done</span>
+        </div>
+    </div>
+
+    <script>
+        // ── PASTE YOUR FIREBASE UID HERE ──────────────────────────────────
+        const ADMIN_UID = 'REPLACE_WITH_YOUR_UID';
+        // ─────────────────────────────────────────────────────────────────
+
+        const ONLINE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
+
+        let allUsers = [];
+        let currentFilter = 'all';
+
+        firebase.auth().onAuthStateChanged(async user => {
+            if (!user || user.uid !== ADMIN_UID) {
+                document.getElementById('gate').innerHTML = `
+                    <div class="text-center space-y-4">
+                        <i class="fa-solid fa-ban text-4xl text-rose-500"></i>
+                        <p class="text-white font-bold text-lg">Access denied</p>
+                        <a href="index.html" class="block text-sm text-indigo-400 hover:underline">Go back</a>
+                    </div>`;
+                return;
+            }
+            document.getElementById('gate').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            loadUsers();
+        });
+
+        async function loadUsers() {
+            const snap = await db.collection('users').get();
+            allUsers = snap.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
+            updateStats();
+            renderUsers();
+        }
+
+        function isOnline(user) {
+            if (!user.lastSeen) return false;
+            const ts = user.lastSeen.toMillis ? user.lastSeen.toMillis() : user.lastSeen;
+            return Date.now() - ts < ONLINE_THRESHOLD_MS;
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').textContent = allUsers.length;
+            document.getElementById('stat-online').textContent = allUsers.filter(isOnline).length;
+            document.getElementById('stat-premium').textContent = allUsers.filter(u => u.premium).length;
+            document.getElementById('stat-banned').textContent = allUsers.filter(u => u.banned).length;
+        }
+
+        function setFilter(f) {
+            currentFilter = f;
+            ['all','online','premium','banned'].forEach(k => {
+                const btn = document.getElementById(`filter-${k}`);
+                btn.className = k === f
+                    ? 'px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition'
+                    : 'px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+            });
+            renderUsers();
+        }
+
+        function renderUsers() {
+            const query = document.getElementById('search-users').value.toLowerCase();
+            let users = allUsers.filter(u => {
+                const matchSearch = !query ||
+                    (u.displayName || '').toLowerCase().includes(query) ||
+                    (u.email || '').toLowerCase().includes(query);
+                const matchFilter =
+                    currentFilter === 'all' ||
+                    (currentFilter === 'online' && isOnline(u)) ||
+                    (currentFilter === 'premium' && u.premium) ||
+                    (currentFilter === 'banned' && u.banned);
+                return matchSearch && matchFilter;
+            });
+
+            const tbody = document.getElementById('users-tbody');
+            if (!users.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500">No users found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => {
+                const online = isOnline(u);
+                const lastSeenText = u.lastSeen
+                    ? new Date(u.lastSeen.toMillis ? u.lastSeen.toMillis() : u.lastSeen).toLocaleString()
+                    : 'Never';
+                const joinedText = u.createdAt
+                    ? new Date(u.createdAt.toMillis ? u.createdAt.toMillis() : u.createdAt).toLocaleDateString()
+                    : '—';
+
+                return `
+                <tr class="border-b border-slate-800/60 hover:bg-slate-800/30 transition">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
+                                ${(u.displayName || u.email || '?').charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <p class="font-semibold text-white text-sm">${u.displayName || '—'}</p>
+                                <p class="text-xs text-slate-400">${u.email || '—'}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4 hidden sm:table-cell text-xs text-slate-400">
+                        <p>Joined: ${joinedText}</p>
+                        <p class="${online ? 'text-emerald-400 font-semibold' : ''}">
+                            ${online ? '🟢 Online now' : 'Last seen: ' + lastSeenText}
+                        </p>
+                    </td>
+                    <td class="p-4 hidden md:table-cell text-xs text-slate-400">${u.diaryCount ?? 0} entries</td>
+                    <td class="p-4">
+                        <div class="flex flex-wrap gap-1.5">
+                            ${u.premium ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold border border-amber-500/30">⭐ Premium</span>' : ''}
+                            ${u.banned ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[11px] font-bold border border-rose-500/30">🚫 Banned</span>' : ''}
+                            ${!u.premium && !u.banned ? '<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-400 text-[11px]">Free</span>' : ''}
+                        </div>
+                    </td>
+                    <td class="p-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <button onclick="togglePremium('${u.uid}', ${!!u.premium})"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${u.premium ? 'bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border border-amber-500/30' : 'bg-slate-700 text-slate-300 hover:bg-amber-500/20 hover:text-amber-400'}">
+                                ${u.premium ? 'Revoke Premium' : 'Grant Premium'}
+                            </button>
+                            <button onclick="toggleBan('${u.uid}', ${!!u.banned})"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${u.banned ? 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 border border-rose-500/30' : 'bg-slate-700 text-slate-300 hover:bg-rose-500/20 hover:text-rose-400'}">
+                                ${u.banned ? 'Unban' : 'Ban'}
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function togglePremium(uid, currentlyPremium) {
+            await db.collection('users').doc(uid).update({ premium: !currentlyPremium });
+            const user = allUsers.find(u => u.uid === uid);
+            if (user) user.premium = !currentlyPremium;
+            updateStats();
+            renderUsers();
+            showToast(currentlyPremium ? 'Premium revoked' : 'Premium granted ⭐');
+        }
+
+        async function toggleBan(uid, currentlyBanned) {
+            await db.collection('users').doc(uid).update({ banned: !currentlyBanned });
+            const user = allUsers.find(u => u.uid === uid);
+            if (user) user.banned = !currentlyBanned;
+            updateStats();
+            renderUsers();
+            showToast(currentlyBanned ? 'User unbanned' : 'User banned 🚫');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        // Auto-refresh every 60s to update online status
+        setInterval(loadUsers, 60000);
+    </script>
+</body>
+</html>
