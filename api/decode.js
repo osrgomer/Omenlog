@@ -1,7 +1,89 @@
+const { randomUUID } = require('crypto');
+
 const SYSTEM_PROMPT = `You are a mystical folklore expert. Return only a valid JSON object without markdown code fences with these keys: title (short scenario title), category (one of: Nature & Animals, Body Signs, Everyday Objects, Cosmic & Signs), icon (a Font Awesome icon class like fa-feather, fa-star, or fa-key), meaning (short mystic meaning phrase), origin (folklore origin), description (detailed paragraph explaining the superstition and meaning), culturalNote (fun remedy or cultural tip).`;
 
 function sendJson(response, status, body) {
     response.status(status).setHeader('Content-Type', 'application/json').end(JSON.stringify(body));
+}
+
+function createPosthogClient() {
+    const projectToken = process.env.POSTHOG_PROJECT_TOKEN;
+    const host = process.env.POSTHOG_HOST;
+    const missingVariable = !projectToken ? 'POSTHOG_PROJECT_TOKEN' : !host ? 'POSTHOG_HOST' : null;
+
+    if (missingVariable) {
+        if (process.env.NODE_ENV === 'development') {
+            throw new Error(`${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`);
+        }
+        return null;
+    }
+
+    const { PostHog } = require('posthog-node');
+    return new PostHog(projectToken, {
+        host,
+        flushAt: 1,
+        flushInterval: 0,
+        privacyMode: false,
+        enableExceptionAutocapture: true
+    });
+}
+
+function captureGeneration(posthog, distinctId, properties) {
+    if (!posthog || !distinctId) {
+        return;
+    }
+
+    posthog.capture({
+        distinctId,
+        event: '$ai_generation',
+        properties
+    });
+}
+
+function createPosthogLogger() {
+    const projectToken = process.env.POSTHOG_PROJECT_TOKEN;
+    const host = process.env.POSTHOG_HOST;
+    const missingVariable = !projectToken ? 'POSTHOG_PROJECT_TOKEN' : !host ? 'POSTHOG_HOST' : null;
+
+    if (missingVariable) {
+        if (process.env.NODE_ENV === 'development') {
+            throw new Error(`${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`);
+        }
+        return null;
+    }
+
+    const { NodeSDK } = require('@opentelemetry/sdk-node');
+    const { OTLPLogExporter } = require('@opentelemetry/exporter-logs-otlp-http');
+    const { logs } = require('@opentelemetry/api-logs');
+    const { BatchLogRecordProcessor } = require('@opentelemetry/sdk-logs');
+    const { resourceFromAttributes } = require('@opentelemetry/resources');
+    const sdk = new NodeSDK({
+        resource: resourceFromAttributes({
+            'service.name': 'omenlog-ai-decoder',
+            'deployment.environment': process.env.VERCEL_ENV || process.env.NODE_ENV || 'development'
+        }),
+        logRecordProcessors: [
+            new BatchLogRecordProcessor(new OTLPLogExporter({
+                url: `${host.replace(/\/$/, '')}/i/v1/logs`,
+                headers: { Authorization: `Bearer ${projectToken}` }
+            }))
+        ]
+    });
+
+    sdk.start();
+    return { logger: logs.getLogger('omenlog.ai_decoder'), sdk };
+}
+
+function emitPosthogLog(posthogLogs, severityText, body, attributes) {
+    if (!posthogLogs) {
+        return;
+    }
+
+    posthogLogs.logger.emit({ severityText, body, attributes });
+}
+
+function getModelProvider(model) {
+    return model.includes('/') ? model.split('/', 1)[0] : 'openrouter';
 }
 
 module.exports = async function handler(request, response) {
@@ -34,6 +116,14 @@ module.exports = async function handler(request, response) {
         temperature: 0.7
     };
 
+    const posthog = createPosthogClient();
+    const posthogLogs = createPosthogLogger();
+    const distinctId = typeof request.body?.posthogDistinctId === 'string'
+        ? request.body.posthogDistinctId
+        : null;
+    const traceId = randomUUID();
+    const startedAt = Date.now();
+
     try {
         const upstream = await fetch(apiUrl, {
             method: 'POST',
@@ -46,20 +136,97 @@ module.exports = async function handler(request, response) {
             body: JSON.stringify(payload)
         });
         const result = await upstream.json();
+        const resolvedModel = result.model || model;
+        const generationProperties = {
+            $ai_trace_id: traceId,
+            $ai_session_id: null,
+            $ai_span_name: 'decode_omen',
+            $ai_model: resolvedModel,
+            $ai_provider: getModelProvider(resolvedModel),
+            $ai_input: payload.messages,
+            $ai_input_tokens: result.usage?.prompt_tokens,
+            $ai_output_tokens: result.usage?.completion_tokens,
+            $ai_latency: (Date.now() - startedAt) / 1000,
+            $ai_http_status: upstream.status,
+            $ai_temperature: payload.temperature
+        };
+
         if (!upstream.ok) {
+            captureGeneration(posthog, distinctId, {
+                ...generationProperties,
+                $ai_is_error: true
+            });
+            emitPosthogLog(posthogLogs, 'ERROR', 'AI omen decode request completed with upstream failure', {
+                outcome: 'upstream_error',
+                upstream_status: upstream.status,
+                model: resolvedModel,
+                duration_ms: Date.now() - startedAt
+            });
             console.error('OpenRouter API error:', upstream.status, result.error?.message || 'Unknown error');
             return sendJson(response, 502, { error: 'The AI service could not decode that scenario.' });
         }
 
         const text = result.choices?.[0]?.message?.content;
         if (typeof text !== 'string' || !text.trim()) {
+            captureGeneration(posthog, distinctId, {
+                ...generationProperties,
+                $ai_is_error: true
+            });
+            emitPosthogLog(posthogLogs, 'ERROR', 'AI omen decode request completed with empty response', {
+                outcome: 'empty_response',
+                upstream_status: upstream.status,
+                model: resolvedModel,
+                duration_ms: Date.now() - startedAt
+            });
             console.error('OpenRouter API returned no text.');
             return sendJson(response, 502, { error: 'The AI service returned an empty response.' });
         }
 
+        captureGeneration(posthog, distinctId, {
+            ...generationProperties,
+            $ai_output_choices: [{ role: 'assistant', content: text.trim() }]
+        });
+        emitPosthogLog(posthogLogs, 'INFO', 'AI omen decode request completed', {
+            outcome: 'success',
+            upstream_status: upstream.status,
+            model: resolvedModel,
+            duration_ms: Date.now() - startedAt
+        });
         return sendJson(response, 200, { text: text.trim() });
     } catch (error) {
+        captureGeneration(posthog, distinctId, {
+            $ai_trace_id: traceId,
+            $ai_session_id: null,
+            $ai_span_name: 'decode_omen',
+            $ai_model: model,
+            $ai_provider: getModelProvider(model),
+            $ai_input: payload.messages,
+            $ai_latency: (Date.now() - startedAt) / 1000,
+            $ai_temperature: payload.temperature,
+            $ai_is_error: true
+        });
+        emitPosthogLog(posthogLogs, 'ERROR', 'AI omen decode request completed with request failure', {
+            outcome: 'request_error',
+            model,
+            duration_ms: Date.now() - startedAt,
+            error_type: error.name || 'Error'
+        });
         console.error('OpenRouter request failed:', error);
         return sendJson(response, 502, { error: 'Unable to reach the AI service.' });
+    } finally {
+        if (posthogLogs) {
+            try {
+                await posthogLogs.sdk.shutdown();
+            } catch (posthogLogError) {
+                console.error('PostHog log exporter shutdown failed:', posthogLogError);
+            }
+        }
+        if (posthog) {
+            try {
+                await posthog.shutdown();
+            } catch (posthogError) {
+                console.error('PostHog shutdown failed:', posthogError);
+            }
+        }
     }
 };
