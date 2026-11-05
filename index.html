@@ -369,7 +369,7 @@
                     <i class="fa-solid fa-lock text-amber-500 text-xl flex-shrink-0"></i>
                     <div>
                         <p class="font-bold text-sm text-amber-800 dark:text-amber-300">Free limit reached</p>
-                        <p class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">You've used your 2 free AI decodes. Premium access coming soon — stay tuned!</p>
+                        <p class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">You've used your 2 free AI decodes. Want unlimited access? <a href="mailto:osrg@osrg.lol?subject=OmenLog%20Premium%20Request&body=Hi%2C%20I'd%20like%20to%20get%20premium%20access%20on%20OmenLog.%20My%20account%20email%20is%3A%20" class="font-bold underline text-amber-800 dark:text-amber-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Email us for Premium</a></p>
                     </div>
                 </div>
             </div>
@@ -1013,7 +1013,12 @@
                 }
 
                 if (this.getAIUsageCount() >= 2) {
-                    document.getElementById('ai-limit-msg').classList.remove('hidden');
+                    const limitMsg = document.getElementById('ai-limit-msg');
+                    const userEmail = this.currentUser ? this.currentUser.email : '';
+                    const mailBody = `Hi, I'd like to get premium access on OmenLog. My account email is: ${userEmail}`;
+                    const mailLink = limitMsg.querySelector('a');
+                    if (mailLink) mailLink.href = `mailto:osrg@osrg.lol?subject=OmenLog%20Premium%20Request&body=${encodeURIComponent(mailBody)}`;
+                    limitMsg.classList.remove('hidden');
                     return;
                 }
 
