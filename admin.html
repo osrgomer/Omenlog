@@ -139,11 +139,12 @@
             loadUsers();
         });
 
-        async function loadUsers() {
-            const snap = await db.collection('users').get();
-            allUsers = snap.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
-            updateStats();
-            renderUsers();
+        function loadUsers() {
+            db.collection('users').onSnapshot(snap => {
+                allUsers = snap.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
+                updateStats();
+                renderUsers();
+            });
         }
 
         function isOnline(user) {
@@ -267,8 +268,8 @@
             setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
         }
 
-        // Auto-refresh every 60s to update online status
-        setInterval(loadUsers, 60000);
+        // Refresh online status display every 30s (lastSeen timestamps age)
+        setInterval(() => { updateStats(); renderUsers(); }, 30000);
     </script>
 </body>
 </html>

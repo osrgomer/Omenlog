@@ -965,6 +965,7 @@
                         this.syncUserDiaryStorage();
                     } else {
                         clearInterval(this.lastSeenInterval);
+                        if (this.userFlagsUnsubscribe) this.userFlagsUnsubscribe();
                         this.diaryEntries = [];
                         this.profileBio = '';
                         this.isPremium = false;
@@ -1012,13 +1013,19 @@
                 localStorage.setItem(key, this.getAIUsageCount() + 1);
             }
 
-            async loadUserFlags(uid) {
-                try {
-                    const doc = await firestore.collection('users').doc(uid).get();
+            loadUserFlags(uid) {
+                // Real-time listener so bans/premium take effect immediately
+                if (this.userFlagsUnsubscribe) this.userFlagsUnsubscribe();
+                this.userFlagsUnsubscribe = firestore.collection('users').doc(uid).onSnapshot(doc => {
                     const data = doc.data() || {};
                     this.isPremium = !!data.premium;
                     this.isBanned = !!data.banned;
-                } catch(e) {}
+                    if (this.isBanned) {
+                        document.getElementById('ai-limit-msg').classList.remove('hidden');
+                        document.getElementById('ai-scenario-input').disabled = true;
+                        document.getElementById('ai-generate-btn').disabled = true;
+                    }
+                });
             }
 
             async generateAIScenario() {
