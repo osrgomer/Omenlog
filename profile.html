@@ -223,7 +223,10 @@
                 window.location.href = 'login.html';
                 return;
             }
-            loadProfile(user).catch(() => showMessage('Unable to load your profile.'));
+            firestore.collection('users').doc(user.uid).get().then(doc => {
+                if (doc.exists && doc.data().banned) { firebase.auth().signOut().finally(() => { window.location.href = 'banned.html'; }); return; }
+                loadProfile(user).catch(() => showMessage('Unable to load your profile.'));
+            });
         });
 
         profileForm.addEventListener('submit', async event => {

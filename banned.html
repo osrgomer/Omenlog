@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Account Banned — OmenLog</title>
+    <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script>
+        firebase.initializeApp({
+            apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
+            authDomain: "omenlog-2111c.firebaseapp.com",
+            projectId: "omenlog-2111c",
+            storageBucket: "omenlog-2111c.firebasestorage.app",
+            messagingSenderId: "561824305903",
+            appId: "1:561824305903:web:f5a603021301997082c11a"
+        });
+        firebase.auth().signOut();
+    </script>
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; } .heading-font { font-family: 'Playfair Display', serif; }</style>
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+    <div class="text-center space-y-6 max-w-md">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center">
+            <i class="fa-solid fa-ban text-4xl text-rose-500"></i>
+        </div>
+        <div class="space-y-2">
+            <h1 class="heading-font text-3xl font-bold">Account Banned</h1>
+            <p class="text-slate-400 text-sm leading-relaxed">Your account has been banned from OmenLog. If you believe this is a mistake, contact us at <a href="mailto:osrg@osrg.lol" class="text-indigo-400 hover:underline">osrg@osrg.lol</a>.</p>
+        </div>
+    </div>
+</body>
+</html>

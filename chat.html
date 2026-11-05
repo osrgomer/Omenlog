@@ -78,6 +78,8 @@
                 return;
             }
             currentUser = user;
+            const banCheck = await firestore.collection('users').doc(user.uid).get();
+            if (banCheck.exists && banCheck.data().banned) { await firebase.auth().signOut(); location.href = 'banned.html'; return; }
             const snapshot = await firestore.collection('users').where('email', '==', recipientEmail.toLowerCase()).limit(1).get();
             if (snapshot.empty || snapshot.docs[0].id === user.uid) {
                 location.href = 'index.html';

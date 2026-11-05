@@ -1021,9 +1021,9 @@
                     this.isPremium = !!data.premium;
                     this.isBanned = !!data.banned;
                     if (this.isBanned) {
-                        document.getElementById('ai-limit-msg').classList.remove('hidden');
-                        document.getElementById('ai-scenario-input').disabled = true;
-                        document.getElementById('ai-generate-btn').disabled = true;
+                        firebase.auth().signOut().finally(() => {
+                            window.location.href = 'banned.html';
+                        });
                     }
                 });
             }

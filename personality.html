@@ -1147,6 +1147,7 @@
             try {
                 const snapshot = await firestore.collection('users').doc(user.uid).get();
                 const profile = snapshot.exists ? snapshot.data() : {};
+                if (profile.banned) { await firebase.auth().signOut(); window.location.href = 'banned.html'; return; }
                 selectedGender = profile.gender || 'Prefer not to say';
                 if (profile.personalityType) {
                     showSavedPersonality(profile);
