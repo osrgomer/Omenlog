@@ -364,6 +364,14 @@
                         <span>Decode Omen</span>
                     </button>
                 </div>
+
+                <div id="ai-limit-msg" class="hidden p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-center gap-3">
+                    <i class="fa-solid fa-lock text-amber-500 text-xl flex-shrink-0"></i>
+                    <div>
+                        <p class="font-bold text-sm text-amber-800 dark:text-amber-300">Free limit reached</p>
+                        <p class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">You've used your 2 free AI decodes. Premium access coming soon — stay tuned!</p>
+                    </div>
+                </div>
             </div>
 
             <!-- Filter Category Pills -->
@@ -986,11 +994,26 @@
                 }
             }
 
+            getAIUsageCount() {
+                const key = this.currentUser ? `ai_uses_${this.currentUser.uid}` : 'ai_uses_guest';
+                return parseInt(localStorage.getItem(key) || '0', 10);
+            }
+
+            incrementAIUsage() {
+                const key = this.currentUser ? `ai_uses_${this.currentUser.uid}` : 'ai_uses_guest';
+                localStorage.setItem(key, this.getAIUsageCount() + 1);
+            }
+
             async generateAIScenario() {
                 const input = document.getElementById('ai-scenario-input');
                 const promptText = input.value.trim();
                 if (!promptText) {
                     this.showToast('Please type a scenario first');
+                    return;
+                }
+
+                if (this.getAIUsageCount() >= 2) {
+                    document.getElementById('ai-limit-msg').classList.remove('hidden');
                     return;
                 }
 
@@ -1053,6 +1076,7 @@
                     this.populateDiaryDropdown();
 
                     input.value = '';
+                    this.incrementAIUsage();
                     this.showToast('New omen successfully decoded and added!');
                     this.openModal(newScenario.id);
                 } catch (err) {
@@ -1077,6 +1101,7 @@
                     this.populateDiaryDropdown();
 
                     input.value = '';
+                    this.incrementAIUsage();
                     this.showToast('Omen decoded successfully!');
                     this.openModal(fallbackScenario.id);
                 } finally {
