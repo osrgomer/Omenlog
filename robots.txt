@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /profile.html
+Disallow: /chat.html
 
 Sitemap: https://omenlog.vercel.app/sitemap.xml
