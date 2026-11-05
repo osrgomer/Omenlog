@@ -11,6 +11,8 @@
         gtag('js', new Date());
         gtag('config', 'G-3TM9EN1GMD');
     </script>
+    <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta name="google-site-verification" content="u_gLbfQP7uoEWfLJPebqmCU79BLgX_JQvCMlXGn7AYE">
     <meta name="application-name" content="OmenLog">
@@ -27,17 +29,30 @@
     <title>OmenLog | Folklore, Omens & Mystical Meanings</title>
     <script src="theme.js"></script>
     <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            "name": "OmenLog",
-            "alternateName": "OmenLog Mystical Meanings Explorer",
-            "url": "https://omenlog.vercel.app/",
-            "description": "Explore folklore, decode everyday omens, draw tarot, and keep a personal omen diary with OmenLog.",
-            "applicationCategory": "LifestyleApplication",
-            "operatingSystem": "Any",
-            "isAccessibleForFree": true
-        }
+        [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "OmenLog",
+                "url": "https://omenlog.vercel.app/",
+                "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": "https://omenlog.vercel.app/?q={search_term_string}",
+                    "query-input": "required name=search_term_string"
+                }
+            },
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "OmenLog",
+                "alternateName": "OmenLog Mystical Meanings Explorer",
+                "url": "https://omenlog.vercel.app/",
+                "description": "Explore folklore, decode everyday omens, draw tarot, and keep a personal omen diary with OmenLog.",
+                "applicationCategory": "LifestyleApplication",
+                "operatingSystem": "Any",
+                "isAccessibleForFree": true
+            }
+        ]
     </script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
