@@ -67,9 +67,17 @@
     /* Mobile controls container */
     #mobileControls {
       position: absolute; inset: 0; pointer-events: none;
+      display: none; /* hidden by default — only shown on real mobile */
     }
-    #mobileControls.visible { display: block; }
-    #mobileControls:not(.visible) { display: none; }
+    #mobileControls.visible {
+      display: block;
+      pointer-events: none;
+    }
+    #mobileControls.visible #joystickZone,
+    #mobileControls.visible #lookZone,
+    #mobileControls.visible .actionBtn {
+      pointer-events: auto;
+    }
 
     /* Virtual Joystick */
     #joystickZone {
@@ -293,7 +301,7 @@
 
     <div id="hud" class="hidden">
       <div>Mode: <span id="mode">On Foot</span></div>
-      <div>Packages: <span id="packages">0</span> / 6</div>
+      <div>HP: <span id="hp">100</span> · Packages: <span id="packages">0</span> / 6</div>
     </div>
     <div id="objective" class="hidden">
       <strong>Objective</strong><br>
@@ -370,7 +378,14 @@
     import * as THREE from 'three';
 
     // ---------- DETECT MOBILE ----------
-    const isMobile = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth < 900;
+    // Real phones/tablets only — desktops always use keyboard (even with touch screens)
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && Math.min(window.innerWidth, window.innerHeight) < 700);
+    // Hard-hide joystick on desktop immediately
+    if (!isMobile) {
+      const mc = document.getElementById('mobileControls');
+      if (mc) { mc.style.display = 'none'; mc.classList.remove('visible'); }
+    }
 
     // ---------- CORE ----------
     const scene = new THREE.Scene();
@@ -714,6 +729,60 @@
       addBoxCollider(-40 + i * 40, -175, 3, 3);
     }
 
+    // Water zone (matches harbor plane at z=-220)
+    const WATER_ZONE = { minX: -110, maxX: 110, minZ: -280, maxZ: -160 };
+    function isInWater(x, z) {
+      return x > WATER_ZONE.minX && x < WATER_ZONE.maxX && z > WATER_ZONE.minZ && z < WATER_ZONE.maxZ;
+    }
+
+    function createBoat(kind, color) {
+      const g = new THREE.Group();
+      const hullMat = new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.2 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
+      if (kind === 'ship') {
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(8, 2.2, 22), hullMat);
+        hull.position.y = 0.8; hull.castShadow = true; g.add(hull);
+        const bow = new THREE.Mesh(new THREE.BoxGeometry(6, 1.8, 4), hullMat);
+        bow.position.set(0, 0.7, 12); g.add(bow);
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(5, 4, 5), darkMat);
+        bridge.position.set(0, 3.5, -6); bridge.castShadow = true; g.add(bridge);
+        const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 3, 8), darkMat);
+        stack.position.set(0, 6.5, -6); g.add(stack);
+        for (let i = 0; i < 4; i++) {
+          const c = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 3), new THREE.MeshStandardMaterial({
+            color: [0xc0392b, 0x2980b9, 0xf1c40f, 0x27ae60][i]
+          }));
+          c.position.set((i % 2) * 3 - 1.5, 2.2, -2 + Math.floor(i / 2) * 4); g.add(c);
+        }
+        g.userData.vehicleType = 'ship';
+        g.userData.radius = 5;
+      } else {
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 5.5), hullMat);
+        hull.position.y = 0.35; hull.castShadow = true; g.add(hull);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 2), new THREE.MeshStandardMaterial({ color: 0xecf0f1 }));
+        cabin.position.set(0, 1.1, -0.5); cabin.castShadow = true; g.add(cabin);
+        const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 0.1), new THREE.MeshStandardMaterial({
+          color: 0x88ccee, transparent: true, opacity: 0.5
+        }));
+        windshield.position.set(0, 1.4, 0.6); g.add(windshield);
+        g.userData.vehicleType = 'boat';
+        g.userData.radius = 2.2;
+      }
+      g.userData.isBoat = true;
+      return g;
+    }
+
+    // boats array helper — cars[] is declared later, so we queue spawn after vehicles exist
+    window._pendingBoats = [
+      [-50, -200, 0xffffff, 0.3, 'boat'],
+      [30, -210, 0xe74c3c, -0.5, 'boat'],
+      [-20, -230, 0x3498db, 1.2, 'boat'],
+      [60, -195, 0xf39c12, 0.8, 'boat'],
+      [-70, -245, 0x2c3e50, 0.1, 'ship'],
+      [40, -255, 0x7f8c8d, Math.PI, 'ship'],
+      [0, -215, 0x1abc9c, -0.2, 'boat']
+    ];
+
     // Downtown plaza (open square north of spawn)
     const plaza = new THREE.Mesh(
       new THREE.PlaneGeometry(55, 55),
@@ -794,8 +863,11 @@
     }
     for (let i = -4; i <= 4; i++) {
       for (let j = -3; j <= 3; j++) {
-        addStreetLight(i * GRID + ROAD_W / 2 + 2, j * 80);
-        addStreetLight(j * 80, i * GRID + ROAD_W / 2 + 2);
+        const x1 = i * GRID + ROAD_W / 2 + 2, z1 = j * 80;
+        const x2 = j * 80, z2 = i * GRID + ROAD_W / 2 + 2;
+        // Skip lamps near spawn so starter vehicles aren't stuck
+        if (Math.hypot(x1, z1) > 25) addStreetLight(x1, z1);
+        if (Math.hypot(x2, z2) > 25) addStreetLight(x2, z2);
       }
     }
 
@@ -840,6 +912,11 @@
     let isGrounded = true;
     const GRAVITY = -28;
     const JUMP_FORCE = 10.5;
+    let playerHP = 100;
+    let playerDowned = false;
+    let downedTimer = 0;
+    let invulnTimer = 0;
+    let knockback = new THREE.Vector3();
 
     // ---------- REALISTIC-ISH PLAYER (low-poly humanoid) ----------
     const player = new THREE.Group();
@@ -1001,7 +1078,7 @@
       L.torso.rotation.set(0, 0, 0);
     }
 
-    player.position.set(0, 0, 14);
+    player.position.set(0, 0, 24);
     scene.add(player);
 
     // Held item (visible when equipped)
@@ -1320,14 +1397,14 @@
       return c;
     }
 
-    // Starter + variety of vehicles across the city
-    placeVehicle(0, 8, 0xe74c3c, 0, 'car', true);     // red car with marker
-    placeVehicle(6, 10, 0x222222, 0.3, 'bike');        // black motorcycle near start
-    placeVehicle(-8, 6, 0xf1c40f, -0.4, 'bike');       // yellow motorcycle
-    placeVehicle(14, 3, 0x2980b9, 0.5, 'car');
-    placeVehicle(-18, 20, 0x27ae60, -0.9, 'car');
-    placeVehicle(20, -15, 0xe67e22, 1.1, 'truck');     // orange truck
-    placeVehicle(-30, -5, 0x2c3e50, 2.0, 'truck');     // dark truck
+    // Starter + variety of vehicles (spawn cars kept clear of lamps)
+    placeVehicle(0, 20, 0xe74c3c, 0, 'car', true);     // red car with marker
+    placeVehicle(7, 22, 0x222222, 0.3, 'bike');        // black motorcycle near start
+    placeVehicle(-7, 18, 0xf1c40f, -0.4, 'bike');      // yellow motorcycle
+    placeVehicle(16, 16, 0x2980b9, 0.5, 'car');
+    placeVehicle(-18, 24, 0x27ae60, -0.9, 'car');
+    placeVehicle(22, -18, 0xe67e22, 1.1, 'truck');     // orange truck
+    placeVehicle(-28, -12, 0x2c3e50, 2.0, 'truck');    // dark truck
     placeVehicle(12, -25, 0xf39c12, 1.3, 'car');
     placeVehicle(-22, 35, 0x8e44ad, -1.2, 'car');
     placeVehicle(35, 25, 0x1abc9c, -0.2, 'car');
@@ -1356,6 +1433,19 @@
     placeVehicle(22, 12, 0x00e676, 1.0, 'scooter');
     placeVehicle(-28, 8, 0x2979ff, 2.1, 'scooter');
     placeVehicle(35, -8, 0xffab00, -1.3, 'scooter');
+
+    // Harbor boats & ships
+    if (window._pendingBoats) {
+      window._pendingBoats.forEach(([x, z, color, heading, kind]) => {
+        const b = createBoat(kind, color);
+        b.position.set(x, kind === 'ship' ? 0.2 : 0.15, z);
+        b.rotation.y = heading;
+        b.userData.heading = heading;
+        scene.add(b);
+        cars.push(b);
+      });
+      window._pendingBoats = null;
+    }
 
     // ---------- ANIMALS ----------
     const animals = [];
@@ -1416,19 +1506,82 @@
     const bullets = [];
     const MAX_BULLETS = 30;
 
+    function makeItemModel(id) {
+      const g = new THREE.Group();
+      if (id === 'gun') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.35), new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.6 }));
+        body.position.y = 0.1; g.add(body);
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.28), new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.7 }));
+        barrel.position.set(0, 0.14, 0.28); g.add(barrel);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.12), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
+        grip.position.set(0, -0.05, -0.05); g.add(grip);
+      } else if (id === 'bat') {
+        const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.07, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x8d6e63 }));
+        bat.rotation.z = Math.PI / 2; bat.position.y = 0.15; g.add(bat);
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 6), new THREE.MeshStandardMaterial({ color: 0x3e2723 }));
+        handle.rotation.z = Math.PI / 2; handle.position.set(-0.45, 0.15, 0); g.add(handle);
+      } else if (id === 'camera') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.22, 0.18), new THREE.MeshStandardMaterial({ color: 0x37474f }));
+        body.position.y = 0.15; g.add(body);
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.5 }));
+        lens.rotation.x = Math.PI / 2; lens.position.set(0, 0.15, 0.12); g.add(lens);
+        const flash = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0xeeeeee }));
+        flash.position.set(0.12, 0.28, 0); g.add(flash);
+      } else if (id === 'flashlight') {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0xfdd835, metalness: 0.4 }));
+        body.rotation.z = Math.PI / 2; body.position.y = 0.12; g.add(body);
+        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.12, 8), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+        head.rotation.z = Math.PI / 2; head.position.set(0.28, 0.12, 0); g.add(head);
+      } else if (id === 'key') {
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.35, 6), new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.8 }));
+        shaft.rotation.z = Math.PI / 2; shaft.position.y = 0.12; g.add(shaft);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12), new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.8 }));
+        ring.position.set(-0.2, 0.12, 0); g.add(ring);
+      } else if (id === 'radio') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.25, 0.15), new THREE.MeshStandardMaterial({ color: 0x5c6bc0 }));
+        body.position.y = 0.15; g.add(body);
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 5), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+        ant.position.set(0.12, 0.4, 0); g.add(ant);
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 8), new THREE.MeshStandardMaterial({ color: 0xeeeeee }));
+        dial.rotation.x = Math.PI / 2; dial.position.set(-0.08, 0.15, 0.08); g.add(dial);
+      } else if (id === 'medkit') {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.28, 0.25), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        box.position.y = 0.16; g.add(box);
+        const cross1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.02), new THREE.MeshStandardMaterial({ color: 0xef5350 }));
+        cross1.position.set(0, 0.16, 0.14); g.add(cross1);
+        const cross2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.02), new THREE.MeshStandardMaterial({ color: 0xef5350 }));
+        cross2.position.set(0, 0.16, 0.14); g.add(cross2);
+      } else if (id === 'phone_case') {
+        const phone = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.35, 0.04), new THREE.MeshStandardMaterial({ color: 0x26c6da }));
+        phone.position.y = 0.2; g.add(phone);
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.01), new THREE.MeshStandardMaterial({ color: 0x111122, emissive: 0x2244aa, emissiveIntensity: 0.3 }));
+        screen.position.set(0, 0.2, 0.025); g.add(screen);
+      } else if (id === 'skate') {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.05, 0.7), new THREE.MeshStandardMaterial({ color: 0xab47bc }));
+        deck.position.y = 0.12; g.add(deck);
+        const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 8), new THREE.MeshStandardMaterial({ color: 0x111111 }));
+        w1.rotation.z = Math.PI / 2; w1.position.set(0.12, 0.05, 0.22); g.add(w1);
+        const w2 = w1.clone(); w2.position.set(-0.12, 0.05, 0.22); g.add(w2);
+        const w3 = w1.clone(); w3.position.set(0.12, 0.05, -0.22); g.add(w3);
+        const w4 = w1.clone(); w4.position.set(-0.12, 0.05, -0.22); g.add(w4);
+      } else {
+        const fallback = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xaaaaaa }));
+        fallback.position.y = 0.2; g.add(fallback);
+      }
+      g.traverse(c => { if (c.isMesh) c.castShadow = true; });
+      return g;
+    }
+
     function spawnCollectible(id, x, z) {
       const def = itemDefs[id];
       if (!def) return;
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.6, 0.6, 0.6),
-        new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 0.25 })
-      );
-      mesh.position.set(x, 0.5, z);
+      const mesh = makeItemModel(id);
+      mesh.position.set(x, 0.35, z);
       mesh.userData = { id, collected: false, def };
       scene.add(mesh);
       collectibles.push(mesh);
-      const light = new THREE.PointLight(def.color, 0.8, 8);
-      light.position.copy(mesh.position);
+      const light = new THREE.PointLight(def.color, 0.45, 6);
+      light.position.set(x, 1.2, z);
       scene.add(light);
       mesh.userData.light = light;
     }
@@ -1617,13 +1770,37 @@
     const keys = {};
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) {
+        e.preventDefault();
+      }
       if (e.code === 'KeyE') tryEnterExit();
       if (e.code === 'KeyR') doReset();
       if (e.code === 'KeyF') interactNPC();
       if (e.code === 'Space' && !inCar) tryJump();
       if (e.code === 'Space' && inCar && activeCar && (activeCar.userData.vehicleType === 'bike' || activeCar.userData.vehicleType === 'scooter')) tryJump();
     });
-    window.addEventListener('keyup', e => { keys[e.code] = false; });
+    window.addEventListener('keyup', e => {
+      keys[e.code] = false;
+      // Stop immediately when no movement keys are held
+      const moving =
+        keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD'] ||
+        keys['ArrowUp'] || keys['ArrowDown'] || keys['ArrowLeft'] || keys['ArrowRight'];
+      if (!moving) {
+        input.moveX = 0;
+        input.moveY = 0;
+      }
+      if (e.code === 'Space') input.brake = false;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.boost = false;
+    });
+    // Prevent sticky keys when tab loses focus
+    window.addEventListener('blur', () => {
+      for (const k in keys) keys[k] = false;
+      input.moveX = 0;
+      input.moveY = 0;
+      input.brake = false;
+      input.boost = false;
+    });
+    window.addEventListener('click', () => { try { window.focus(); } catch (_) {} });
 
     // ---------- MOBILE JOYSTICK ----------
     const joyZone = document.getElementById('joystickZone');
@@ -1738,7 +1915,7 @@
     bindButton('btnReset', () => doReset());
 
     function tryJump() {
-      if (!gameStarted) return;
+      if (!gameStarted || playerDowned) return;
       // Jump on foot, or small hop on motorcycle
       if (!inCar && isGrounded) {
         playerVelY = JUMP_FORCE;
@@ -1747,6 +1924,51 @@
         playerVelY = JUMP_FORCE * 0.85;
         isGrounded = false;
         activeCar.userData.bikeVelY = JUMP_FORCE * 0.85;
+      }
+    }
+
+    function updateHPUI() {
+      const el = document.getElementById('hp');
+      if (el) el.textContent = Math.max(0, Math.round(playerHP));
+    }
+
+    function hitPlayer(amount, fromPos) {
+      if (invulnTimer > 0 || playerDowned || inCar) return;
+      playerHP -= amount;
+      invulnTimer = 1.2;
+      updateHPUI();
+      // Knockback away from vehicle
+      if (fromPos) {
+        const dir = player.position.clone().sub(fromPos);
+        dir.y = 0;
+        if (dir.lengthSq() < 0.01) dir.set(1, 0, 0);
+        dir.normalize();
+        knockback.copy(dir).multiplyScalar(12 + amount * 0.15);
+        playerVelY = 4 + amount * 0.05;
+        isGrounded = false;
+      }
+      // Smash to floor
+      playerDowned = true;
+      downedTimer = 1.8;
+      setStandPose();
+      // Flatten player visually
+      player.rotation.x = Math.PI / 2;
+      player.position.y = 0.2;
+      if (playerHP <= 0) {
+        showMessage('You were run over!', 2500);
+        setTimeout(() => {
+          playerHP = 100;
+          playerDowned = false;
+          downedTimer = 0;
+          player.rotation.x = 0;
+          player.position.set(0, 0, 14);
+          playerVelY = 0;
+          knockback.set(0, 0, 0);
+          updateHPUI();
+          showMessage('Respawned', 1500);
+        }, 2000);
+      } else {
+        showMessage('Hit by a vehicle! -' + amount + ' HP', 1800);
       }
     }
 
@@ -1771,6 +1993,18 @@
       if (!inCar) {
         const nearest = findNearestCar(9);
         if (nearest) {
+          // Kick out NPC driver if any
+          if (nearest.userData.npcDriver) {
+            const npc = nearest.userData.npcDriver;
+            if (npc.parent === nearest) scene.add(npc);
+            npc.userData.driving = false;
+            npc.userData.vehicle = null;
+            npc.visible = true;
+            npc.scale.set(1, 1, 1);
+            npc.rotation.set(0, 0, 0);
+            npc.position.set(nearest.position.x + 3, 0, nearest.position.z + 3);
+            nearest.userData.npcDriver = null;
+          }
           inCar = true;
           activeCar = nearest;
           carHeading = nearest.rotation.y;
@@ -1795,14 +2029,22 @@
             player.position.set(0, 0.15, -0.15);
             player.rotation.set(0, 0, 0);
             activeCar.add(player);
+          } else if (type === 'boat' || type === 'ship') {
+            player.visible = false;
+            setStandPose();
           } else {
             player.visible = false;
             setStandPose();
           }
 
           document.getElementById('mode').textContent =
-            type === 'bike' ? 'Motorcycle' : type === 'scooter' ? 'Scooter' : type === 'truck' ? 'Truck' : 'Driving';
-          showMessage(type === 'bike' || type === 'scooter' ? 'Hopped on' : 'Entered vehicle', 1500);
+            type === 'bike' ? 'Motorcycle' :
+            type === 'scooter' ? 'Scooter' :
+            type === 'truck' ? 'Truck' :
+            type === 'boat' ? 'Boat' :
+            type === 'ship' ? 'Ship' : 'Driving';
+          showMessage(type === 'boat' || type === 'ship' ? 'Boarded vessel' :
+            (type === 'bike' || type === 'scooter' ? 'Hopped on' : 'Entered vehicle'), 1500);
         } else {
           showMessage('Get closer to a vehicle', 1800);
         }
@@ -1889,9 +2131,14 @@
       document.getElementById('objective').classList.remove('hidden');
       document.getElementById('speedo').classList.remove('hidden');
 
+      const mc = document.getElementById('mobileControls');
       if (isMobile) {
-        document.getElementById('mobileControls').classList.add('visible');
+        mc.classList.add('visible');
+        mc.style.display = '';
       } else {
+        // Desktop: hide joystick completely
+        mc.classList.remove('visible');
+        mc.style.display = 'none';
         document.getElementById('desktopHint').classList.remove('hidden');
       }
       document.getElementById('minimapWrap').classList.remove('hidden');
@@ -2026,15 +2273,46 @@
         if (!messages[fid]) messages[fid] = [];
         messages[fid].push({ from: 'You', text: text });
         inputEl.value = '';
-        // Simple contextual reply (not fully random canned only)
-        let reply = 'Got it!';
+        // Contextual reply — match whole words only (so "hi" doesn't match inside "chillin")
         const lower = text.toLowerCase();
-        if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey')) reply = 'Hey! How are you?';
-        else if (lower.includes('?')) reply = 'Hmm, good question. Let me think...';
-        else if (lower.includes('meet') || lower.includes('where')) reply = 'I am around Horizon City — look for me!';
-        else if (lower.includes('bye') || lower.includes('later')) reply = 'See you later!';
-        else if (lower.includes('thanks') || lower.includes('thank')) reply = 'You are welcome!';
-        else reply = 'Thanks for the message — talk soon!';
+        const has = (w) => new RegExp('\\b' + w + '\\b', 'i').test(lower);
+        let reply;
+        if (has('hello') || has('hi') || has('hey') || has('yo') || has('sup')) {
+          reply = 'Hey! How are you?';
+        } else if (has('good') || has('chillin') || has('chilling') || has('fine') || has('ok') || has('okay') || has('alright') || has('great')) {
+          const chillReplies = [
+            'Nice, same here.',
+            'Glad to hear it!',
+            'Cool cool.',
+            'Respect. Enjoy the city.'
+          ];
+          reply = chillReplies[Math.floor(Math.random() * chillReplies.length)];
+        } else if (lower.includes('?')) {
+          reply = 'Hmm, good question. Not sure — what do you think?';
+        } else if (has('meet') || has('where') || has('location') || has('find')) {
+          reply = 'I am around Horizon City — look for me near the plaza or harbor!';
+        } else if (has('bye') || has('later') || has('cya') || has('goodbye')) {
+          reply = 'See you later!';
+        } else if (has('thanks') || has('thank') || has('ty')) {
+          reply = 'You are welcome!';
+        } else if (has('bro') || has('dude') || has('man')) {
+          reply = 'Haha what\'s up bro?';
+        } else if (has('help') || has('need')) {
+          reply = 'I got you — what do you need?';
+        } else if (has('car') || has('drive') || has('bike')) {
+          reply = 'The roads are open — go cruise!';
+        } else {
+          const generic = [
+            'True.',
+            'Makes sense.',
+            'Got it.',
+            'Interesting.',
+            'Alright, noted.',
+            'Haha okay.',
+            'For sure.'
+          ];
+          reply = generic[Math.floor(Math.random() * generic.length)];
+        }
         messages[fid].push({ from: friend.name, text: reply });
         showMessage('Sent to ' + friend.name, 1000);
         document.getElementById('phMsg').click();
@@ -2105,34 +2383,48 @@
     function update(dt) {
       if (!gameStarted) return;
 
-      // Desktop keyboard → input
+      // Keyboard always works on desktop; on mobile only if keys are pressed
+      // Joystick only applies when isMobile (it writes to input.moveX/Y on touch)
       if (!isMobile) {
-        input.moveX = 0;
-        input.moveY = 0;
-        if (keys['KeyA'] || keys['ArrowLeft']) input.moveX -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) input.moveX += 1;
-        if (keys['KeyW'] || keys['ArrowUp']) input.moveY += 1;
-        if (keys['KeyS'] || keys['ArrowDown']) input.moveY -= 1;
-        // Space = brake only in cars/trucks; on bike Space is jump
+        // Rebuild movement from currently held keys only (stops when released)
+        let mx = 0, my = 0;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        if (keys['KeyW'] || keys['ArrowUp']) my += 1;
+        if (keys['KeyS'] || keys['ArrowDown']) my -= 1;
+        input.moveX = mx;
+        input.moveY = my;
         const onBike = inCar && activeCar && (activeCar.userData.vehicleType === 'bike' || activeCar.userData.vehicleType === 'scooter');
-        input.brake = (!onBike && keys['Space']) || false;
-        input.boost = keys['ShiftLeft'] || keys['ShiftRight'] || false;
-
-        // Mouse look (simple orbit when pointer is down or always small movement)
-        // For desktop we use a free orbit style
+        input.brake = (!onBike && !!keys['Space']);
+        input.boost = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+      } else {
+        // Mobile: joystick already sets moveX/Y; still allow keyboard if connected
+        if (keys['KeyA'] || keys['ArrowLeft'] || keys['KeyD'] || keys['ArrowRight'] ||
+            keys['KeyW'] || keys['ArrowUp'] || keys['KeyS'] || keys['ArrowDown']) {
+          input.moveX = 0;
+          input.moveY = 0;
+          if (keys['KeyA'] || keys['ArrowLeft']) input.moveX -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) input.moveX += 1;
+          if (keys['KeyW'] || keys['ArrowUp']) input.moveY += 1;
+          if (keys['KeyS'] || keys['ArrowDown']) input.moveY -= 1;
+        }
+        const onBike = inCar && activeCar && (activeCar.userData.vehicleType === 'bike' || activeCar.userData.vehicleType === 'scooter');
+        if (keys['Space'] && !onBike) input.brake = true;
+        if (keys['ShiftLeft'] || keys['ShiftRight']) input.boost = true;
       }
 
       if (inCar && activeCar) {
         // Driving
-        const accel = 26;
-        const maxSpeed = 40;
-        const turnRate = 1.9;
+        const isWaterCraft = !!activeCar.userData.isBoat;
+        const accel = isWaterCraft ? 14 : 26;
+        const maxSpeed = isWaterCraft ? 22 : 40;
+        const turnRate = isWaterCraft ? 1.4 : 1.9;
         const carRadius = (activeCar.userData && activeCar.userData.radius) ? activeCar.userData.radius : 1.6;
 
         if (input.moveY > 0.15) carSpeed += accel * input.moveY * dt;
         if (input.moveY < -0.15) carSpeed += accel * 0.6 * input.moveY * dt;
         if (input.brake) carSpeed *= (1 - 5.5 * dt);
-        if (input.boost) carSpeed += 16 * dt;
+        if (input.boost) carSpeed += (isWaterCraft ? 8 : 16) * dt;
 
         carSpeed = THREE.MathUtils.clamp(carSpeed, -11, maxSpeed);
         carSpeed *= (1 - 0.4 * dt);
@@ -2144,7 +2436,27 @@
         activeCar.rotation.y = carHeading;
         const moveX = Math.sin(carHeading) * carSpeed * dt;
         const moveZ = Math.cos(carHeading) * carSpeed * dt;
-        tryMove(activeCar, moveX, moveZ, carRadius);
+        if (isWaterCraft) {
+          // Boats only move freely on water; slow heavily on land
+          const nx = activeCar.position.x + moveX;
+          const nz = activeCar.position.z + moveZ;
+          if (isInWater(nx, nz)) {
+            activeCar.position.x = nx;
+            activeCar.position.z = nz;
+          } else {
+            // nudge back / slow if leaving water
+            carSpeed *= 0.5;
+            if (isInWater(activeCar.position.x + moveX * 0.3, activeCar.position.z)) {
+              activeCar.position.x += moveX * 0.3;
+            }
+            if (isInWater(activeCar.position.x, activeCar.position.z + moveZ * 0.3)) {
+              activeCar.position.z += moveZ * 0.3;
+            }
+          }
+          activeCar.position.y = 0.15 + Math.sin(performance.now() * 0.003) * 0.08;
+        } else {
+          tryMove(activeCar, moveX, moveZ, carRadius);
+        }
 
         // Bike / scooter hop physics
         const isTwoWheeler = activeCar.userData.vehicleType === 'bike' || activeCar.userData.vehicleType === 'scooter';
@@ -2184,6 +2496,23 @@
         document.getElementById('speedo').textContent = Math.abs(Math.round(carSpeed * 3.6)) + ' km/h';
       } else {
         // On foot
+        // Downed recovery
+        if (playerDowned) {
+          downedTimer -= dt;
+          player.rotation.x = Math.PI / 2;
+          player.position.y = 0.15;
+          if (downedTimer <= 0 && playerHP > 0) {
+            playerDowned = false;
+            player.rotation.x = 0;
+            player.position.y = 0;
+            showMessage('You got up', 1000);
+          }
+          // Still apply knockback while downed
+          if (knockback.lengthSq() > 0.01) {
+            tryMove(player, knockback.x * dt, knockback.z * dt, 0.45);
+            knockback.multiplyScalar(Math.max(0, 1 - 4 * dt));
+          }
+        } else {
         const speed = 8.5;
         const playerRadius = 0.45;
         const angle = camYaw;
@@ -2192,22 +2521,62 @@
 
         tmp.set(0, 0, 0);
         tmp.addScaledVector(forward, input.moveY);
-        tmp.addScaledVector(right, input.moveX);
+        tmp.addScaledVector(right, input.moveX); // A = left, D = right
         if (tmp.length() > 1) tmp.normalize();
 
-        const dx = tmp.x * speed * dt;
-        const dz = tmp.z * speed * dt;
+        let dx = tmp.x * speed * dt;
+        let dz = tmp.z * speed * dt;
+        // Apply knockback
+        if (knockback.lengthSq() > 0.01) {
+          dx += knockback.x * dt;
+          dz += knockback.z * dt;
+          knockback.multiplyScalar(Math.max(0, 1 - 5 * dt));
+        }
         tryMove(player, dx, dz, playerRadius);
 
-        // Jump / gravity
-        playerVelY += GRAVITY * dt;
-        player.position.y += playerVelY * dt;
-        if (player.position.y <= 0) {
-          player.position.y = 0;
-          playerVelY = 0;
-          isGrounded = true;
-        } else {
+        // Jump / gravity / swimming
+        const inWaterNow = isInWater(player.position.x, player.position.z);
+        if (inWaterNow) {
+          // Swimming: hold jump (Space / JUMP) to swim up, otherwise sink
+          const swimming = keys['Space'] || input.boost; // Space or boost button as swim
+          if (swimming) {
+            playerVelY = Math.min(playerVelY + 18 * dt, 4);
+          } else {
+            playerVelY += (GRAVITY * 0.35) * dt; // sink slower than falling
+            playerVelY = Math.max(playerVelY, -3.5);
+          }
+          player.position.y += playerVelY * dt;
+          // Water surface ~0.3, bottom limit before "drown respawn"
+          if (player.position.y > 0.4) player.position.y = 0.4;
+          if (player.position.y < -4) {
+            // Normal respawn at start
+            player.position.set(0, 0, 24);
+            playerVelY = 0;
+            knockback.set(0, 0, 0);
+            playerDowned = false;
+            player.rotation.x = 0;
+            if (playerHP < 50) playerHP = 50;
+            updateHPUI();
+            showMessage('You drowned — respawned', 2000);
+          }
           isGrounded = false;
+          // Slow movement in water
+          // (dx/dz already applied — damp extra)
+          player.position.x -= dx * 0.4;
+          player.position.z -= dz * 0.4;
+          if (!swimming && Math.random() < 0.02) {
+            showMessage('Hold SPACE / JUMP to swim!', 1200);
+          }
+        } else {
+          playerVelY += GRAVITY * dt;
+          player.position.y += playerVelY * dt;
+          if (player.position.y <= 0) {
+            player.position.y = 0;
+            playerVelY = 0;
+            isGrounded = true;
+          } else {
+            isGrounded = false;
+          }
         }
 
         // Rotate player model to face movement direction
@@ -2218,6 +2587,7 @@
           while (diff < -Math.PI) diff += Math.PI * 2;
           player.rotation.y += diff * Math.min(1, 10 * dt);
         }
+        } // end not-downed
 
         // Camera third-person
         const dist = 6.5;
@@ -2322,17 +2692,174 @@
         }
       });
 
-      // NPCs wander
+      // NPCs: walk with collision, or drive vehicles
       npcs.forEach(n => {
         if (!n.userData.alive) return;
         const u = n.userData;
-        n.position.x = u.baseX + Math.sin(t * u.speed + u.phase) * 6;
-        n.position.z = u.baseZ + Math.cos(t * u.speed * 0.85 + u.phase) * 6;
-        n.rotation.y = Math.atan2(
-          Math.cos(t * u.speed + u.phase),
-          -Math.sin(t * u.speed * 0.85 + u.phase)
-        );
+
+        // --- Driving state ---
+        if (u.driving && u.vehicle) {
+          const v = u.vehicle;
+          const vtype = v.userData.vehicleType || 'car';
+          const isTwoWheel = vtype === 'bike' || vtype === 'scooter';
+          if (v === activeCar) {
+            // Player took the vehicle — kick NPC out
+            if (n.parent === v) scene.add(n);
+            u.driving = false;
+            u.vehicle = null;
+            n.visible = true;
+            n.scale.set(1, 1, 1);
+            n.rotation.set(0, 0, 0);
+            n.position.set(v.position.x + 3, 0, v.position.z + 3);
+            return;
+          }
+          u.driveSpeed = u.driveSpeed || (8 + Math.random() * 6);
+          u.driveHeading = u.driveHeading !== undefined ? u.driveHeading : v.rotation.y;
+          if (Math.random() < 0.005) u.driveHeading += (Math.random() - 0.5) * 1.2;
+          const dx = Math.sin(u.driveHeading) * u.driveSpeed * dt;
+          const dz = Math.cos(u.driveHeading) * u.driveSpeed * dt;
+          const nx = v.position.x + dx;
+          const nz = v.position.z + dz;
+          const rad = v.userData.radius || 1.6;
+          if (!collidesAt(nx, nz, rad)) {
+            v.position.x = nx;
+            v.position.z = nz;
+          } else {
+            u.driveHeading += Math.PI * 0.5 + (Math.random() - 0.5);
+          }
+          v.rotation.y = u.driveHeading;
+          v.position.y = 0;
+          if (isTwoWheel) {
+            // NPC stays parented on bike/scooter — visible riding
+            if (n.parent !== v) {
+              v.add(n);
+              n.position.set(0, vtype === 'bike' ? 0.35 : 0.2, -0.1);
+              n.rotation.set(vtype === 'bike' ? 0.15 : 0.05, 0, 0);
+              n.scale.set(0.95, 0.95, 0.95);
+            }
+            n.visible = true;
+          } else {
+            n.position.copy(v.position);
+            n.visible = false;
+          }
+          // Rarely exit
+          if (Math.random() < 0.0008) {
+            if (n.parent === v) scene.add(n);
+            u.driving = false;
+            n.visible = true;
+            n.scale.set(1, 1, 1);
+            n.rotation.set(0, 0, 0);
+            n.position.set(v.position.x + 2.5, 0, v.position.z + 2.5);
+            u.baseX = n.position.x;
+            u.baseZ = n.position.z;
+            // restore collider for the car
+            if (!v.userData.collider) {
+              const type = v.userData.vehicleType || 'car';
+              const halfW = type === 'truck' ? 1.5 : (type === 'bike' || type === 'scooter' ? 0.55 : 1.2);
+              const halfD = type === 'truck' ? 3.2 : (type === 'bike' || type === 'scooter' ? 0.95 : 2.3);
+              const col = { type: 'box', x: v.position.x, z: v.position.z, w: halfW, d: halfD };
+              colliders.push(col);
+              v.userData.collider = col;
+            } else {
+              v.userData.collider.x = v.position.x;
+              v.userData.collider.z = v.position.z;
+              if (colliders.indexOf(v.userData.collider) === -1) colliders.push(v.userData.collider);
+            }
+            u.vehicle = null;
+          }
+          return;
+        }
+
+        // --- Try to enter a nearby free car occasionally ---
+        if (!u.driving && Math.random() < 0.002) {
+          let nearest = null, best = 8;
+          for (const c of cars) {
+            if (c === activeCar) continue;
+            if (c.userData.npcDriver) continue; // already taken
+            const d = n.position.distanceTo(c.position);
+            if (d < best) { best = d; nearest = c; }
+          }
+          if (nearest) {
+            u.driving = true;
+            u.vehicle = nearest;
+            nearest.userData.npcDriver = n;
+            u.driveHeading = nearest.rotation.y;
+            u.driveSpeed = 8 + Math.random() * 7;
+            const vtype = nearest.userData.vehicleType || 'car';
+            if (vtype === 'bike' || vtype === 'scooter') {
+              // Show NPC riding the two-wheeler
+              n.visible = true;
+              nearest.add(n);
+              if (vtype === 'bike') {
+                n.position.set(0, 0.35, -0.1);
+                n.rotation.set(0.15, 0, 0); // slight lean
+              } else {
+                n.position.set(0, 0.2, -0.1);
+                n.rotation.set(0.05, 0, 0);
+              }
+              n.scale.set(0.95, 0.95, 0.95);
+            } else {
+              n.visible = false;
+            }
+            // remove car collider while NPC drives
+            if (nearest.userData.collider) {
+              const idx = colliders.indexOf(nearest.userData.collider);
+              if (idx !== -1) colliders.splice(idx, 1);
+            }
+            return;
+          }
+        }
+
+        // --- Walking with collision (can't go through buildings / vehicles) ---
+        const tx = u.baseX + Math.sin(t * u.speed + u.phase) * 6;
+        const tz = u.baseZ + Math.cos(t * u.speed * 0.85 + u.phase) * 6;
+        const dx = tx - n.position.x;
+        const dz = tz - n.position.z;
+        const step = Math.min(2.5 * dt, Math.hypot(dx, dz));
+        if (step > 0.001) {
+          const len = Math.hypot(dx, dz) || 1;
+          const sx = (dx / len) * step;
+          const sz = (dz / len) * step;
+          const nx = n.position.x + sx;
+          const nz = n.position.z + sz;
+          if (!collidesAt(nx, nz, 0.5)) {
+            n.position.x = nx;
+            n.position.z = nz;
+            n.rotation.y = Math.atan2(sx, sz);
+          } else {
+            // blocked — pick a new wander center nearby
+            u.baseX = n.position.x + (Math.random() - 0.5) * 8;
+            u.baseZ = n.position.z + (Math.random() - 0.5) * 8;
+            u.phase = Math.random() * 6.28;
+          }
+        }
       });
+
+      // Clear npcDriver flags for cars no longer driven
+      cars.forEach(c => {
+        if (c.userData.npcDriver) {
+          const n = c.userData.npcDriver;
+          if (!n.userData.driving || n.userData.vehicle !== c) {
+            c.userData.npcDriver = null;
+          }
+        }
+      });
+
+      // NPC vehicles hit the player
+      if (!inCar && invulnTimer <= 0 && !playerDowned) {
+        for (const c of cars) {
+          if (!c.userData.npcDriver) continue;
+          const dist = player.position.distanceTo(c.position);
+          const hitR = (c.userData.radius || 1.6) + 0.6;
+          if (dist < hitR) {
+            const speed = c.userData.npcDriver.userData.driveSpeed || 10;
+            const dmg = Math.round(25 + speed * 3);
+            hitPlayer(dmg, c.position);
+            break;
+          }
+        }
+      }
+      if (invulnTimer > 0) invulnTimer -= dt;
 
       // Soft world bounds
       const limit = 300;
