@@ -1069,10 +1069,16 @@
                 btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Consulting Oracle...</span>`;
 
                 try {
+                    const anonymousIdKey = 'posthog_ai_anonymous_id';
+                    const anonymousId = sessionStorage.getItem(anonymousIdKey) || crypto.randomUUID();
+                    sessionStorage.setItem(anonymousIdKey, anonymousId);
                     const response = await fetch('/api/decode', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ scenario: promptText })
+                        body: JSON.stringify({
+                            scenario: promptText,
+                            posthogDistinctId: this.currentUser?.uid || anonymousId
+                        })
                     });
                     const result = await response.json();
                     if (!response.ok) {
