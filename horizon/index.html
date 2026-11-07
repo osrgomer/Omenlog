@@ -289,6 +289,78 @@
       display: none;
     }
     #ammoHud.visible { display: block; }
+    /* Car radio HUD */
+    #carRadio {
+      position: absolute;
+      top: max(112px, calc(env(safe-area-inset-top) + 100px));
+      left: max(12px, env(safe-area-inset-left));
+      width: min(250px, 62vw);
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 12px; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+      pointer-events: auto;
+    }
+    #crTitle { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #crSub { font-size: 11px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #crBtns { display: flex; gap: 6px; }
+    #crBtns button {
+      flex: 1; padding: 7px 0; border: none; border-radius: 8px;
+      background: rgba(255,255,255,0.15); color: #fff; font-size: 15px;
+      cursor: pointer; pointer-events: auto; -webkit-user-select: none; user-select: none;
+    }
+    #crBtns button:active { background: rgba(46,204,113,0.7); }
+    #crPlay { background: #2ecc71 !important; color: #111 !important; }
+
+    /* Phone music app */
+    .mp-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .mp-tab {
+      flex: 1; padding: 7px 0; border: none; border-radius: 8px;
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 600;
+      cursor: pointer; pointer-events: auto;
+    }
+    .mp-tab.on { background: #e74c3c; }
+    #mpChips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .mp-chip {
+      padding: 4px 9px; border: none; border-radius: 12px;
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 11px;
+      cursor: pointer; pointer-events: auto;
+    }
+    .mp-chip.on { background: #2ecc71; color: #111; font-weight: 700; }
+    #mpSearchRow { display: none; gap: 6px; margin-bottom: 8px; }
+    #mpSearch {
+      flex: 1; min-width: 0; padding: 7px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.4);
+      color: #fff; font-size: 12px; pointer-events: auto;
+    }
+    #mpGo {
+      padding: 7px 12px; border: none; border-radius: 8px; background: #2ecc71;
+      color: #111; font-size: 12px; font-weight: 700; cursor: pointer; pointer-events: auto;
+    }
+    #mpNow { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    #mpArt {
+      width: 52px; height: 52px; border-radius: 8px; background: #333 center/cover no-repeat;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+    }
+    #mpTitle { font-size: 13px; font-weight: 700; }
+    #mpSub { font-size: 11px; opacity: 0.75; }
+    #mpCtl { display: flex; gap: 6px; margin-bottom: 8px; }
+    #mpCtl button {
+      flex: 1; padding: 8px 0; border: none; border-radius: 8px;
+      background: rgba(255,255,255,0.15); color: #fff; font-size: 16px;
+      cursor: pointer; pointer-events: auto;
+    }
+    #mpPlay { background: #2ecc71 !important; color: #111 !important; }
+    #mpVol { width: 100%; margin-bottom: 8px; pointer-events: auto; }
+    #mpList { max-height: 150px; overflow-y: auto; }
+    .mp-row {
+      padding: 6px 8px; border-radius: 8px; font-size: 12px; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto;
+    }
+    .mp-row:hover { background: rgba(255,255,255,0.1); }
+    .mp-row.on { background: rgba(46,204,113,0.3); font-weight: 700; }
+    .mp-row small { opacity: 0.65; margin-left: 4px; }
+    #mpNote { font-size: 11px; opacity: 0.75; margin-top: 6px; min-height: 14px; }
   </style>
 </head>
 <body>
@@ -309,7 +381,7 @@
     </div>
     <div id="speedo" class="hidden">0 km/h</div>
     <div id="message"></div>
-    <div id="desktopHint" class="hidden">WASD + Mouse • E enter/exit • Space brake • Shift boost</div>
+    <div id="desktopHint" class="hidden">WASD + Mouse • E enter/exit • Space brake • Shift boost • Z/X radio prev/next • M play/pause</div>
     <div id="minimapWrap" class="hidden">
       <canvas id="minimap" width="132" height="132"></canvas>
     </div>
@@ -317,6 +389,18 @@
       <button id="btnInv">BAG</button>
       <button id="btnPhone">PHONE</button>
       <button id="btnTalk">TALK</button>
+    </div>
+    <div id="carRadio" class="hidden">
+      <div>
+        <div id="crTitle">Car radio</div>
+        <div id="crSub">Tap play to start</div>
+      </div>
+      <div id="crBtns">
+        <button id="crMode" title="Switch Radio / Songs">📻</button>
+        <button id="crPrev" title="Previous">⏮</button>
+        <button id="crPlay" title="Play / Pause">▶</button>
+        <button id="crNext" title="Next">⏭</button>
+      </div>
     </div>
     <div id="invPanel">
       <h3>Inventory</h3>
@@ -365,11 +449,13 @@
     <button class="actionBtn" id="btnReset">RESET</button>
   </div>
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" />
   <script type="importmap">
   {
     "imports": {
-      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
     }
   }
   </script>
@@ -2223,6 +2309,275 @@
 
       if (ammo <= 0) showMessage('Out of ammo', 1200);
     }
+    // ---------- MUSIC / RADIO (shared by phone + car radio) ----------
+    // Radio: Radio Browser (https://api.radio-browser.info) — free, no key, live streams.
+    // Songs: iTunes Search API — free, no key, 30-second previews.
+    const Radio = (() => {
+      const audio = new Audio();
+      audio.preload = 'none';
+      audio.volume = 0.7;
+
+      const RADIO_GENRES = [
+        ['Pop','pop'], ['Rock','rock'], ['Hip Hop','hip hop'], ['Electronic','electronic'],
+        ['Chill','chillout'], ['Jazz','jazz'], ['Latin','latin'], ['Classical','classical'], ['Reggae','reggae']
+      ];
+      const SONG_GENRES = [
+        ['Hits','top hits'], ['Pop','pop hits'], ['Rock','rock classics'], ['Hip Hop','hip hop hits'],
+        ['Electronic','electronic dance'], ['Lo-fi','lofi chill'], ['Jazz','jazz'], ['Latin','reggaeton']
+      ];
+
+      const S = {
+        mode: 'radio', playing: false, buffering: false, note: '', errs: 0,
+        radio: { g: 0, list: [], i: -1, loading: false },
+        songs: { g: 0, list: [], i: -1, loading: false, term: '' }
+      };
+      const cur = () => S[S.mode];
+      const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,
+        c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+      async function getJSON(url, ms = 9000) {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), ms);
+        try {
+          const r = await fetch(url, { signal: ctl.signal });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return await r.json();
+        } finally { clearTimeout(t); }
+      }
+
+      let hostsCache = null;
+      async function getHosts() {
+        if (hostsCache) return hostsCache;
+        let hosts = [];
+        try {
+          const l = await getJSON('https://all.api.radio-browser.info/json/servers', 6000);
+          hosts = l.map(x => 'https://' + x.name);
+        } catch (e) {}
+        if (!hosts.length) hosts = [
+          'https://de1.api.radio-browser.info',
+          'https://nl1.api.radio-browser.info',
+          'https://at1.api.radio-browser.info'
+        ];
+        hosts.sort(() => Math.random() - 0.5);
+        hostsCache = hosts;
+        return hosts;
+      }
+
+      async function loadRadio(g, autoplay) {
+        const R = S.radio;
+        R.g = g; R.loading = true; S.note = '';
+        emit();
+        const tag = RADIO_GENRES[g][1];
+        const path = '/json/stations/search?tagExact=true&hidebroken=true&is_https=true&order=votes&reverse=true&limit=80&tag=' + encodeURIComponent(tag);
+        let data = null;
+        for (const h of await getHosts()) {
+          try { data = await getJSON(h + path); break; } catch (e) {}
+        }
+        R.loading = false;
+        if (!data) { S.note = 'Could not reach the radio server. Check your connection.'; emit(); return; }
+        const seen = new Set();
+        const list = [];
+        for (const st of data) {
+          const url = st.url_resolved || '';
+          const name = (st.name || '').trim();
+          if (!name || !url.startsWith('https://') || st.hls) continue; // https + non-HLS only
+          const k = name.toLowerCase();
+          if (seen.has(k)) continue;
+          seen.add(k);
+          list.push({ title: name, sub: RADIO_GENRES[g][0] + (st.countrycode ? ' · ' + st.countrycode : ''), url, art: '' });
+          if (list.length >= 40) break;
+        }
+        R.list = list; R.i = -1;
+        if (!list.length) { S.note = 'No stations found for this genre.'; emit(); return; }
+        if (autoplay && S.mode === 'radio') play(0); else emit();
+      }
+
+      async function loadSongs(term, g, autoplay) {
+        const Q = S.songs;
+        Q.g = g; Q.term = term; Q.loading = true; S.note = '';
+        emit();
+        let data = null;
+        try {
+          data = await getJSON('https://itunes.apple.com/search?media=music&entity=song&limit=40&term=' + encodeURIComponent(term));
+        } catch (e) {}
+        Q.loading = false;
+        if (!data) { S.note = 'Could not reach the music service. Check your connection.'; emit(); return; }
+        const list = (data.results || []).filter(r => r.previewUrl).map(r => ({
+          title: r.trackName, sub: r.artistName,
+          url: r.previewUrl.replace(/^http:/, 'https:'),
+          art: (r.artworkUrl100 || '').replace('100x100', '200x200')
+        }));
+        Q.list = list; Q.i = -1;
+        if (!list.length) { S.note = 'No songs found for that search.'; emit(); return; }
+        if (autoplay && S.mode === 'songs') play(0); else emit();
+      }
+
+      function ensure(autoplay) {
+        if (S.mode === 'radio') loadRadio(S.radio.g, autoplay);
+        else loadSongs(S.songs.term || SONG_GENRES[S.songs.g][1], S.songs.g, autoplay);
+      }
+
+      function play(i) {
+        const L = cur();
+        if (!L.list.length) return;
+        L.i = ((i % L.list.length) + L.list.length) % L.list.length;
+        S.buffering = true; S.note = '';
+        audio.src = L.list[L.i].url;
+        const p = audio.play();
+        if (p && p.catch) p.catch(err => {
+          if (err && err.name === 'NotAllowedError') {
+            S.playing = false; S.buffering = false; S.note = 'Tap play to start audio.'; emit();
+          }
+        });
+        emit();
+      }
+
+      function stop() {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        S.playing = false; S.buffering = false;
+      }
+
+      function toggle() {
+        if (S.playing || S.buffering) { stop(); emit(); return; }
+        const L = cur();
+        if (!L.list.length) { ensure(true); return; }
+        play(L.i < 0 ? 0 : L.i);
+      }
+
+      function step(d) {
+        const L = cur();
+        if (!L.list.length) { ensure(true); return; }
+        play((L.i < 0 ? 0 : L.i) + d);
+      }
+
+      function setMode(m, autoplay) {
+        if (m === S.mode) return;
+        const was = S.playing || S.buffering;
+        const go = autoplay === undefined ? was : autoplay;
+        stop();
+        S.mode = m; S.note = '';
+        const L = cur();
+        if (!L.list.length) ensure(go);
+        else if (go) play(L.i < 0 ? 0 : L.i);
+        else emit();
+      }
+
+      audio.addEventListener('playing', () => { S.playing = true; S.buffering = false; S.errs = 0; emit(); });
+      audio.addEventListener('waiting', () => { S.buffering = true; emit(); });
+      audio.addEventListener('pause', () => { if (!audio.ended) { S.playing = false; emit(); } });
+      audio.addEventListener('ended', () => step(1));
+      audio.addEventListener('error', () => {
+        if (!audio.getAttribute('src')) return;
+        S.buffering = false; S.playing = false;
+        if (S.errs < 4) { S.errs++; S.note = 'Stream failed, trying the next one…'; emit(); step(1); }
+        else { S.errs = 0; S.note = 'Nothing is playing — try another genre.'; emit(); }
+      });
+
+      // ----- Car radio HUD -----
+      const $ = id => document.getElementById(id);
+      function refreshCar() {
+        const L = cur();
+        const t = L.list[L.i];
+        $('crTitle').textContent = t ? t.title : (L.loading ? 'Loading…' : (S.mode === 'radio' ? 'Car radio' : 'Car player'));
+        $('crSub').textContent = S.note || (t ? (S.buffering ? 'Buffering… ' : '') + t.sub : 'Tap play to start');
+        $('crPlay').textContent = (S.playing || S.buffering) ? '⏸' : '▶';
+        $('crMode').textContent = S.mode === 'radio' ? '📻' : '🎵';
+      }
+      function syncCarHud() {
+        const show = !!(gameStarted && inCar);
+        const el = $('carRadio');
+        if (el.classList.contains('hidden') === show) el.classList.toggle('hidden', !show);
+      }
+      $('crPlay').addEventListener('click', toggle);
+      $('crNext').addEventListener('click', () => step(1));
+      $('crPrev').addEventListener('click', () => step(-1));
+      $('crMode').addEventListener('click', () => setMode(S.mode === 'radio' ? 'songs' : 'radio', true));
+
+      // Keyboard: Z prev, X next, M play/pause
+      window.addEventListener('keydown', e => {
+        if (e.repeat || !gameStarted) return;
+        if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+        if (e.code === 'KeyX') step(1);
+        else if (e.code === 'KeyZ') step(-1);
+        else if (e.code === 'KeyM') toggle();
+      });
+
+      // ----- Phone music app -----
+      function refreshPhone() {
+        const root = $('mp');
+        if (!root) return;
+        root.querySelectorAll('.mp-tab').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+        const L = cur();
+        const genres = S.mode === 'radio' ? RADIO_GENRES : SONG_GENRES;
+        $('mpChips').innerHTML = genres.map((g, i) =>
+          '<button class="mp-chip' + (i === L.g ? ' on' : '') + '" data-g="' + i + '">' + esc(g[0]) + '</button>').join('');
+        $('mpSearchRow').style.display = S.mode === 'songs' ? 'flex' : 'none';
+        const t = L.list[L.i];
+        $('mpTitle').textContent = t ? t.title : (L.loading ? 'Loading…' : 'Nothing playing');
+        $('mpSub').textContent = t ? (S.buffering ? 'Buffering… ' : '') + t.sub : (S.mode === 'radio' ? 'Pick a genre, then a station' : 'Pick a genre or search');
+        const art = $('mpArt');
+        if (t && t.art) { art.style.backgroundImage = 'url("' + t.art + '")'; art.textContent = ''; }
+        else { art.style.backgroundImage = 'none'; art.textContent = S.mode === 'radio' ? '📻' : '🎵'; }
+        $('mpPlay').textContent = (S.playing || S.buffering) ? '⏸' : '▶';
+        const listEl = $('mpList');
+        const sc = listEl.scrollTop;
+        listEl.innerHTML = L.list.map((x, i) =>
+          '<div class="mp-row' + (i === L.i ? ' on' : '') + '" data-i="' + i + '">' + esc(x.title) +
+          '<small>' + esc(x.sub) + '</small></div>').join('');
+        listEl.scrollTop = sc;
+        $('mpNote').textContent = S.note || (L.loading ? 'Loading…' : (S.mode === 'songs' ? 'Songs are 30-second previews (iTunes).' : 'Live radio streams (Radio Browser).'));
+      }
+
+      function openApp() {
+        $('phoneContent').innerHTML =
+          '<div id="mp">' +
+            '<div class="mp-tabs"><button class="mp-tab" data-m="radio">📻 Radio</button><button class="mp-tab" data-m="songs">🎵 Songs</button></div>' +
+            '<div id="mpChips"></div>' +
+            '<div id="mpSearchRow"><input id="mpSearch" type="text" placeholder="Search artist or song" /><button id="mpGo">Go</button></div>' +
+            '<div id="mpNow"><div id="mpArt"></div><div style="min-width:0"><div id="mpTitle"></div><div id="mpSub"></div></div></div>' +
+            '<div id="mpCtl"><button id="mpPrev">⏮</button><button id="mpPlay">▶</button><button id="mpNext">⏭</button></div>' +
+            '<input id="mpVol" type="range" min="0" max="1" step="0.05" />' +
+            '<div id="mpList"></div>' +
+            '<div id="mpNote"></div>' +
+          '</div>';
+        $('mpVol').value = audio.volume;
+        $('mpVol').addEventListener('input', e => { audio.volume = parseFloat(e.target.value); });
+        $('mpVol').addEventListener('keydown', e => e.stopPropagation());
+        $('mpPlay').addEventListener('click', toggle);
+        $('mpNext').addEventListener('click', () => step(1));
+        $('mpPrev').addEventListener('click', () => step(-1));
+        document.querySelectorAll('.mp-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+        $('mpChips').addEventListener('click', e => {
+          const b = e.target.closest('.mp-chip');
+          if (!b) return;
+          const g = parseInt(b.dataset.g, 10);
+          if (S.mode === 'radio') loadRadio(g, true);
+          else loadSongs(SONG_GENRES[g][1], g, true);
+        });
+        $('mpList').addEventListener('click', e => {
+          const r = e.target.closest('.mp-row');
+          if (r) play(parseInt(r.dataset.i, 10));
+        });
+        const doSearch = () => {
+          const q = $('mpSearch').value.trim();
+          if (q) loadSongs(q, -1, true);
+        };
+        $('mpGo').addEventListener('click', doSearch);
+        $('mpSearch').addEventListener('keydown', e => {
+          e.stopPropagation(); // don't trigger game controls while typing
+          if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+        });
+        if (!cur().list.length && !cur().loading) ensure(false);
+        refreshPhone();
+      }
+
+      function emit() { refreshPhone(); refreshCar(); }
+      refreshCar();
+      return { openApp, syncCarHud, toggle, next: () => step(1), prev: () => step(-1), setMode };
+    })();
+
     document.getElementById('btnInv').addEventListener('click', () => {
       refreshInventoryUI();
       document.getElementById('invPanel').classList.add('open');
@@ -2350,9 +2705,7 @@
     document.getElementById('phCamera')?.addEventListener('click', () => {
       document.getElementById('phoneContent').textContent = 'Camera — use the game view for now.';
     });
-    document.getElementById('phMusic')?.addEventListener('click', () => {
-      document.getElementById('phoneContent').textContent = 'No tracks yet. Music player coming later.';
-    });
+    document.getElementById('phMusic')?.addEventListener('click', () => Radio.openApp());
     document.getElementById('phBank')?.addEventListener('click', () => {
       document.getElementById('phoneContent').textContent = 'Wallet: $500 (demo). Multiplayer economy later.';
     });
@@ -2387,9 +2740,10 @@
       // Joystick only applies when isMobile (it writes to input.moveX/Y on touch)
       if (!isMobile) {
         // Rebuild movement from currently held keys only (stops when released)
+        // A / Left = strafe left, D / Right = strafe right
         let mx = 0, my = 0;
-        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx += 1;   // left
+        if (keys['KeyD'] || keys['ArrowRight']) mx -= 1;  // right
         if (keys['KeyW'] || keys['ArrowUp']) my += 1;
         if (keys['KeyS'] || keys['ArrowDown']) my -= 1;
         input.moveX = mx;
@@ -2403,8 +2757,8 @@
             keys['KeyW'] || keys['ArrowUp'] || keys['KeyS'] || keys['ArrowDown']) {
           input.moveX = 0;
           input.moveY = 0;
-          if (keys['KeyA'] || keys['ArrowLeft']) input.moveX -= 1;
-          if (keys['KeyD'] || keys['ArrowRight']) input.moveX += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) input.moveX += 1;
+          if (keys['KeyD'] || keys['ArrowRight']) input.moveX -= 1;
           if (keys['KeyW'] || keys['ArrowUp']) input.moveY += 1;
           if (keys['KeyS'] || keys['ArrowDown']) input.moveY -= 1;
         }
@@ -2430,7 +2784,8 @@
         carSpeed *= (1 - 0.4 * dt);
 
         if (Math.abs(carSpeed) > 0.8) {
-          carHeading += input.moveX * turnRate * dt * Math.sign(carSpeed);
+          // A (moveX > 0) = turn left, D = turn right
+          carHeading -= input.moveX * turnRate * dt * Math.sign(carSpeed);
         }
 
         activeCar.rotation.y = carHeading;
@@ -2870,6 +3225,8 @@
         player.position.x = THREE.MathUtils.clamp(player.position.x, -limit, limit);
         player.position.z = THREE.MathUtils.clamp(player.position.z, -limit, limit);
       }
+
+      Radio.syncCarHud();
 
       // Minimap (satellite style)
       drawMinimap();
