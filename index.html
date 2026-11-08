@@ -329,7 +329,7 @@
 
             <!-- New Mini Feature Bar: Extra Mystic Tools -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div onclick="app.openTarotModal()" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
+                <div id="tarot-section" onclick="app.openTarotModal()" class="glass-panel rounded-2xl p-4 cursor-pointer hover:border-indigo-500 transition group flex items-center space-x-3">
                     <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
                         <i class="fa-solid fa-clone"></i>
                     </div>
@@ -2198,7 +2198,7 @@
                             ` : ''}
 
                             ${parsed.suggestedPage ? `
-                            <a href="${parsed.suggestedPage.url}" class="block text-center py-2 px-3 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition shadow-sm">
+                            <a href="${parsed.suggestedPage.url}" ${parsed.suggestedPage.url.endsWith('#tarot-section') ? 'onclick="event.preventDefault(); app.closeDreamModal(); setTimeout(() => app.openTarotModal(), 220);"' : ''} class="block text-center py-2 px-3 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition shadow-sm">
                                 ${parsed.suggestedPage.label || 'Explore Related Section'} &rarr;
                             </a>
                             ` : ''}
