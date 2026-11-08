@@ -19,6 +19,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="presence.js"></script>
     <script>
         firebase.initializeApp({
             apiKey: "AIzaSyC6AjVyK2DBkBs7iIO7YIw6dKzjdQKB5jk",
@@ -174,7 +175,7 @@
         const ADMIN_UID = 'D38CJzSncMQ2hGJck59ptFXrXRf1';
         // ─────────────────────────────────────────────────────────────────
 
-        const ONLINE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
+        const ONLINE_THRESHOLD_MS = 75 * 1000; // 75 seconds (heartbeat pings every 25s)
 
         let allUsers = [];
         let currentFilter = 'all';
@@ -203,11 +204,29 @@
             });
         }
 
+        function getTimestampMs(val) {
+            if (!val) return null;
+            if (typeof val.toMillis === 'function') return val.toMillis();
+            if (typeof val === 'number') return val;
+            if (val.seconds) return val.seconds * 1000;
+            return null;
+        }
+
         function isOnline(user) {
             if (user.isOnline === false) return false;
-            if (!user.lastSeen) return false;
-            const ts = user.lastSeen.toMillis ? user.lastSeen.toMillis() : user.lastSeen;
-            return Date.now() - ts < ONLINE_THRESHOLD_MS;
+            const ts = getTimestampMs(user.lastSeen);
+            if (!ts) return false;
+            return (Date.now() - ts) < ONLINE_THRESHOLD_MS;
+        }
+
+        function formatLastSeen(val) {
+            const ts = getTimestampMs(val);
+            if (!ts) return 'Never';
+            const diffSec = Math.floor((Date.now() - ts) / 1000);
+            if (diffSec < 45) return 'Just now';
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+            return new Date(ts).toLocaleDateString();
         }
 
         function updateStats() {
@@ -250,19 +269,23 @@
 
             tbody.innerHTML = users.map(u => {
                 const online = isOnline(u);
-                const lastSeenText = u.lastSeen
-                    ? new Date(u.lastSeen.toMillis ? u.lastSeen.toMillis() : u.lastSeen).toLocaleString()
-                    : 'Never';
-                const joinedText = u.createdAt
-                    ? new Date(u.createdAt.toMillis ? u.createdAt.toMillis() : u.createdAt).toLocaleDateString()
-                    : '—';
+                const joinedTs = getTimestampMs(u.createdAt);
+                const joinedText = joinedTs ? new Date(joinedTs).toLocaleDateString() : '—';
 
                 return `
                 <tr class="border-b border-slate-800/60 hover:bg-slate-800/30 transition">
                     <td class="p-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
-                                ${(u.displayName || u.email || '?').charAt(0).toUpperCase()}
+                            <div class="relative flex-shrink-0">
+                                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-sm">
+                                    ${(u.displayName || u.email || '?').charAt(0).toUpperCase()}
+                                </div>
+                                ${online ? `
+                                    <span class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-slate-950"></span>
+                                    </span>
+                                ` : ''}
                             </div>
                             <div>
                                 <p class="font-semibold text-white text-sm">${u.displayName || '—'}</p>
@@ -272,9 +295,17 @@
                     </td>
                     <td class="p-4 hidden sm:table-cell text-xs text-slate-400">
                         <p>Joined: ${joinedText}</p>
-                        <p class="${online ? 'text-emerald-400 font-semibold' : ''}">
-                            ${online ? '🟢 Online now' : 'Last seen: ' + lastSeenText}
-                        </p>
+                        ${online ? `
+                            <div class="flex items-center gap-1.5 mt-0.5 text-emerald-400 font-bold">
+                                <span class="relative flex h-2 w-2">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                </span>
+                                <span>Online now</span>
+                            </div>
+                        ` : `
+                            <p class="text-slate-400 mt-0.5">Last seen: ${formatLastSeen(u.lastSeen)}</p>
+                        `}
                     </td>
                     <td class="p-4 hidden md:table-cell text-xs text-slate-400">${u.diaryCount ?? 0} entries</td>
                     <td class="p-4">
@@ -333,8 +364,8 @@
             setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
         }
 
-        // Refresh online status display every 30s (lastSeen timestamps age)
-        setInterval(() => { updateStats(); renderUsers(); }, 30000);
+        // Refresh online status and relative timestamps every 5 seconds
+        setInterval(() => { updateStats(); renderUsers(); }, 5000);
     </script>
 </body>
 </html>
