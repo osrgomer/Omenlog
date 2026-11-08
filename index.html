@@ -622,6 +622,13 @@
                 <button onclick="app.interpretDream()" id="dream-btn" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
                     Decode Dream
                 </button>
+                <div id="dream-limit-msg" class="hidden p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-center gap-3">
+                    <i class="fa-solid fa-lock text-amber-500 text-xl flex-shrink-0"></i>
+                    <div>
+                        <p class="font-bold text-sm text-amber-800 dark:text-amber-300">Free limit reached</p>
+                        <p class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">You've used your 2 free AI dream decodes. Want unlimited access? <a href="mailto:osrg@osrg.lol?subject=OmenLog%20Premium%20Request&body=Hi%2C%20I'd%20like%20to%20get%20premium%20access%20on%20OmenLog.%20My%20account%20email%20is%3A%20" class="font-bold underline text-amber-800 dark:text-amber-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Email us for Premium</a></p>
+                    </div>
+                </div>
                 <div id="dream-result-area" class="text-sm text-slate-700 dark:text-slate-300"></div>
             </div>
         </div>
@@ -1044,6 +1051,16 @@
             incrementAIUsage() {
                 const key = this.currentUser ? `ai_uses_${this.currentUser.uid}` : 'ai_uses_guest';
                 localStorage.setItem(key, this.getAIUsageCount() + 1);
+            }
+
+            getDreamUsageCount() {
+                const key = this.currentUser ? `dream_uses_${this.currentUser.uid}` : 'dream_uses_guest';
+                return parseInt(localStorage.getItem(key) || '0', 10);
+            }
+
+            incrementDreamUsage() {
+                const key = this.currentUser ? `dream_uses_${this.currentUser.uid}` : 'dream_uses_guest';
+                localStorage.setItem(key, this.getDreamUsageCount() + 1);
             }
 
             loadUserFlags(uid) {
@@ -2074,6 +2091,22 @@
                     resArea.innerHTML = `<p class="text-rose-500 text-xs font-semibold">Please describe your dream first.</p>`;
                     return;
                 }
+
+                if (this.isBanned) {
+                    this.showToast('Your account has been restricted.');
+                    return;
+                }
+
+                if (!this.isPremium && this.getDreamUsageCount() >= 2) {
+                    const limitMsg = document.getElementById('dream-limit-msg');
+                    const userEmail = this.currentUser ? this.currentUser.email : '';
+                    const mailBody = `Hi, I'd like to get premium access on OmenLog. My account email is: ${userEmail}`;
+                    const mailLink = limitMsg.querySelector('a');
+                    if (mailLink) mailLink.href = `mailto:osrg@osrg.lol?subject=OmenLog%20Premium%20Request&body=${encodeURIComponent(mailBody)}`;
+                    limitMsg.classList.remove('hidden');
+                    return;
+                }
+
                 const originalBtnText = btn ? btn.innerHTML : 'Decode Dream';
                 if (btn) {
                     btn.disabled = true;
@@ -2156,6 +2189,7 @@
                             ` : ''}
                         </div>
                     `;
+                    this.incrementDreamUsage();
                     posthog.capture('dream_decoded', { dream: val });
                 } catch (err) {
                     console.error('Dream interpretation error:', err);

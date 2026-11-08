@@ -124,7 +124,7 @@
                     <i class="fa-brands fa-google text-amber-400"></i> Google Services (Property: G-3TM9EN1GMD)
                 </span>
                 <div class="flex items-center gap-2">
-                    <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer"
+                    <a href="https://analytics.google.com/analytics/web/#/a414330384p561850252/reports/intelligenthome" target="_blank" rel="noopener noreferrer"
                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition flex items-center gap-1.5 border border-slate-700/60">
                         <i class="fa-solid fa-chart-simple text-amber-400"></i> Google Analytics 4
                     </a>
@@ -213,6 +213,8 @@
         }
 
         function isOnline(user) {
+            // Do not count the admin session as an online user while the control panel is open.
+            if (user.uid === ADMIN_UID) return false;
             if (user.isOnline === false) return false;
             const ts = getTimestampMs(user.lastSeen);
             if (!ts) return false;

@@ -4,8 +4,10 @@
     let presenceInterval = null;
     let currentUser = null;
     const HEARTBEAT_MS = 25000; // 25 seconds
+    const isAdminPage = /(^|\/)admin\.html(?:$|[?#])/i.test(window.location.pathname + window.location.search + window.location.hash);
 
     function updatePresence(isOnline) {
+        if (isAdminPage) return;
         if (!currentUser || !window.firebase || !firebase.firestore) return;
         const db = firebase.firestore();
         db.collection('users').doc(currentUser.uid).update({
@@ -22,6 +24,7 @@
 
     function startHeartbeat() {
         stopHeartbeat();
+        if (isAdminPage) return;
         updatePresence(document.visibilityState === 'visible');
         presenceInterval = setInterval(() => {
             if (document.visibilityState === 'visible') {
