@@ -25,6 +25,7 @@ OmenLog is a web app for exploring folklore, superstitions, and everyday omens. 
 - `chat.html` - Community mystical discussions and chat.
 - `admin.html` - Real-time admin control panel & PostHog monitoring hub.
 - `banned.html` - Banned user landing page.
+- `scenarios.json` - Comprehensive catalog of folklore scenarios, categories, descriptions, and tags.
 - `api/decode.js` - Secure Vercel serverless endpoint for Gemini/OpenRouter AI decoding with PostHog telemetry.
 - `firestore.rules` - Security rules for private user diary data.
 - `firebase.json` - Firebase CLI configuration.

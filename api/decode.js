@@ -1,6 +1,49 @@
 const { randomUUID } = require('crypto');
+const path = require('path');
+const fs = require('fs');
 
-const SYSTEM_PROMPT = `You are a mystical folklore expert. Return only a valid JSON object without markdown code fences with these keys: title (short scenario title), category (one of: Nature & Animals, Body Signs, Everyday Objects, Cosmic & Signs), icon (a Font Awesome icon class like fa-feather, fa-star, or fa-key), meaning (short mystic meaning phrase), origin (folklore origin), description (detailed paragraph explaining the superstition and meaning), culturalNote (fun remedy or cultural tip).`;
+let scenariosCatalog = [];
+try {
+    const raw = fs.readFileSync(path.join(__dirname, '..', 'scenarios.json'), 'utf8');
+    scenariosCatalog = JSON.parse(raw);
+} catch (e) {
+    console.error('Failed to load scenarios.json:', e);
+}
+
+const scenarioCatalogSummary = scenariosCatalog.map(s => `#${s.id}: "${s.title}" (${s.category} - ${s.meaning})`).join('\n');
+
+const SCENARIO_SYSTEM_PROMPT = `You are a mystical folklore expert for OmenLog.
+Decode the user's real-life scenario into a superstition, omen, or folklore interpretation.
+Compare it against our existing scenario catalog to find the most similar/related omen:
+${scenarioCatalogSummary}
+
+Return ONLY a valid JSON object without markdown code fences with these exact keys:
+- title: (short scenario title, max 50 chars)
+- category: (one of: "Nature & Animals", "Body Signs", "Everyday Objects", "Cosmic & Signs")
+- icon: (a Font Awesome solid icon class like "fa-feather", "fa-dove", "fa-cat", "fa-wand-magic-sparkles", "fa-hand", "fa-eye", "fa-seedling", "fa-compass", "fa-clock", "fa-sparkles")
+- meaning: (short mystic meaning phrase, e.g. "Financial Windfall & Extreme Luck")
+- origin: (folklore origin, e.g. "European & Maritime Folklore")
+- description: (detailed paragraph explaining the superstition and omen meaning)
+- culturalNote: (fun remedy, cultural note, or counter-curse)
+- similarScenario: (object with: "id" (number id from the catalog, e.g. 1), "title" (the title of that catalog scenario), "reason" (short 1-sentence explanation of why it is similar or related to the user's omen))
+- suggestedPage: (object with: "url" (one of: "personality.html", "chat.html", "index.html#tarot-section", "index.html#compatibility-section"), "label" (user-friendly button text like "Discover your Mystic Personality" or "Explore Tarot Spread"), "reason" (brief sentence why they should check it out))
+`;
+
+const DREAM_SYSTEM_PROMPT = `You are a mystical dream oracle and Jungian dream interpreter for OmenLog.
+Analyze the user's dream to uncover its hidden omen, archetypal symbolism, and waking-life meaning.
+Compare it against our existing scenario catalog to find if a waking omen mirrors their dream:
+${scenarioCatalogSummary}
+
+Return ONLY a valid JSON object without markdown code fences with these exact keys:
+- title: (poetic, evocative dream title, e.g. "Dream of the Golden Serpent")
+- archetype: (core archetypal motif, e.g. "The Shadow / Rebirth / Celestial Journey")
+- omenMeaning: (concise statement of the dream's prophetic omen or waking sign)
+- interpretation: (detailed 2-paragraph mystical & psychological interpretation explaining key symbols)
+- wakingGuidance: (practical advice on how to navigate this energy in waking life)
+- auspiciousSign: (a physical omen or sign to watch for in waking life this week)
+- similarScenario: (object with: "id" (number id from catalog, e.g. 8), "title" (the title of that catalog scenario), "reason" (short explanation connecting the dream to this waking omen))
+- suggestedPage: (object with: "url" (one of: "personality.html", "chat.html", "index.html#tarot-section"), "label" (e.g. "Consult the Tarot on This Dream" or "Explore your Mystic Personality"), "reason" (brief connection to the dream))
+`;
 
 function sendJson(response, status, body) {
     response.status(status).setHeader('Content-Type', 'application/json').end(JSON.stringify(body));
@@ -97,20 +140,31 @@ module.exports = async function handler(request, response) {
         return sendJson(response, 503, { error: 'AI decoding is not configured on the server.' });
     }
 
-    const scenario = typeof request.body?.scenario === 'string'
-        ? request.body.scenario.trim()
-        : '';
-    if (!scenario || scenario.length > 500) {
-        return sendJson(response, 400, { error: 'Enter a scenario between 1 and 500 characters.' });
+    const isDream = request.body?.type === 'dream';
+    const inputText = isDream
+        ? (typeof request.body?.dream === 'string' ? request.body.dream.trim() : typeof request.body?.scenario === 'string' ? request.body.scenario.trim() : '')
+        : (typeof request.body?.scenario === 'string' ? request.body.scenario.trim() : '');
+
+    if (!inputText || inputText.length > 1000) {
+        return sendJson(response, 400, {
+            error: isDream
+                ? 'Enter a dream description between 1 and 1000 characters.'
+                : 'Enter a scenario between 1 and 500 characters.'
+        });
     }
 
     const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
     const apiUrl = 'https://openrouter.ai/api/v1/chat/completions';
+    const systemPrompt = isDream ? DREAM_SYSTEM_PROMPT : SCENARIO_SYSTEM_PROMPT;
+    const userPrompt = isDream
+        ? `Interpret this dream, its symbols, archetypes, and hidden omen: "${inputText}"`
+        : `Decode this scenario into a superstition/omen: "${inputText}"`;
+
     const payload = {
         model,
         messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: `Decode this scenario into a superstition/omen: "${scenario}"` }
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
         ],
         response_format: { type: 'json_object' },
         temperature: 0.7
@@ -123,6 +177,7 @@ module.exports = async function handler(request, response) {
         : null;
     const traceId = randomUUID();
     const startedAt = Date.now();
+    const spanName = isDream ? 'decode_dream' : 'decode_omen';
 
     try {
         const upstream = await fetch(apiUrl, {
@@ -140,7 +195,7 @@ module.exports = async function handler(request, response) {
         const generationProperties = {
             $ai_trace_id: traceId,
             $ai_session_id: null,
-            $ai_span_name: 'decode_omen',
+            $ai_span_name: spanName,
             $ai_model: resolvedModel,
             $ai_provider: getModelProvider(resolvedModel),
             $ai_input: payload.messages,
@@ -156,14 +211,14 @@ module.exports = async function handler(request, response) {
                 ...generationProperties,
                 $ai_is_error: true
             });
-            emitPosthogLog(posthogLogs, 'ERROR', 'AI omen decode request completed with upstream failure', {
+            emitPosthogLog(posthogLogs, 'ERROR', `AI ${spanName} request completed with upstream failure`, {
                 outcome: 'upstream_error',
                 upstream_status: upstream.status,
                 model: resolvedModel,
                 duration_ms: Date.now() - startedAt
             });
             console.error('OpenRouter API error:', upstream.status, result.error?.message || 'Unknown error');
-            return sendJson(response, 502, { error: 'The AI service could not decode that scenario.' });
+            return sendJson(response, 502, { error: isDream ? 'The AI service could not interpret your dream right now.' : 'The AI service could not decode that scenario.' });
         }
 
         const text = result.choices?.[0]?.message?.content;
@@ -172,7 +227,7 @@ module.exports = async function handler(request, response) {
                 ...generationProperties,
                 $ai_is_error: true
             });
-            emitPosthogLog(posthogLogs, 'ERROR', 'AI omen decode request completed with empty response', {
+            emitPosthogLog(posthogLogs, 'ERROR', `AI ${spanName} request completed with empty response`, {
                 outcome: 'empty_response',
                 upstream_status: upstream.status,
                 model: resolvedModel,
@@ -186,18 +241,18 @@ module.exports = async function handler(request, response) {
             ...generationProperties,
             $ai_output_choices: [{ role: 'assistant', content: text.trim() }]
         });
-        emitPosthogLog(posthogLogs, 'INFO', 'AI omen decode request completed', {
+        emitPosthogLog(posthogLogs, 'INFO', `AI ${spanName} request completed`, {
             outcome: 'success',
             upstream_status: upstream.status,
             model: resolvedModel,
             duration_ms: Date.now() - startedAt
         });
-        return sendJson(response, 200, { text: text.trim() });
+        return sendJson(response, 200, { text: text.trim(), type: isDream ? 'dream' : 'scenario' });
     } catch (error) {
         captureGeneration(posthog, distinctId, {
             $ai_trace_id: traceId,
             $ai_session_id: null,
-            $ai_span_name: 'decode_omen',
+            $ai_span_name: spanName,
             $ai_model: model,
             $ai_provider: getModelProvider(model),
             $ai_input: payload.messages,
@@ -205,7 +260,7 @@ module.exports = async function handler(request, response) {
             $ai_temperature: payload.temperature,
             $ai_is_error: true
         });
-        emitPosthogLog(posthogLogs, 'ERROR', 'AI omen decode request completed with request failure', {
+        emitPosthogLog(posthogLogs, 'ERROR', `AI ${spanName} request completed with request failure`, {
             outcome: 'request_error',
             model,
             duration_ms: Date.now() - startedAt,
