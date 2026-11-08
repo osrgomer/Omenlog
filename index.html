@@ -247,7 +247,7 @@
 
             <!-- User Auth Profile Button -->
             <button onclick="app.openProfile()" id="auth-btn" class="flex items-center space-x-2 px-3 sm:px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-medium text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition border border-indigo-200 dark:border-indigo-800/50">
-                <i class="fa-solid fa-user-circle text-sm"></i>
+                <span id="auth-btn-avatar" class="w-6 h-6 rounded-full flex items-center justify-center overflow-hidden"><i class="fa-solid fa-user-circle text-sm"></i></span>
                 <span id="auth-btn-text" class="max-w-[80px] sm:max-w-none truncate">Sign In</span>
             </button>
 
@@ -1601,12 +1601,33 @@
                 window.location.href = this.authMode === 'register' ? 'register.html' : 'login.html';
             }
 
-            updateAuthUI() {
+            async updateAuthUI() {
                 const btnText = document.getElementById('auth-btn-text');
+                const avatar = document.getElementById('auth-btn-avatar');
                 if (this.currentUser) {
                     btnText.textContent = this.currentUser.displayName || this.currentUser.email;
+                    let photoUrl = this.currentUser.photoURL || '';
+                    const uid = this.currentUser.uid;
+                    try {
+                        const profile = await firestore.collection('users').doc(uid).get();
+                        photoUrl = profile.data()?.photoURL || photoUrl;
+                    } catch (error) {
+                        console.warn('Unable to load profile picture:', error);
+                    }
+                    if (!this.currentUser || this.currentUser.uid !== uid) return;
+                    avatar.replaceChildren();
+                    if (photoUrl) {
+                        const image = document.createElement('img');
+                        image.src = photoUrl;
+                        image.alt = '';
+                        image.className = 'w-full h-full object-cover';
+                        avatar.appendChild(image);
+                    } else {
+                        avatar.innerHTML = '<i class="fa-solid fa-user-circle text-sm"></i>';
+                    }
                 } else {
                     btnText.textContent = 'Sign In';
+                    avatar.innerHTML = '<i class="fa-solid fa-user-circle text-sm"></i>';
                 }
             }
 
