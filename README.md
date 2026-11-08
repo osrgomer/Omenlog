@@ -11,6 +11,7 @@ OmenLog is a web app for exploring folklore, superstitions, and everyday omens. 
 - Sign in and out with persistent sessions.
 - Save, view, and delete personal diary entries.
 - Store diary data securely in Cloud Firestore.
+- Real-time analytics, session replays, and telemetry with PostHog.
 - Light and dark themes.
 - Responsive desktop and mobile layout.
 
@@ -20,7 +21,11 @@ OmenLog is a web app for exploring folklore, superstitions, and everyday omens. 
 - `login.html` - Firebase email/password sign-in page.
 - `register.html` - Firebase account registration page.
 - `profile.html` - Authenticated profile and account settings page.
-- `api/decode.js` - Secure Vercel serverless endpoint for Gemini AI decoding.
+- `personality.html` - Mystical personality test & profile results.
+- `chat.html` - Community mystical discussions and chat.
+- `admin.html` - Real-time admin control panel & PostHog monitoring hub.
+- `banned.html` - Banned user landing page.
+- `api/decode.js` - Secure Vercel serverless endpoint for Gemini/OpenRouter AI decoding with PostHog telemetry.
 - `firestore.rules` - Security rules for private user diary data.
 - `firebase.json` - Firebase CLI configuration.
 - `.firebaserc` - Default Firebase project configuration.
@@ -88,6 +93,43 @@ OPENROUTER_API_KEY=your-key-here
 ```
 
 `.env` files are ignored by Git.
+
+## PostHog Analytics & Telemetry
+
+OmenLog integrates **[PostHog](https://posthog.com)** for comprehensive product analytics, session replays, and AI telemetry.
+
+### Configuration
+
+- **PostHog Cloud Host:** EU Cloud (`https://eu.i.posthog.com`)
+- **Project API Key:** `phc_yAdEGEPxyqfoN9WBd6Qju74qMZ8EcebbT5JKRYSGGVLW`
+
+### Frontend tracking
+
+All public and authenticated pages (`index.html`, `login.html`, `register.html`, `profile.html`, `personality.html`, `chat.html`, `admin.html`, `banned.html`) include the PostHog web snippet.
+
+Key events captured:
+- `user_signed_in` - User authenticated with email/password.
+- `user_registered` - New user created an account.
+- `ai_decode` - Scenario submitted to AI omen decoder (tracks scenario and premium status).
+- `diary_entry_saved` - Omen added to user's personal diary.
+- `tab_switched` - Navigation between categories/tabs.
+- `banned_page_viewed` - User hit the ban screen.
+- `admin_toggle_premium` / `admin_toggle_ban` - Admin permission audit log.
+
+### Backend AI Telemetry
+
+The `/api/decode` serverless endpoint reports execution metrics, token counts, and latency to PostHog using `posthog-node` and OpenTelemetry:
+- Tracks `$ai_generation` events with model name, latency, prompt tokens, and completion tokens.
+- Exports structured logs for successes and upstream failures.
+- Optional Vercel environment variables: `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` (defaults to EU Cloud).
+
+### Admin Panel & Live Monitoring
+
+The admin panel (`admin.html`) provides:
+- Live guest & visitor traffic insights via PostHog Web Analytics (`https://eu.posthog.com/web-analytics`).
+- Real-time event streams (`https://eu.posthog.com/events`).
+- Session replays to watch full visitor interactions (`https://eu.posthog.com/replay`).
+- Instant deep-links to specific user profiles and activity timelines in PostHog (`https://eu.posthog.com/person/{uid}`).
 
 ## Search Console reports
 

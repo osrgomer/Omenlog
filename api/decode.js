@@ -7,8 +7,8 @@ function sendJson(response, status, body) {
 }
 
 function createPosthogClient() {
-    const projectToken = process.env.POSTHOG_PROJECT_TOKEN;
-    const host = process.env.POSTHOG_HOST;
+    const projectToken = process.env.POSTHOG_PROJECT_TOKEN || 'phc_yAdEGEPxyqfoN9WBd6Qju74qMZ8EcebbT5JKRYSGGVLW';
+    const host = process.env.POSTHOG_HOST || 'https://eu.i.posthog.com';
     const missingVariable = !projectToken ? 'POSTHOG_PROJECT_TOKEN' : !host ? 'POSTHOG_HOST' : null;
 
     if (missingVariable) {
@@ -41,8 +41,8 @@ function captureGeneration(posthog, distinctId, properties) {
 }
 
 function createPosthogLogger() {
-    const projectToken = process.env.POSTHOG_PROJECT_TOKEN;
-    const host = process.env.POSTHOG_HOST;
+    const projectToken = process.env.POSTHOG_PROJECT_TOKEN || 'phc_yAdEGEPxyqfoN9WBd6Qju74qMZ8EcebbT5JKRYSGGVLW';
+    const host = process.env.POSTHOG_HOST || 'https://eu.i.posthog.com';
     const missingVariable = !projectToken ? 'POSTHOG_PROJECT_TOKEN' : !host ? 'POSTHOG_HOST' : null;
 
     if (missingVariable) {
