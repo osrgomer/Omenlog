@@ -24,6 +24,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta name="google-site-verification" content="u_gLbfQP7uoEWfLJPebqmCU79BLgX_JQvCMlXGn7AYE">
     <meta name="application-name" content="OmenLog">
+    <meta name="author" content="OmenLog">
     <meta name="description" content="OmenLog helps you explore folklore, decode everyday omens, discover mystical meanings, draw tarot, and keep a personal omen diary.">
     <link rel="canonical" href="https://omenlog.vercel.app/">
     <meta property="og:type" content="website">
@@ -41,8 +42,11 @@
             {
                 "@context": "https://schema.org",
                 "@type": "WebSite",
+                "@id": "https://omenlog.vercel.app/#website",
                 "name": "OmenLog",
+                "alternateName": ["OmenLog Mystical Meanings", "OmenLog Mystic Life"],
                 "url": "https://omenlog.vercel.app/",
+                "publisher": { "@id": "https://omenlog.vercel.app/#organization" },
                 "potentialAction": {
                     "@type": "SearchAction",
                     "target": "https://omenlog.vercel.app/?q={search_term_string}",
@@ -51,7 +55,16 @@
             },
             {
                 "@context": "https://schema.org",
+                "@type": "Organization",
+                "@id": "https://omenlog.vercel.app/#organization",
+                "name": "OmenLog",
+                "url": "https://omenlog.vercel.app/",
+                "logo": "https://omenlog.vercel.app/favicon.svg"
+            },
+            {
+                "@context": "https://schema.org",
                 "@type": "WebApplication",
+                "@id": "https://omenlog.vercel.app/#application",
                 "name": "OmenLog",
                 "url": "https://omenlog.vercel.app/",
                 "description": "Explore folklore, decode everyday omens, draw tarot, and keep a personal omen diary with OmenLog.",

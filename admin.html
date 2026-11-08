@@ -74,8 +74,9 @@
                 <p id="stat-total" class="text-2xl font-bold text-white">—</p>
             </div>
             <div class="glass rounded-2xl p-4 space-y-1">
-                <p class="text-xs text-slate-400 uppercase tracking-wider">Online now</p>
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Online now (incl. guests)</p>
                 <p id="stat-online" class="text-2xl font-bold text-emerald-400">—</p>
+                <p id="stat-online-breakdown" class="text-[11px] text-slate-500">— members / — guests</p>
             </div>
             <div class="glass rounded-2xl p-4 space-y-1">
                 <p class="text-xs text-slate-400 uppercase tracking-wider">Premium</p>
@@ -178,6 +179,7 @@
         const ONLINE_THRESHOLD_MS = 75 * 1000; // 75 seconds (heartbeat pings every 25s)
 
         let allUsers = [];
+        let guestVisitors = [];
         let currentFilter = 'all';
 
         firebase.auth().onAuthStateChanged(async user => {
@@ -202,6 +204,10 @@
                 updateStats();
                 renderUsers();
             });
+            db.collection('guestPresence').onSnapshot(snap => {
+                guestVisitors = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                updateStats();
+            });
         }
 
         function getTimestampMs(val) {
@@ -221,6 +227,13 @@
             return (Date.now() - ts) < ONLINE_THRESHOLD_MS;
         }
 
+        function isGuestOnline(visitor) {
+            if (visitor.isOnline === false) return false;
+            const ts = getTimestampMs(visitor.lastSeen);
+            if (!ts) return false;
+            return (Date.now() - ts) < ONLINE_THRESHOLD_MS;
+        }
+
         function formatLastSeen(val) {
             const ts = getTimestampMs(val);
             if (!ts) return 'Never';
@@ -233,7 +246,11 @@
 
         function updateStats() {
             document.getElementById('stat-total').textContent = allUsers.length;
-            document.getElementById('stat-online').textContent = allUsers.filter(isOnline).length;
+            const onlineMembers = allUsers.filter(isOnline).length;
+            const onlineGuests = guestVisitors.filter(isGuestOnline).length;
+            document.getElementById('stat-online').textContent = onlineMembers + onlineGuests;
+            const breakdown = document.getElementById('stat-online-breakdown');
+            if (breakdown) breakdown.textContent = `${onlineMembers} member${onlineMembers === 1 ? '' : 's'} / ${onlineGuests} guest${onlineGuests === 1 ? '' : 's'}`;
             document.getElementById('stat-premium').textContent = allUsers.filter(u => u.premium).length;
             document.getElementById('stat-banned').textContent = allUsers.filter(u => u.banned).length;
         }
