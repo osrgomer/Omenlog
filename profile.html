@@ -23,6 +23,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
     <script src="presence.js"></script>
     <script>
         firebase.initializeApp({
@@ -35,6 +36,7 @@
             measurementId: "G-3TM9EN1GMD"
         });
         const firestore = firebase.firestore();
+        const storage = firebase.storage();
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <script>tailwind.config = { darkMode: 'class' };</script>
@@ -130,6 +132,15 @@
         <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 dark:border-slate-800">
             <h2 class="heading-font text-xl font-bold mb-5">Profile settings</h2>
             <form id="profile-form" class="space-y-4">
+                <div class="flex items-center gap-4 p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900">
+                    <div id="upload-avatar-preview" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-md flex-shrink-0">U</div>
+                    <div class="min-w-0">
+                        <label for="profile-photo" class="block text-sm font-semibold text-indigo-700 dark:text-indigo-300">Profile picture</label>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">JPG, PNG, GIF, or WebP up to 2 MB.</p>
+                        <input id="profile-photo" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-indigo-700">
+                        <p id="photo-upload-status" class="hidden text-xs mt-1"></p>
+                    </div>
+                </div>
                 <div>
                     <label for="name" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Name / Mystic title</label>
                     <input id="name" required class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -183,6 +194,7 @@
         let profileTarot = null;
         let profilePersonality = null;
         let profileGender = 'Prefer not to say';
+        let profilePhotoUrl = '';
 
         const themeToggle = document.getElementById('theme-toggle');
         themeToggle.addEventListener('click', window.toggleOmenTheme);
@@ -192,12 +204,26 @@
             message.className = `text-sm ${success ? 'text-emerald-500' : 'text-rose-500'}`;
         }
 
+        function renderAvatar(element, photoUrl, fallback) {
+            element.textContent = '';
+            if (photoUrl) {
+                const image = document.createElement('img');
+                image.src = photoUrl;
+                image.alt = 'Profile picture';
+                image.className = 'w-full h-full object-cover rounded-2xl';
+                element.appendChild(image);
+            } else {
+                element.textContent = fallback;
+            }
+        }
+
         async function loadProfile(user) {
             currentUser = user;
             const snapshot = await firestore.collection('users').doc(user.uid).get();
             const profile = snapshot.exists ? snapshot.data() : {};
             profileBio = typeof profile.bio === 'string' ? profile.bio : '';
             profileGender = profile.gender || 'Prefer not to say';
+            profilePhotoUrl = profile.photoURL || user.photoURL || '';
             profileTarot = profile.tarotCard || null;
             profilePersonality = profile.personalityType ? {
                 type: profile.personalityType,
@@ -208,7 +234,9 @@
             document.getElementById('profile-name').textContent = displayName;
             document.getElementById('profile-email').textContent = user.email;
             document.getElementById('profile-bio').textContent = profileBio || 'Seeking cosmic synchronicity and decoding everyday omens.';
-            document.getElementById('profile-avatar').textContent = displayName.charAt(0).toUpperCase();
+            const fallbackAvatar = displayName.charAt(0).toUpperCase();
+            renderAvatar(document.getElementById('profile-avatar'), profilePhotoUrl, fallbackAvatar);
+            renderAvatar(document.getElementById('upload-avatar-preview'), profilePhotoUrl, fallbackAvatar);
             document.getElementById('name').value = user.displayName || '';
             document.getElementById('email').value = user.email || '';
             document.getElementById('bio').value = profileBio;
@@ -268,6 +296,7 @@
                     gender,
                     showTarot,
                     showPersonality,
+                    photoURL: profilePhotoUrl,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true });
                 document.getElementById('password').value = '';
@@ -284,6 +313,42 @@
             }
         });
 
+        document.getElementById('profile-photo').addEventListener('change', async event => {
+            const file = event.target.files?.[0];
+            const status = document.getElementById('photo-upload-status');
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showMessage('Please choose an image file.');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showMessage('Profile pictures must be 2 MB or smaller.');
+                event.target.value = '';
+                return;
+            }
+            status.textContent = 'Uploading picture...';
+            status.className = 'text-xs mt-1 text-indigo-500';
+            status.classList.remove('hidden');
+            try {
+                const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+                const upload = storage.ref(`profile-pics/${currentUser.uid}.${extension}`);
+                await upload.put(file, { contentType: file.type, cacheControl: 'public,max-age=3600' });
+                profilePhotoUrl = await upload.getDownloadURL();
+                await currentUser.updateProfile({ photoURL: profilePhotoUrl });
+                await firestore.collection('users').doc(currentUser.uid).set({ photoURL: profilePhotoUrl }, { merge: true });
+                const fallbackAvatar = (document.getElementById('name').value.trim() || currentUser.email.split('@')[0]).charAt(0).toUpperCase();
+                renderAvatar(document.getElementById('profile-avatar'), profilePhotoUrl, fallbackAvatar);
+                renderAvatar(document.getElementById('upload-avatar-preview'), profilePhotoUrl, fallbackAvatar);
+                status.textContent = 'Profile picture uploaded.';
+                status.className = 'text-xs mt-1 text-emerald-500';
+            } catch (error) {
+                console.error('Profile picture upload failed:', error);
+                status.textContent = 'Upload failed. Please try again.';
+                status.className = 'text-xs mt-1 text-rose-500';
+            }
+        });
+
         document.getElementById('logout').addEventListener('click', async () => {
             await firebase.auth().signOut();
             window.location.href = 'index.html';
@@ -295,7 +360,7 @@
             const bio = document.getElementById('bio').value.trim() || 'Mystic seeker exploring omens.';
             const gender = document.getElementById('gender').value || 'Prefer not to say';
             const count = document.getElementById('diary-count').textContent;
-            document.getElementById('preview-avatar').textContent = displayName.charAt(0).toUpperCase();
+            renderAvatar(document.getElementById('preview-avatar'), profilePhotoUrl, displayName.charAt(0).toUpperCase());
             document.getElementById('preview-name').textContent = displayName;
             document.getElementById('preview-gender').textContent = `Gender: ${gender}`;
             document.getElementById('preview-count').textContent = `${count} logged omen${count === '1' ? '' : 's'}`;
