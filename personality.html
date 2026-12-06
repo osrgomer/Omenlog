@@ -60,9 +60,23 @@
 
         <section id="quiz-panel" class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 dark:border-slate-800">
             <div class="mb-6">
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Mystic personality</span>
-                <h1 class="heading-font text-3xl font-bold mt-1">Discover your omen type</h1>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Answer instinctively. Your result shapes the Mystic Life simulation.</p>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Mystic Life · Your Omen Quest</span>
+                <h1 class="heading-font text-3xl font-bold mt-1">Discover your Mystic Type</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Answer instinctively, then guide a life from the beginning onward. Your choices shape relationships, work, wellbeing, and the story you leave behind.</p>
+                <div class="grid grid-cols-3 gap-2 mt-5">
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 p-3 text-center">
+                        <i class="fa-solid fa-list-check text-indigo-500"></i>
+                        <p class="mt-2 text-[11px] font-semibold">Make choices</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 p-3 text-center">
+                        <i class="fa-solid fa-chart-simple text-amber-500"></i>
+                        <p class="mt-2 text-[11px] font-semibold">See what changes</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 p-3 text-center">
+                        <i class="fa-solid fa-book-open text-purple-500"></i>
+                        <p class="mt-2 text-[11px] font-semibold">Build your story</p>
+                    </div>
+                </div>
             </div>
             <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
                 <span id="question-number">Question 1 of 10</span>
@@ -155,10 +169,12 @@
         }
 
         async function finishQuiz() {
-            const type = ['E/I', 'S/N', 'T/F', 'J/P'].map(pair => {
-                const [first, second] = pair.split('/');
-                const values = Object.values(answers);
-                return values.includes(first) ? first : second;
+            const type = [[0, 4, 8], [1, 5], [2, 6], [3, 7]].map(questionIndices => {
+                const [first, second] = questions[questionIndices[0]][1].map(([value]) => value);
+                const dimensionAnswers = questionIndices.map(index => answers[index]);
+                const firstCount = dimensionAnswers.filter(answer => answer === first).length;
+                const secondCount = dimensionAnswers.filter(answer => answer === second).length;
+                return firstCount === secondCount ? dimensionAnswers[0] : firstCount > secondCount ? first : second;
             }).join('');
             const variant = answers[9] === 'A' ? 'A' : 'T';
             const fullType = `${type}-${variant}`;
@@ -609,17 +625,20 @@
             return actions.length ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-6">${actions.join('')}</div>` : '<p class="text-xs text-center text-slate-500 dark:text-slate-400 mt-6">You are still growing. Age up to unlock new life choices.</p>';
         }
 
+        function calculateAnnualExpenses(age) {
+            const livingExpenses = age >= 18 ? Math.min(400, 100 + Math.floor(age / 10) * 25) : 0;
+            return livingExpenses + (activeGame.lifestyle.car ? activeGame.lifestyle.carMaintenance : 0);
+        }
+
         function ageUp() {
             if (activeGame.age >= 80) {
                 finishLife();
                 return;
             }
             activeGame.age += 1;
-            activeGame.finances.expenses = activeGame.age >= 18 ? Math.min(400, 100 + Math.floor(activeGame.age / 10) * 25) : 0;
-            if (activeGame.lifestyle.car) {
-                activeGame.finances.expenses += activeGame.lifestyle.carMaintenance;
-            }
-            const annualChange = activeGame.career.income - activeGame.finances.expenses;
+            activeGame.finances.expenses = calculateAnnualExpenses(activeGame.age);
+            const annualIncome = activeGame.legal.incarcerated ? 0 : activeGame.career.income;
+            const annualChange = annualIncome - activeGame.finances.expenses;
             activeGame.finances.balance = Math.max(0, activeGame.finances.balance + annualChange);
             if (activeGame.legal.incarcerated) {
                 activeGame.legal.incarcerated -= 1;
@@ -632,19 +651,19 @@
             activeGame.stats.money = Math.max(0, Math.min(10, activeGame.stats.money + Math.sign(annualChange)));
             activeGame.stats.health = Math.max(0, Math.min(10, activeGame.stats.health + (Math.random() < 0.18 ? -1 : 0)));
             activeGame.stats.happiness = Math.max(0, Math.min(10, activeGame.stats.happiness + (Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0)));
-            const available = lifeEvents.filter(event =>
+            const ageAppropriateEvents = lifeEvents.filter(event =>
                 activeGame.age >= event.minAge &&
-                activeGame.age <= event.maxAge &&
-                event.id !== activeGame.lastEventId
+                activeGame.age <= event.maxAge
             );
-            const eventPool = available.length > 0 ? available : lifeEvents.filter(event => event.id !== activeGame.lastEventId);
+            const available = ageAppropriateEvents.filter(event => event.id !== activeGame.lastEventId);
+            const eventPool = available.length > 0 ? available : ageAppropriateEvents;
             activeGame.currentEvent = eventPool[Math.floor(Math.random() * eventPool.length)];
             activeGame.lastEventId = activeGame.currentEvent.id;
             renderGameRound();
         }
 
         function takeAction(action) {
-            const minimumAge = { work: 13, 'career-market': 16, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, 'prison-routine': 18, 'prison-dating': 18, 'conjugal-visit': 18, parole: 18 };
+            const minimumAge = { work: 13, 'career-market': 16, date: 16, 'dating-app': 18, shop: 18, 'car-shop': 18, hookup: 18, 'booty-call': 18, crime: 18, casual: 18, support: 16, breakup: 16, propose: 18, marry: 18, divorce: 18, court: 18, hearing: 18, 'prison-routine': 18, 'prison-dating': 18, 'conjugal-visit': 18, parole: 18 };
             if (activeGame.age < minimumAge[action]) {
                 return;
             }
@@ -690,7 +709,7 @@
                 ];
                 const nextJob = jobs[Math.min(jobs.length - 1, Math.floor(activeGame.age / 20))];
                 activeGame.career = { title: nextJob[0], income: nextJob[1] };
-                activeGame.finances.expenses = Math.min(400, 100 + Math.floor(activeGame.age / 10) * 25) + (activeGame.lifestyle.car ? activeGame.lifestyle.carMaintenance : 0);
+                activeGame.finances.expenses = calculateAnnualExpenses(activeGame.age);
                 activeGame.stats.money = Math.min(10, activeGame.stats.money + 1);
                 activeGame.traits.responsibility += 1;
                 activeGame.log.push({ id: `work-${activeGame.age}`, age: activeGame.age, category: 'Career', title: 'A Day at Work', choice: `Worked as a ${nextJob[0].toLowerCase()}.` });
@@ -749,8 +768,8 @@
                     renderGameRound();
                     return;
                 }
-                const successChance = Math.max(0.18, arrestChance - activeGame.traits.judgment * 0.02 - activeGame.traits.responsibility * 0.01);
-                if (Math.random() < successChance) {
+                const arrestProbability = Math.max(0.18, arrestChance - activeGame.traits.judgment * 0.02 - activeGame.traits.responsibility * 0.01);
+                if (Math.random() < arrestProbability) {
                     activeGame.legal.wanted = Math.min(3, activeGame.legal.wanted + 1);
                     activeGame.legal.pendingCourt = true;
                     activeGame.legal.charges = crimeName;
@@ -797,7 +816,7 @@
             } else if (action === 'parole') {
                 const granted = activeGame.traits.responsibility + activeGame.traits.patience >= 3 && Math.random() < 0.65;
                 if (granted) {
-                    activeGame.legal.incarcerated = Math.max(0, activeGame.legal.incarcerated - 1);
+                    activeGame.legal.incarcerated = 0;
                     activeGame.legal.wanted = Math.max(0, activeGame.legal.wanted - 1);
                 }
                 activeGame.log.push({ id: `parole-${activeGame.age}`, age: activeGame.age, category: 'Crime', title: granted ? 'Parole Granted' : 'Parole Denied', choice: granted ? 'Earned an early chance to rebuild life under legal conditions.' : 'The parole request was denied; continued serving the sentence.' });
@@ -964,7 +983,7 @@
                 return;
             }
             activeGame.career = { title: selected[0], income: selected[1] };
-            activeGame.finances.expenses = Math.min(400, 100 + Math.floor(activeGame.age / 10) * 25) + (activeGame.lifestyle.car ? activeGame.lifestyle.carMaintenance : 0);
+            activeGame.finances.expenses = calculateAnnualExpenses(activeGame.age);
             activeGame.stats.money = Math.min(10, activeGame.stats.money + 1);
             activeGame.traits.ambition += 1;
             activeGame.traits.responsibility += 1;

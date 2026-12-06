@@ -19,6 +19,9 @@ search-console-oauth-client.json
 # Vercel CLI
 .vercel/
 
+# IntelliJ IDEA
+.idea/
+
 # Temporary files
 *.tmp
 *.temp
