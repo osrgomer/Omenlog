@@ -2,6 +2,8 @@
 
 OmenLog is a web app for exploring folklore, superstitions, and everyday omens. Users can search omen scenarios, combine multiple events, decode custom scenarios, and keep a personal omen diary.
 
+The main application is served from `index.html`.
+
 ## Features
 
 - Explore omen meanings and cultural folklore.
