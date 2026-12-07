@@ -510,6 +510,35 @@
 
     </main>
 
+    <footer class="max-w-7xl mx-auto w-full px-4 pb-6 text-center">
+        <button type="button" onclick="OmenLocation.openSettings()" class="text-xs text-slate-500 underline hover:text-indigo-600 dark:hover:text-indigo-400">Location & privacy settings</button>
+    </footer>
+
+    <!-- Optional approximate location consent -->
+    <div id="location-consent-modal" class="fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="location-consent-title" aria-describedby="location-consent-description">
+        <section class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <i class="fa-solid fa-location-dot"></i>
+                </span>
+                <h2 id="location-consent-title" class="heading-font text-xl font-bold">Use your approximate location?</h2>
+            </div>
+            <p id="location-consent-description" class="text-sm text-slate-600 dark:text-slate-300">
+                Optional: share your location to see folklore relevant to your area and help us understand which regions OmenLog reaches. If you allow it, your device sends coordinates once to <a class="underline" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> to look up your area. We save only your city, region, and country in this browser—not coordinates. Region and country are shared with our analytics provider, and your approximate area is shared with our AI provider only when you use a decoder. You can clear the browser copy any time; this does not delete analytics already collected.
+            </p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Lookup uses <a class="underline" href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OpenStreetMap Nominatim</a>. Geographic data © <a class="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+            </p>
+            <p id="location-consent-status" class="min-h-5 text-xs text-indigo-600 dark:text-indigo-300" role="status" aria-live="polite"></p>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button id="location-consent-decline" type="button" onclick="OmenLocation.decline()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Not now</button>
+                <button id="location-consent-close" type="button" onclick="OmenLocation.closeSettings()" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Close</button>
+                <button id="location-consent-remove" type="button" onclick="OmenLocation.removeLocation()" class="hidden px-4 py-2.5 rounded-xl border border-rose-300 text-rose-700 dark:text-rose-300 text-sm font-semibold">Remove saved location</button>
+                <button id="location-consent-accept" type="button" onclick="OmenLocation.requestLocation()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Allow approximate location</button>
+            </div>
+        </section>
+    </div>
+
     <!-- Omen Detail Modal -->
     <div id="detail-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-8 shadow-2xl relative transform transition-all scale-95 opacity-0 duration-300 my-auto" id="modal-content-box">
@@ -690,6 +719,8 @@
         <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
         <span id="toast-message">Action completed successfully</span>
     </div>
+
+    <script src="location.js"></script>
 
     <!-- JavaScript Application Logic -->
     <script>
@@ -1251,6 +1282,7 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             scenario: promptText,
+                            location: OmenLocation.getContext(),
                             posthogDistinctId: this.currentUser?.uid || anonymousId
                         })
                     });
@@ -1287,7 +1319,7 @@
                         description: parsed.description || 'A freshly uncovered everyday omen decoded by the cosmos.',
                         culturalNote: parsed.culturalNote || 'Keep your mind open to further signs.',
                         similarScenario: parsed.similarScenario || null,
-                        suggestedPage: parsed.suggestedPage || null
+                        suggestedPage: this.getSafeSuggestedPage(parsed.suggestedPage)
                     };
 
                     scenariosData.unshift(newScenario);
@@ -1340,6 +1372,32 @@
                 }
             }
 
+            escapeHtml(value) {
+                return String(value || '').replace(/[&<>"']/g, character => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[character]));
+            }
+
+            getSafeSuggestedPage(page) {
+                const allowedUrls = new Set([
+                    'personality.html',
+                    'index.html#tarot-section',
+                    'index.html#compatibility-section'
+                ]);
+                if (!page || typeof page.url !== 'string' || !allowedUrls.has(page.url)) {
+                    return null;
+                }
+                return {
+                    url: page.url,
+                    label: this.escapeHtml(page.label || 'Explore Related Section'),
+                    reason: this.escapeHtml(page.reason || '')
+                };
+            }
+
             init() {
                 this.applyTheme();
                 this.renderCategories();
@@ -1351,6 +1409,7 @@
                 this.syncUserDiaryStorage();
                 this.renderDiary();
                 this.renderCommunity();
+                OmenLocation.initialize();
 
                 // Open shared scenario from URL query param ?omen=ID
                 const params = new URLSearchParams(window.location.search);
@@ -1554,6 +1613,7 @@
             openModal(id) {
                 const item = scenariosData.find(s => s.id === id);
                 if (!item) return;
+                const suggestedPage = this.getSafeSuggestedPage(item.suggestedPage);
 
                 const modal = document.getElementById('detail-modal');
                 const box = document.getElementById('modal-content-box');
@@ -1601,13 +1661,13 @@
                     </div>
                     ` : ''}
 
-                    ${item.suggestedPage && item.suggestedPage.url ? `
-                    <a href="${item.suggestedPage.url}" class="p-3 rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-transparent border border-purple-200 dark:border-purple-800 hover:border-purple-500 text-xs transition flex items-center justify-between group">
+                    ${suggestedPage ? `
+                    <a href="${suggestedPage.url}" ${suggestedPage.url === 'index.html#tarot-section' ? 'onclick="event.preventDefault(); app.closeModal(); setTimeout(() => app.openTarotModal(), 220);"' : suggestedPage.url === 'index.html#compatibility-section' ? 'onclick="event.preventDefault(); app.closeModal(); setTimeout(() => app.openCompatibilityModal(), 220);"' : ''} class="p-3 rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-transparent border border-purple-200 dark:border-purple-800 hover:border-purple-500 text-xs transition flex items-center justify-between group">
                         <div class="flex items-center space-x-2.5">
                             <i class="fa-solid fa-compass text-purple-600 dark:text-purple-400 text-sm"></i>
                             <div>
-                                <p class="font-bold text-purple-700 dark:text-purple-300">${item.suggestedPage.label || 'Recommended Journey'}</p>
-                                ${item.suggestedPage.reason ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">${item.suggestedPage.reason}</p>` : ''}
+                                <p class="font-bold text-purple-700 dark:text-purple-300">${suggestedPage.label}</p>
+                                ${suggestedPage.reason ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">${suggestedPage.reason}</p>` : ''}
                             </div>
                         </div>
                         <i class="fa-solid fa-arrow-right text-xs text-purple-500 group-hover:translate-x-1 transition"></i>
@@ -2284,6 +2344,7 @@
                         body: JSON.stringify({
                             type: 'dream',
                             dream: val,
+                            location: OmenLocation.getContext(),
                             posthogDistinctId: this.currentUser?.uid || anonymousId
                         })
                     });
@@ -2306,6 +2367,7 @@
                             auspiciousSign: 'Repeating numbers or birds flying overhead.'
                         };
                     }
+                    const suggestedPage = this.getSafeSuggestedPage(parsed.suggestedPage);
 
                     resArea.innerHTML = `
                         <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 space-y-3 mt-3 text-left">
@@ -2341,9 +2403,9 @@
                             </div>
                             ` : ''}
 
-                            ${parsed.suggestedPage ? `
-                            <a href="${parsed.suggestedPage.url}" ${parsed.suggestedPage.url.endsWith('#tarot-section') ? 'onclick="event.preventDefault(); app.closeDreamModal(); setTimeout(() => app.openTarotModal(), 220);"' : ''} class="block text-center py-2 px-3 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition shadow-sm">
-                                ${parsed.suggestedPage.label || 'Explore Related Section'} &rarr;
+                            ${suggestedPage ? `
+                            <a href="${suggestedPage.url}" ${suggestedPage.url === 'index.html#tarot-section' ? 'onclick="event.preventDefault(); app.closeDreamModal(); setTimeout(() => app.openTarotModal(), 220);"' : suggestedPage.url === 'index.html#compatibility-section' ? 'onclick="event.preventDefault(); app.closeDreamModal(); setTimeout(() => app.openCompatibilityModal(), 220);"' : ''} class="block text-center py-2 px-3 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition shadow-sm">
+                                ${suggestedPage.label} &rarr;
                             </a>
                             ` : ''}
                         </div>

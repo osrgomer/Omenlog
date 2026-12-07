@@ -10,6 +10,7 @@ The main application is served from `index.html`.
 - Search and filter omen scenarios.
 - Interpret combinations of multiple omens.
 - Discover a Mystic Type and guide a life through the Omen Quest.
+- Optionally get folklore recommendations for your approximate area.
 - Create an account with Firebase Authentication.
 - Sign in and out with persistent sessions.
 - Save, view, and delete personal diary entries.
@@ -51,6 +52,10 @@ users/{userId}/diary/{entryId}
 ```
 
 The rules only allow an authenticated user to read and write documents under their own user ID.
+
+## Optional location recommendations
+
+The homepage asks before requesting browser location. If allowed, OmenLog sends the coordinates once to OpenStreetMap Nominatim to look up an approximate area, then stores only the resulting city, region, and country in the browser. Region and country are used for reach analytics; the approximate area is sent to the AI decoder only when a decoder is used. Location is optional and can be removed from this browser with the homepage's Location & privacy settings.
 
 To deploy Firestore rules:
 
