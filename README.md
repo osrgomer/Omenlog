@@ -9,6 +9,7 @@ The main application is served from `index.html`.
 - Explore omen meanings and cultural folklore.
 - Search and filter omen scenarios.
 - Interpret combinations of multiple omens.
+- Discover a Mystic Type and guide a life through the Omen Quest.
 - Create an account with Firebase Authentication.
 - Sign in and out with persistent sessions.
 - Save, view, and delete personal diary entries.
