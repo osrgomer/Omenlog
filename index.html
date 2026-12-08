@@ -424,47 +424,39 @@
 
         <!-- TAB 2: SCENARIO CHAINS (COMBOS) VIEW -->
         <div id="view-chains" class="space-y-6 hidden">
-            <div class="rounded-3xl bg-gradient-to-r from-amber-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md border border-white/20 text-amber-300">
-                    <i class="fa-solid fa-link mr-1.5 text-amber-400"></i> Synchronicity Chains
-                </span>
-                <h2 class="heading-font text-2xl sm:text-3xl font-bold tracking-tight mt-2">What if multiple omens happen on the same day?</h2>
-                <p class="text-slate-300 text-sm mt-1">Select two or more events below to decode their combined mystical meaning and whether they amplify or cancel each other out.</p>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 border-l-4 border-l-amber-500 bg-white dark:bg-slate-900 p-5 sm:p-7">
+                <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">Omen combinations</p>
+                <h2 class="heading-font text-2xl sm:text-3xl font-bold mt-2">Two signs, one reading</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 max-w-2xl">Choose two things you noticed and see how their folklore can be read together. These are cultural stories for reflection, not predictions.</p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Selectors -->
-                <div class="glass-panel rounded-3xl p-6 space-y-4 lg:col-span-1 shadow-sm">
-                    <h3 class="font-bold heading-font text-lg">Build Your Omen Chain</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Choose up to 2 distinct events that happened recently:</p>
-                    
+                <div class="glass-panel rounded-2xl p-5 space-y-4 lg:col-span-1">
+                    <h3 class="font-bold heading-font text-lg">Choose two signs</h3>
                     <div class="space-y-3">
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Event</label>
+                            <label for="chain-event-1" class="block text-sm font-medium mb-1">First sign</label>
                             <select id="chain-event-1" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <!-- Populated dynamically -->
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Second Event</label>
+                            <label for="chain-event-2" class="block text-sm font-medium mb-1">Second sign</label>
                             <select id="chain-event-2" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <!-- Populated dynamically -->
                             </select>
                         </div>
                     </div>
 
-                    <button onclick="app.calculateChain()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-md shadow-indigo-500/20">
-                        Interpret Combination
+                    <button onclick="app.calculateChain()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+                        Read them together
                     </button>
                 </div>
 
-                <!-- Combination Results -->
-                <div class="glass-panel rounded-3xl p-6 lg:col-span-2 shadow-sm flex flex-col justify-between">
+                <div class="glass-panel rounded-2xl p-5 lg:col-span-2">
                     <div id="chain-result-content" class="space-y-4">
-                        <div class="text-center py-12 text-slate-400 space-y-3">
-                            <i class="fa-solid fa-wand-magic-sparkles text-3xl"></i>
-                            <p class="text-sm">Select two events on the left and click interpret to reveal your composite destiny.</p>
+                        <div class="py-8 text-slate-500 dark:text-slate-400">
+                            <p class="font-medium">Your reading will appear here.</p>
+                            <p class="text-sm mt-1">Pick two signs, then choose “Read them together.”</p>
                         </div>
                     </div>
                 </div>
@@ -524,8 +516,9 @@
                 <h2 id="location-consent-title" class="heading-font text-xl font-bold">Use your approximate location?</h2>
             </div>
             <p id="location-consent-description" class="text-sm text-slate-600 dark:text-slate-300">
-                Optional: share your location to see folklore relevant to your area and help us understand which regions OmenLog reaches. If you allow it, your device sends coordinates once to <a class="underline" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> to look up your area. We save only your city, region, and country in this browser—not coordinates. Region and country are shared with our analytics provider, and your approximate area is shared with our AI provider only when you use a decoder. You can clear the browser copy any time; this does not delete analytics already collected.
+                Optional: share your location for folklore from nearby, and to help us see which regions use OmenLog. Your browser sends coordinates to <a class="underline" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> to find your area. We save the city, region, and country here—not your coordinates. Region and country go to analytics; your area goes to the AI decoder only when you use it.
             </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">You can clear the saved area in these settings. This won’t erase analytics already collected.</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">
                 Lookup uses <a class="underline" href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OpenStreetMap Nominatim</a>. Geographic data © <a class="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
             </p>
@@ -1102,19 +1095,15 @@
             }
         ];
 
-        // Specific Predefined & Dynamic Combination Omens (Scenario Chains)
+        // A couple of catalog pairs have a specific folklore reading; other pairs use their individual meanings.
         const combinationInterpretations = {
-            // "1-2": bird poop + right palm itching
             "1-2": {
-                title: "The Ultimate Wealth Trifecta!",
-                vibe: "Extremely Lucky & Prosperous",
-                text: "With a bird blessing you from above and your right palm itching for coins, the universe is practically screaming that a major financial windfall, bonus, or unexpected cash is arriving imminently!"
+                title: "A lucky coincidence",
+                text: "Some European folklore links bird droppings with luck, while British and Irish sayings connect an itchy right palm with money coming in. Read together, they make a cheerful story about opportunity—not a promise of sudden wealth."
             },
-            // "3-7": mirror broken + spilled salt
             "3-7": {
-                title: "The Double Curse Reversal",
-                vibe: "Warning: High Caution Required",
-                text: "Breaking a mirror and spilling salt on the same day is a legendary double-whammy of bad luck. Lore demands immediate countermeasures: throw salt over your left shoulder and bury the mirror shards under moonlight!"
+                title: "Two old warnings",
+                text: "Breaking a mirror is often said to bring seven years of bad luck, and spilled salt has long been treated as an ill omen. Some traditions toss a pinch over the left shoulder. If a mirror broke, sweep up the glass safely first."
             }
         };
 
@@ -1188,7 +1177,9 @@
                 const sel1 = document.getElementById('chain-event-1');
                 const sel2 = document.getElementById('chain-event-2');
                 if (!sel1 || !sel2) return;
-                const optionsHtml = scenariosData.map(s => `<option value="${s.id}">${s.title} (${s.meaning})</option>`).join('');
+                const optionsHtml = scenariosData.map(s =>
+                    `<option value="${s.id}">${this.escapeHtml(s.title)} (${this.escapeHtml(s.meaning)})</option>`
+                ).join('');
                 sel1.innerHTML = optionsHtml;
                 sel2.innerHTML = optionsHtml;
                 if (scenariosData.length > 1) {
@@ -2120,16 +2111,23 @@
             }
 
             calculateChain() {
-                const id1 = document.getElementById('chain-event-1').value;
-                const id2 = document.getElementById('chain-event-2').value;
+                const id1 = Number(document.getElementById('chain-event-1').value);
+                const id2 = Number(document.getElementById('chain-event-2').value);
                 const resultBox = document.getElementById('chain-result-content');
+                const ev1 = scenariosData.find(s => s.id === id1);
+                const ev2 = scenariosData.find(s => s.id === id2);
+
+                if (!ev1 || !ev2) {
+                    resultBox.textContent = 'Choose two signs to see their reading.';
+                    return;
+                }
 
                 if (id1 === id2) {
                     resultBox.innerHTML = `
-                        <div class="p-6 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 space-y-3">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-200 text-amber-900">Singular Amplification</span>
-                            <h4 class="font-bold heading-font text-xl">The Echoing Omen</h4>
-                            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">Experiencing or choosing the exact same sign twice in one day heavily amplifies its original meaning. Whatever this sign represents, expect its outcome to manifest with double speed!</p>
+                        <div class="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-5 space-y-2">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">${this.escapeHtml(ev1.title)}</p>
+                            <h4 class="font-bold heading-font text-xl">A sign that keeps coming up</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-300">Seeing the same sign again can be a prompt to pause and notice what was happening around you. Its meaning depends on the tradition and your own context; it cannot tell you what will happen next.</p>
                         </div>
                     `;
                     return;
@@ -2139,35 +2137,19 @@
                 const key2 = `${id2}-${id1}`;
                 const combo = combinationInterpretations[key1] || combinationInterpretations[key2];
 
-                const ev1 = scenariosData.find(s => s.id == id1);
-                const ev2 = scenariosData.find(s => s.id == id2);
+                const title = combo ? combo.title : 'Two meanings side by side';
+                const reading = combo
+                    ? combo.text
+                    : `There is no combined tradition for these two signs in our catalog yet. One is associated with “${this.escapeHtml(ev1.meaning)}”; the other with “${this.escapeHtml(ev2.meaning)}”. You can use those ideas as a starting point for reflection, rather than treating them as a prediction.`;
 
-                if (combo) {
-                    resultBox.innerHTML = `
-                        <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-purple-50/50 dark:from-indigo-950/60 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-800 space-y-3">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm">${combo.vibe}</span>
-                            <h4 class="font-bold heading-font text-2xl">${combo.title}</h4>
-                            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${combo.text}</p>
-                            <div class="pt-2 text-xs text-slate-500 font-medium border-t border-indigo-100 dark:border-indigo-900 flex items-center space-x-2">
-                                <i class="fa-solid fa-link text-indigo-500"></i>
-                                <span>Combo of: ${ev1 ? ev1.title : 'Event 1'} & ${ev2 ? ev2.title : 'Event 2'}</span>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    // Dynamic AI / Algorithmic Combo generation for any custom scenarios
-                    resultBox.innerHTML = `
-                        <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-purple-50/50 dark:from-indigo-950/60 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-800 space-y-3">
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-600 text-white shadow-sm">Harmonic Synchronicity</span>
-                            <h4 class="font-bold heading-font text-2xl">The Dual Sign Alignment</h4>
-                            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">Combining <strong class="text-indigo-600 dark:text-indigo-400">"${ev1 ? ev1.title : 'Event 1'}"</strong> and <strong class="text-indigo-600 dark:text-indigo-400">"${ev2 ? ev2.title : 'Event 2'}"</strong> creates a powerful cosmic narrative. While one sign points toward <span class="italic">${ev1 ? ev1.meaning : ''}</span>, the other introduces <span class="italic">${ev2 ? ev2.meaning : ''}</span>. This union urges you to balance intuition with deliberate action over the next 48 hours.</p>
-                            <div class="pt-2 text-xs text-slate-500 font-medium border-t border-indigo-100 dark:border-indigo-900 flex items-center space-x-2">
-                                <i class="fa-solid fa-link text-indigo-500"></i>
-                                <span>Combo of: ${ev1 ? ev1.title : 'Event 1'} & ${ev2 ? ev2.title : 'Event 2'}</span>
-                            </div>
-                        </div>
-                    `;
-                }
+                resultBox.innerHTML = `
+                    <article class="rounded-xl border border-slate-200 dark:border-slate-700 p-5 space-y-3">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Your reading</p>
+                        <h4 class="font-bold heading-font text-xl">${this.escapeHtml(title)}</h4>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${reading}</p>
+                        <p class="pt-3 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">${this.escapeHtml(ev1.title)} · ${this.escapeHtml(ev2.title)}</p>
+                    </article>
+                `;
             }
 
             openTarotModal() {

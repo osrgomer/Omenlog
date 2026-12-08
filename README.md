@@ -4,6 +4,14 @@ OmenLog is a web app for exploring folklore, superstitions, and everyday omens. 
 
 The main application is served from `index.html`.
 
+## Why I made it
+
+When something strange happens, folklore searches are scattered across different sites, and I have no easy way to compare explanations or remember what I saw. OmenLog brings those readings together and gives me one place to explore them and keep a diary.
+
+## How AI was used
+
+I used AI tools to help draft and review code, troubleshoot bugs, and refine some of the wording. I tested the features and edited the suggestions; AI assisted with development, but the project is built around my own interest in folklore and the problem I wanted to solve.
+
 ## Features
 
 - Explore omen meanings and cultural folklore.
@@ -30,6 +38,7 @@ The main application is served from `index.html`.
 - `admin.html` - Real-time admin control panel & PostHog monitoring hub.
 - `banned.html` - Banned user landing page.
 - `scenarios.json` - Comprehensive catalog of folklore scenarios, categories, descriptions, and tags.
+- `location.js` - Optional location consent and nearby folklore context.
 - `api/decode.js` - Secure Vercel serverless endpoint for Gemini/OpenRouter AI decoding with PostHog telemetry.
 - `firestore.rules` - Security rules for private user diary data.
 - `firebase.json` - Firebase CLI configuration.
